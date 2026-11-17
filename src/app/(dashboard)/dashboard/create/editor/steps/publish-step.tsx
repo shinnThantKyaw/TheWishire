@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Check, Copy, ExternalLink, Loader2, Rocket } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Loader2, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { StepProps } from "../types";
 
@@ -79,6 +79,21 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       setError(err instanceof Error ? err.message : "Unpublish failed");
     } finally {
       setPublishing(false);
+    }
+  };
+
+  // High-res PNG download — 1024px stays crisp when printed or shared.
+  const downloadQr = async () => {
+    if (!shareUrl) return;
+    try {
+      const dataUrl = await QRCode.toDataURL(shareUrl, { width: 1024, margin: 1 });
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = `wishire-${wish.slug ?? "share"}-qr.png`;
+      link.click();
+    } catch (err) {
+      console.error("QR download failed:", err);
+      setError("QR download failed — try again.");
     }
   };
 
@@ -159,12 +174,23 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             {qrDataUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={qrDataUrl}
-                alt="Share link QR code"
-                className="h-32 w-32 rounded-md border bg-white p-1.5"
-              />
+              <div className="flex shrink-0 flex-col items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={qrDataUrl}
+                  alt="Share link QR code"
+                  className="h-32 w-32 rounded-md border bg-white p-1.5"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void downloadQr()}
+                >
+                  <Download className="mr-1.5 h-4 w-4" />
+                  Download QR
+                </Button>
+              </div>
             )}
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2">
