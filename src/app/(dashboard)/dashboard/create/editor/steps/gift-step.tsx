@@ -9,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { uploadFile } from "@/lib/supabase/storage";
 import { MAX_FILE_BYTES, formatBytes } from "@/lib/media-limits";
+import { removeOptionAt } from "@/lib/challenge-options";
 import type { GiftChapterConfig, GiftChallengeConfig } from "@/types/wish";
 import type { MiniGameConfig, RewardItem } from "@/types/experience";
 import type { StepProps } from "../types";
@@ -258,11 +259,9 @@ export const GiftStep = ({
                       size="icon"
                       aria-label={`Remove option ${index + 1}`}
                       onClick={() => {
-                        const next = challenge.options.filter((_, i) => i !== index);
-                        updateChallenge({
-                          options: next,
-                          correctIndex: Math.min(challenge.correctIndex, next.length - 1),
-                        });
+                        updateChallenge(
+                          removeOptionAt(challenge.options, challenge.correctIndex, index),
+                        );
                       }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

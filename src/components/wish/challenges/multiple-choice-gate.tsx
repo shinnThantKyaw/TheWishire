@@ -57,11 +57,19 @@ export const MultipleChoiceGate = ({
         if (res.ok && data.ok) {
           setStatus("correct");
           setTimeout(onComplete, 700);
-        } else {
+        } else if (res.status === 400) {
+          // Only a definitive "Wrong answer" from the server counts as wrong;
+          // 404/409 (missing wish, misconfigured challenge) are not answer
+          // feedback and must not tell the player they picked badly.
           setStatus("wrong");
           setTimeout(() => {
             if (requestId === requestIdRef.current) setStatus("idle");
           }, 1600);
+        } else {
+          setStatus("error");
+          setTimeout(() => {
+            if (requestId === requestIdRef.current) setStatus("idle");
+          }, 2400);
         }
       } catch {
         if (requestId !== requestIdRef.current) return;

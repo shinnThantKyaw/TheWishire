@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/auth";
 import type { GiftChallengeConfig, WishConfig } from "@/types/wish";
 
 /**
@@ -13,6 +14,10 @@ import type { GiftChallengeConfig, WishConfig } from "@/types/wish";
  * - heart-catch: the client reports hearts caught and elapsed time; the
  *   server re-checks both against the configured N/T (a client that
  *   skips the game entirely fails the elapsed-time floor).
+ *
+ * Published wishes validate for anyone holding the link. Drafts validate
+ * only for the signed-in owner, so ?preview=1 testing works before
+ * publish without exposing unpublished challenges to the public.
  *
  * No persistent attempt counter — wrong answers simply retry, matching
  * the legacy PIN gate behavior.
@@ -73,11 +78,17 @@ export async function POST(
   }
 
   const wish = await prisma.wish.findUnique({
-    where: { slug, published: true },
-    select: { config: true },
+    where: { slug },
+    select: { config: true, published: true, userId: true },
   });
   if (!wish) {
     return NextResponse.json({ error: "Wish not found" }, { status: 404 });
+  }
+  if (!wish.published) {
+    const user = await getSessionUser();
+    if (!user || user.id !== wish.userId) {
+      return NextResponse.json({ error: "Wish not found" }, { status: 404 });
+    }
   }
 
   const wishConfig = wish.config as unknown as WishConfig;

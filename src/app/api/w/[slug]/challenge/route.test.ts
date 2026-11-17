@@ -9,9 +9,15 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+vi.mock("@/lib/auth", () => ({
+  getSessionUser: vi.fn(),
+}));
+
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/auth";
 
 const findUnique = vi.mocked(prisma.wish.findUnique);
+const getSessionUserMock = vi.mocked(getSessionUser);
 
 const makeRequest = (body: unknown) =>
   new Request("http://localhost/api/w/demo-scroll/challenge", {
@@ -22,12 +28,16 @@ const makeRequest = (body: unknown) =>
 
 const params = { params: Promise.resolve({ slug: "demo-scroll" }) };
 
-// Route selects only { config }; partial row cast keeps the mock readable.
-const withGiftChapter = (challenge: unknown) =>
+// Route selects { config, published, userId }; partial row cast keeps the
+// mock readable. Defaults to a published wish owned by "owner-1".
+const withGiftChapter = (challenge: unknown, overrides: Record<string, unknown> = {}) =>
   ({
     config: {
       settings: { giftChapter: { challenge } },
     },
+    published: true,
+    userId: "owner-1",
+    ...overrides,
   }) as never;
 
 const MC_CHALLENGE = {
@@ -45,6 +55,46 @@ const HEART_CHALLENGE = {
 
 beforeEach(() => {
   findUnique.mockReset();
+  getSessionUserMock.mockReset();
+  getSessionUserMock.mockResolvedValue(null);
+});
+
+describe("POST /api/w/[slug]/challenge — draft preview access", () => {
+  it("lets the signed-in owner validate a draft before publish", async () => {
+    findUnique.mockResolvedValue(
+      withGiftChapter(MC_CHALLENGE, { published: false }),
+    );
+    getSessionUserMock.mockResolvedValue({ id: "owner-1" } as never);
+    const res = await POST(
+      makeRequest({ type: "multiple-choice", answerIndex: 1 }),
+      params,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+  });
+
+  it("404s for a signed-out visitor on a draft", async () => {
+    findUnique.mockResolvedValue(
+      withGiftChapter(MC_CHALLENGE, { published: false }),
+    );
+    const res = await POST(
+      makeRequest({ type: "multiple-choice", answerIndex: 1 }),
+      params,
+    );
+    expect(res.status).toBe(404);
+  });
+
+  it("404s for a signed-in stranger on someone else's draft", async () => {
+    findUnique.mockResolvedValue(
+      withGiftChapter(MC_CHALLENGE, { published: false }),
+    );
+    getSessionUserMock.mockResolvedValue({ id: "someone-else" } as never);
+    const res = await POST(
+      makeRequest({ type: "multiple-choice", answerIndex: 1 }),
+      params,
+    );
+    expect(res.status).toBe(404);
+  });
 });
 
 describe("POST /api/w/[slug]/challenge — multiple choice", () => {

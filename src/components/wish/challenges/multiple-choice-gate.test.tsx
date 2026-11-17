@@ -85,6 +85,19 @@ describe("MultipleChoiceGate", () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it("shows the network-error message (not wrong-answer) on server errors", async () => {
+    // 404/409 mean the wish or challenge isn't reachable — not a bad pick
+    vi.stubGlobal("fetch", mockFetch(false, 404));
+    const { onComplete } = renderGate();
+
+    fireEvent.click(screen.getByRole("button", { name: "မတ်လ" }));
+
+    await waitFor(() =>
+      expect(screen.getByText(copy.challenges.networkError)).toBeDefined(),
+    );
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it("shows a retryable network error when fetch throws", async () => {
     vi.stubGlobal(
       "fetch",
