@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
 const LETTER_MAX = 5000;
@@ -46,12 +47,10 @@ export const StoryStep = ({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-semibold">Story</h2>
-        <p className="text-sm text-muted-foreground">
-          The letter the recipient opens first, and an optional poem.
-        </p>
-      </div>
+      <StepHeader
+        title="Story"
+        description="The letter the recipient opens first, and an optional poem."
+      />
 
       {/* ── Letter ─────────────────────────────────── */}
       <div className="space-y-2">

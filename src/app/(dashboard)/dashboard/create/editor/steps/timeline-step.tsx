@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { MemoryTimelineEntry } from "@/types/wish";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
 const MAX_ENTRIES = 20;
@@ -67,12 +68,14 @@ export const TimelineStep = ({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold">Timeline</h2>
-          <p className="text-sm text-muted-foreground">
-            Milestones in your story — {entries.length}/{MAX_ENTRIES} entries.
-          </p>
-        </div>
+        <StepHeader
+          title="Timeline"
+          description={
+            <>
+              Milestones in your story — {entries.length}/{MAX_ENTRIES} entries.
+            </>
+          }
+        />
         <Button
           type="button"
           size="sm"

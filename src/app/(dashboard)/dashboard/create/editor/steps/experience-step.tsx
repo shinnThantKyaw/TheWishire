@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { copy } from "@/config/copy";
 import type { StartAction } from "@/types/experience";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 import { MusicPicker } from "./music-picker";
 
@@ -94,13 +95,10 @@ export const ExperienceStep = ({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold">Experience</h2>
-        <p className="text-sm text-muted-foreground">
-          How the recipient navigates, what unlocks the surprise, and the
-          atmosphere.
-        </p>
-      </div>
+      <StepHeader
+        title="Experience"
+        description="How the recipient navigates, what unlocks the surprise, and the atmosphere."
+      />
 
       {/* ── Flow mode ──────────────────────────────── */}
       <section className="space-y-2">

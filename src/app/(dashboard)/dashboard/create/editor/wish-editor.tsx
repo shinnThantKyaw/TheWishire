@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Loader2,
+  Save,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getTemplate, getAllTemplates } from "@/templates/registry";
@@ -40,6 +48,7 @@ export const WishEditor = ({ id }: { id: string }) => {
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [stepValid, setStepValid] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const configRef = useRef<WishConfig | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -248,30 +257,49 @@ export const WishEditor = ({ id }: { id: string }) => {
           ? "Save failed — retrying on next change"
           : "";
 
+  const progressPct = ((stepIndex + 1) / STEPS.length) * 100;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-4">
       {/* ── Header ─────────────────────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold tracking-tight">{wish.title}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {wish.published ? "Published" : "Draft"}
-            {saveLabel && (
-              <span
-                className={cn(
-                  "ml-2",
-                  saveState === "error" && "text-destructive",
-                )}
-                role="status"
-                aria-live="polite"
-              >
-                {saveState === "saving" && (
-                  <Loader2 className="mr-1 inline h-3 w-3 animate-spin" aria-hidden />
-                )}
-                {saveLabel}
-              </span>
-            )}
-          </p>
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="truncate text-2xl font-bold tracking-tight">
+              {wish.title}
+            </h1>
+            <span
+              className={cn(
+                "shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
+                wish.published
+                  ? "border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-400"
+                  : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400",
+              )}
+            >
+              {wish.published ? "Published" : "Draft"}
+            </span>
+          </div>
+          {saveLabel && (
+            <p
+              role="status"
+              aria-live="polite"
+              className={cn(
+                "flex items-center gap-1.5 text-xs",
+                saveState === "error"
+                  ? "text-destructive"
+                  : saveState === "saved"
+                    ? "text-green-600 dark:text-green-400"
+                    : "text-muted-foreground",
+              )}
+            >
+              {saveState === "saving" ? (
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+              ) : saveState === "saved" ? (
+                <Save className="h-3 w-3" aria-hidden />
+              ) : null}
+              {saveLabel}
+            </p>
+          )}
         </div>
         <Button
           size="sm"
@@ -279,58 +307,121 @@ export const WishEditor = ({ id }: { id: string }) => {
           onClick={() => router.push(`/w/${wish.slug ?? ""}?preview=1`)}
           disabled={!wish.slug}
         >
+          <Eye className="mr-1.5 h-4 w-4" />
           Preview
         </Button>
       </div>
 
-      {/* ── Progress chips (horizontally scrollable on small screens) ── */}
-      <nav aria-label="Builder steps" className="-mx-4 overflow-x-auto px-4">
-        <ol className="flex min-w-max gap-1.5">
+      {/* ── Progress stepper (scrolls on small screens) ── */}
+      <nav aria-label="Builder steps" className="-mx-4 overflow-x-auto px-4 pb-1">
+        <ol className="flex min-w-max items-center">
           {STEPS.map((s, index) => {
             const isCurrent = s.id === step;
             const isDone = index < stepIndex;
             return (
-              <li key={s.id}>
+              <li key={s.id} className="flex items-center">
                 <button
                   type="button"
                   onClick={() => goTo(s.id)}
                   aria-current={isCurrent ? "step" : undefined}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                    "flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-xs font-medium transition-all duration-200",
                     isCurrent &&
-                      "border-pink-500 bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300",
+                      "border-transparent bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/30",
+                    isDone &&
+                      !isCurrent &&
+                      "border-rose-200 bg-rose-50 text-rose-700 hover:border-rose-300 hover:shadow-sm dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:border-rose-800",
                     !isCurrent &&
-                      "border-border text-muted-foreground hover:bg-muted",
-                    isDone && !isCurrent && "border-green-200 text-green-700 dark:border-green-900 dark:text-green-400",
+                      !isDone &&
+                      "border-border bg-card text-muted-foreground hover:border-rose-200 hover:text-foreground dark:hover:border-rose-800",
                   )}
                 >
-                  {isDone && !isCurrent && <Check className="h-3 w-3" aria-hidden />}
-                  {index + 1}. {s.label}
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold",
+                      isCurrent && "bg-white/25 text-white",
+                      isDone && !isCurrent && "bg-rose-500 text-white",
+                      !isCurrent && !isDone && "bg-muted text-muted-foreground",
+                    )}
+                    aria-hidden
+                  >
+                    {isDone && !isCurrent ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  {s.label}
                 </button>
+                {index < STEPS.length - 1 && (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mx-1 h-px w-4 shrink-0",
+                      index < stepIndex
+                        ? "bg-rose-400 dark:bg-rose-700"
+                        : "bg-border",
+                    )}
+                  />
+                )}
               </li>
             );
           })}
         </ol>
+        {/* Overall progress bar */}
+        <div
+          className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-label="Builder progress"
+          aria-valuenow={Math.round(progressPct)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-600 transition-all duration-500 ease-out"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
       </nav>
 
       {/* ── Step content ───────────────────────────── */}
-      <div className="min-h-[40vh] rounded-xl border bg-card p-4 shadow-sm sm:p-6">
-        {renderStep()}
-      </div>
+      <motion.div
+        key={step}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
+        className="relative min-h-[40vh] overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_16px_40px_-24px_rgba(244,63,94,0.25)]"
+      >
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400"
+        />
+        <div className="p-4 pt-5 sm:p-6 sm:pt-7">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+            Step {stepIndex + 1} of {STEPS.length}
+          </p>
+          {renderStep()}
+        </div>
+      </motion.div>
 
-      {/* ── Footer nav ─────────────────────────────── */}
-      <div className="flex items-center justify-between gap-3 pb-8">
-        <Button
-          variant="outline"
-          onClick={goPrev}
-          disabled={stepIndex === 0}
-        >
+      {/* ── Sticky footer nav ──────────────────────── */}
+      <div className="sticky bottom-0 z-30 -mx-4 flex items-center justify-between gap-3 border-t border-border/60 bg-background/85 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+        <Button variant="outline" onClick={goPrev} disabled={stepIndex === 0}>
           <ChevronLeft className="mr-1 h-4 w-4" />
           Back
         </Button>
+        <p
+          className="hidden text-xs text-muted-foreground sm:block"
+          role="status"
+        >
+          {!stepValid
+            ? "Complete the required fields to continue"
+            : `Step ${stepIndex + 1} of ${STEPS.length}`}
+        </p>
         <Button
           onClick={goNext}
           disabled={stepIndex === STEPS.length - 1 || !stepValid}
+          className="bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25 hover:from-rose-600 hover:to-pink-700 hover:shadow-lg hover:shadow-rose-500/30"
         >
           Next
           <ChevronRight className="ml-1 h-4 w-4" />

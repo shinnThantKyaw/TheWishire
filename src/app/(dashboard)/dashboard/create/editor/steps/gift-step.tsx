@@ -12,6 +12,7 @@ import { MAX_FILE_BYTES, formatBytes } from "@/lib/media-limits";
 import { removeOptionAt } from "@/lib/challenge-options";
 import type { GiftChapterConfig, GiftChallengeConfig } from "@/types/wish";
 import type { MiniGameConfig, RewardItem } from "@/types/experience";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
 type ChallengeType = "none" | GiftChallengeConfig["type"];
@@ -158,12 +159,10 @@ export const GiftStep = ({
   // ── Render ──────────────────────────────────────────
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold">Gift</h2>
-        <p className="text-sm text-muted-foreground">
-          The gate before the main gift, the gift itself, and bonus rewards.
-        </p>
-      </div>
+      <StepHeader
+        title="Gift"
+        description="The gate before the main gift, the gift itself, and bonus rewards."
+      />
 
       {/* ── Challenge ──────────────────────────────── */}
       <section className="space-y-3">

@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { getAvailableOccasions } from "@/config/occasions";
 import { getAllTemplates, getTemplatesByOccasion } from "@/templates/registry";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
 /**
@@ -57,12 +58,10 @@ export const BasicsStep = ({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-semibold">Basics</h2>
-        <p className="text-sm text-muted-foreground">
-          Who is this wish for, and what&apos;s the occasion?
-        </p>
-      </div>
+      <StepHeader
+        title="Basics"
+        description="Who is this wish for, and what&apos;s the occasion?"
+      />
 
       <div className="space-y-2">
         <Label htmlFor="wish-title">Wish title</Label>

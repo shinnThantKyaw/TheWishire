@@ -12,6 +12,7 @@ import {
   MAX_VIDEOS,
   formatBytes,
 } from "@/lib/media-limits";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
 /**
@@ -104,13 +105,15 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-semibold">Photos &amp; Video</h2>
-        <p className="text-sm text-muted-foreground">
-          {photos.length}/{MAX_PHOTOS} photos · {videos.length}/{MAX_VIDEOS} video ·
-          max {formatBytes(MAX_FILE_BYTES)} each
-        </p>
-      </div>
+      <StepHeader
+        title="Photos &amp; Video"
+        description={
+          <>
+            {photos.length}/{MAX_PHOTOS} photos · {videos.length}/{MAX_VIDEOS}{" "}
+            video · max {formatBytes(MAX_FILE_BYTES)} each
+          </>
+        }
+      />
 
       <div className="flex flex-wrap gap-3">
         <Button

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { extractYouTubeId, youTubeThumbnail } from "@/lib/youtube";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
 /**
@@ -42,13 +43,10 @@ export const SongStep = ({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-semibold">Song</h2>
-        <p className="text-sm text-muted-foreground">
-          A YouTube video the recipient can play in the song chapter.
-          Optional.
-        </p>
-      </div>
+      <StepHeader
+        title="Song"
+        description="A YouTube video the recipient can play in the song chapter. Optional."
+      />
 
       <div className="space-y-2">
         <Label htmlFor="song-url">YouTube URL</Label>

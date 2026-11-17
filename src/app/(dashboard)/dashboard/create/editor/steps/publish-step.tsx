@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Check, Copy, Download, ExternalLink, Loader2, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
 /**
@@ -110,12 +111,10 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold">Preview &amp; Publish</h2>
-        <p className="text-sm text-muted-foreground">
-          See it as the recipient will, then make it shareable.
-        </p>
-      </div>
+      <StepHeader
+        title="Preview &amp; Publish"
+        description="See it as the recipient will, then make it shareable."
+      />
 
       {/* ── Preview ─────────────────────────────────── */}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
