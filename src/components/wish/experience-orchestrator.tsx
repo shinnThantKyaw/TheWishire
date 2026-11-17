@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
 import { useExperienceState } from "@/lib/experience-state";
 import { normalizeFlowMode, POEM_CHAPTER_INDEX } from "@/types/experience";
-import type { ChapterIndex, FlowMode, StartAction } from "@/types/experience";
+import type { ChapterIndex, FlowMode, GateType, StartAction } from "@/types/experience";
 import type { ThemeConfig } from "@/types/template";
 import type { MergedStage, GiftChapterConfig, CharacterGifConfig, DecorationConfig } from "@/types/wish";
 
@@ -52,6 +52,8 @@ interface ExperienceOrchestratorProps {
   decorations?: DecorationConfig;
   /** Start action for Screen 2. Defaults to tap. */
   startAction?: StartAction;
+  /** Entry-gate interaction on the introduction screen. Defaults to ribbon. */
+  gateType?: GateType;
   /** Gift chapter configuration for Screen 10. */
   giftConfig?: GiftChapterConfig;
 }
@@ -105,6 +107,7 @@ export const ExperienceOrchestrator = ({
   characterGif,
   decorations,
   startAction,
+  gateType,
   giftConfig,
 }: ExperienceOrchestratorProps) => {
   // Normalize legacy flowMode values ("buttons" → "click-through", "tap-to-reveal" → "interactive")
@@ -145,6 +148,7 @@ export const ExperienceOrchestrator = ({
             recipientName={recipientName}
             senderName={senderName}
             occasion={occasion}
+            gateType={gateType}
             onNext={actions.next}
             primaryColor={theme.colors.primary}
             secondaryColor={theme.colors.secondary}

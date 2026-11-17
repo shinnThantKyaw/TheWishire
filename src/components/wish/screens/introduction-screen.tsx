@@ -2,14 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { Scissors, Sparkles, Heart } from "lucide-react";
+import { Lock, Link2, Scissors, Sparkles, Heart, Stamp } from "lucide-react";
 
 import { copy, interpolate, introductionOccasionCopy } from "@/config/copy";
+import type { GateType } from "@/types/experience";
 
 interface IntroductionScreenProps {
     recipientName: string;
     senderName: string;
     occasion: string;
+    /** Entry-gate interaction from settings.gateType (default ribbon). */
+    gateType?: GateType;
     onNext: () => void;
     primaryColor?: string;
     secondaryColor?: string;
@@ -34,6 +37,7 @@ export const IntroductionScreen = ({
     recipientName,
     senderName,
     occasion,
+    gateType = "ribbon",
     onNext,
     primaryColor = "#f43f5e",
     secondaryColor = "#fb7185",
@@ -47,6 +51,7 @@ export const IntroductionScreen = ({
     const cutTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const currentOccasion = introductionOccasionCopy(occasion.toLowerCase());
+    const gate = copy.unlock.gates[gateType];
 
     // senderLine holds {senderName} mid-sentence — split so the name renders
     // bold in place instead of being prefixed before the whole line.
@@ -393,6 +398,8 @@ export const IntroductionScreen = ({
                     <div className="relative flex flex-col items-center">
 
 
+                        {gateType === "ribbon" && (
+                        <>
                         {/* Ribbon container */}
                         <div className="relative flex h-28 w-72 items-center justify-center sm:w-80">
                             {/* Glow pulse behind ribbon */}
@@ -596,6 +603,20 @@ export const IntroductionScreen = ({
                                 />
                             </motion.button>
                         </div>
+                        </>
+                        )}
+
+                        {gateType !== "ribbon" && (
+                            <GateVisual
+                                gateType={gateType}
+                                cutting={cutting}
+                                cutDone={cutDone}
+                                onActivate={handleCut}
+                                primaryColor={primaryColor}
+                                secondaryColor={secondaryColor}
+                                hint={gate.hint}
+                            />
+                        )}
 
                         {/* Action prompt  */}
                         <motion.div
@@ -611,12 +632,187 @@ export const IntroductionScreen = ({
                             >
                                 {cutting
                                     ? copy.introduction.opening
-                                    : copy.introduction.cutRibbon}
+                                    : gateType === "ribbon"
+                                      ? copy.introduction.cutRibbon
+                                      : gate.hint}
                             </p>
                         </motion.div>
                     </div>
                 </motion.div>
             </div>
+        </div>
+    );
+};
+
+/**
+ * Entry-gate visual + action button for the non-ribbon gates (padlock,
+ * wax-seal, chain). Shares the ribbon cut's activation state machine:
+ * one tap runs the opening animation, then the flow advances.
+ */
+const GateVisual = ({
+    gateType,
+    cutting,
+    cutDone,
+    onActivate,
+    primaryColor,
+    secondaryColor,
+    hint,
+}: {
+    gateType: Exclude<GateType, "ribbon">;
+    cutting: boolean;
+    cutDone: boolean;
+    onActivate: () => void;
+    primaryColor: string;
+    secondaryColor: string;
+    hint: string;
+}) => {
+    const exit = { y: -48, opacity: 0, scale: 0.5 };
+
+    const visual = () => {
+        if (gateType === "padlock") {
+            return (
+                <motion.div
+                    animate={
+                        cutDone
+                            ? exit
+                            : cutting
+                              ? { x: [-7, 7, -6, 6, 0], rotate: [0, -8, 8, 0] }
+                              : {}
+                    }
+                    transition={{ duration: 0.5 }}
+                >
+                    <Lock
+                        size={64}
+                        strokeWidth={1.5}
+                        style={{ color: primaryColor }}
+                    />
+                </motion.div>
+            );
+        }
+        if (gateType === "wax-seal") {
+            return (
+                <motion.div
+                    className="flex h-20 w-20 items-center justify-center rounded-full"
+                    style={{
+                        background: `radial-gradient(circle at 35% 30%, ${secondaryColor}, ${primaryColor} 55%, #8f1d4c)`,
+                        border: "4px solid #d9a441",
+                        boxShadow: `0 6px 24px ${primaryColor}40, inset 0 2px 4px rgba(255,255,255,0.35)`,
+                    }}
+                    animate={
+                        cutDone
+                            ? exit
+                            : cutting
+                              ? {
+                                    scale: [1, 1.12, 0.55],
+                                    rotate: [0, -6, 14],
+                                    opacity: [1, 1, 0],
+                                }
+                              : {}
+                    }
+                    transition={{ duration: 0.6 }}
+                >
+                    <Stamp size={40} className="text-white/90" />
+                </motion.div>
+            );
+        }
+        // chain — two interlocked links that snap apart
+        return (
+            <div className="flex items-center">
+                <motion.div
+                    className="rotate-[-30deg]"
+                    animate={
+                        cutDone
+                            ? { x: -64, opacity: 0 }
+                            : cutting
+                              ? { x: -44, opacity: 0 }
+                              : {}
+                    }
+                    transition={{ duration: 0.55, ease: "easeOut" }}
+                >
+                    <Link2
+                        size={54}
+                        strokeWidth={1.5}
+                        style={{ color: primaryColor }}
+                    />
+                </motion.div>
+                <motion.div
+                    className="-ml-3 rotate-[30deg]"
+                    animate={
+                        cutDone
+                            ? { x: 64, opacity: 0 }
+                            : cutting
+                              ? { x: 44, opacity: 0 }
+                              : {}
+                    }
+                    transition={{ duration: 0.55, ease: "easeOut" }}
+                >
+                    <Link2
+                        size={54}
+                        strokeWidth={1.5}
+                        style={{ color: primaryColor }}
+                    />
+                </motion.div>
+            </div>
+        );
+    };
+
+    return (
+        <div className="relative flex h-36 w-72 flex-col items-center justify-center gap-3 sm:w-80">
+            {/* Glow pulse behind the gate */}
+            {!cutDone && (
+                <motion.div
+                    className="absolute left-1/2 top-1/2 h-16 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    style={{
+                        background: `radial-gradient(ellipse, ${primaryColor}18, transparent)`,
+                    }}
+                    animate={{ opacity: [0.5, 1, 0.5] }}
+                    transition={{
+                        duration: 2.5,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                />
+            )}
+
+            <div className="relative z-10 flex h-20 w-20 items-center justify-center">
+                {visual()}
+            </div>
+
+            <motion.button
+                type="button"
+                onClick={onActivate}
+                disabled={cutting}
+                aria-label={hint}
+                className="relative z-20 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-[3px] border-white shadow-lg transition-all focus:outline-none focus:ring-4 disabled:cursor-default"
+                style={{
+                    backgroundColor: primaryColor,
+                    boxShadow: `0 8px 32px ${primaryColor}45, 0 2px 8px ${primaryColor}20`,
+                }}
+                animate={
+                    cutting
+                        ? {
+                              rotate: [0, -20, 20, 0],
+                              scale: [1, 1.2, 0.85, 1],
+                              opacity: [1, 1, 0],
+                          }
+                        : { scale: [1, 1.08, 1] }
+                }
+                transition={{
+                    duration: cutting ? 0.55 : 2,
+                    repeat: cutting ? 0 : Infinity,
+                    ease: "easeInOut",
+                }}
+            >
+                {gateType === "padlock" && (
+                    <Lock size={22} className="text-white" />
+                )}
+                {gateType === "wax-seal" && (
+                    <Stamp size={22} className="text-white" />
+                )}
+                {gateType === "chain" && (
+                    <Link2 size={22} className="text-white" />
+                )}
+            </motion.button>
         </div>
     );
 };

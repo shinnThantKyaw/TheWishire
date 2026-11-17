@@ -93,6 +93,7 @@ export default async function WishPage({ params, searchParams }: Props) {
         characterGif={config.content.characterGif}
         decorations={config.content.decorations}
         startAction={config.settings.startAction}
+        gateType={config.settings.gateType}
         giftConfig={config.settings.giftChapter}
       />
     </>
