@@ -126,9 +126,14 @@ export const ScrollMode = ({
     }
   };
 
+  // No poem picked → drop the poem section entirely (no empty placeholder).
+  const visibleSections = SCROLL_SECTIONS.filter(
+    (section) => section.id !== "poem" || Boolean(poemStage?.content.poem),
+  );
+
   return (
     <div className="flex w-full flex-col">
-      {SCROLL_SECTIONS.map((section) => (
+      {visibleSections.map((section) => (
         <motion.section
           key={section.id}
           aria-label={section.id}

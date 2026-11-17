@@ -3,7 +3,7 @@
 import { useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import type { ChapterIndex, GiftSubScreen } from "@/types/experience";
-import { CHAPTER_NAMES, TOTAL_CHAPTERS, GIFT_CHAPTER_INDEX } from "@/types/experience";
+import { CHAPTER_NAMES, TOTAL_CHAPTERS, GIFT_CHAPTER_INDEX, POEM_CHAPTER_INDEX } from "@/types/experience";
 import { LetterChapter } from "../chapters/letter-chapter";
 import { PhotosChapter } from "../chapters/photos-chapter";
 import { PoemChapter } from "../chapters/poem-chapter";
@@ -78,12 +78,15 @@ export const ClickThrough = ({
   const timelineStage = findStage("timeline");
 
   const chapterNames = Object.values(CHAPTER_NAMES);
+  // No poem picked → no poem dot and no poem chapter render.
+  const hasPoem = Boolean(poemStage?.content.poem);
 
   return (
     <div className="flex min-h-screen flex-col">
       {/* ── Progress Dots ────────────────────────── */}
       <div className="fixed left-0 right-0 top-6 z-50 flex justify-center gap-2">
         {chapterNames.map((_, index) => {
+          if (index === POEM_CHAPTER_INDEX && !hasPoem) return null;
           const isActive = index === chapterIndex;
           const isPast = index < chapterIndex;
 
@@ -132,7 +135,7 @@ export const ClickThrough = ({
                 primaryColor={primaryColor}
               />
             )}
-            {chapterIndex === 2 && (
+            {chapterIndex === POEM_CHAPTER_INDEX && hasPoem && (
               <PoemChapter
                 poem={poemStage?.content.poem}
                 recipientName={recipientName}

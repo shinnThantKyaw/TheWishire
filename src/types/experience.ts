@@ -28,6 +28,12 @@ export const TOTAL_CHAPTERS = 6;
 /** The gift & rewards chapter is always last. */
 export const GIFT_CHAPTER_INDEX = 5;
 
+/**
+ * Poem chapter position. Skipped entirely when the creator wrote no poem —
+ * nav, progress, and every render mode honor this via `skippedChapters`.
+ */
+export const POEM_CHAPTER_INDEX = 2;
+
 /** Sub-screens within the Gift chapter (screen 10). */
 export type GiftSubScreen =
   | "challenge" // 10A: Pre-reveal gate (password/yes-no/action)

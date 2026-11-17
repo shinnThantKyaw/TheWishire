@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { copy } from "@/config/copy";
 import type { MergedStage, GiftChapterConfig } from "@/types/wish";
 import type { ChapterIndex, GiftSubScreen } from "@/types/experience";
+import { POEM_CHAPTER_INDEX } from "@/types/experience";
 import { LetterChapter } from "../chapters/letter-chapter";
 import { PhotosChapter } from "../chapters/photos-chapter";
 import { PoemChapter } from "../chapters/poem-chapter";
@@ -58,7 +59,19 @@ export const InteractiveMode = ({
   observeChapter,
   onComplete,
 }: InteractiveModeProps) => {
-  const [state, dispatch] = useReducer(interactiveReducer, initialInteractiveState);
+  // No poem picked → the poem material doesn't exist on the grid, and its
+  // opened slot starts true so allOpened() never waits on a hidden chapter.
+  const hasPoemAtMount = stages.some((s) => s.type === "poem" && !!s.content.poem);
+  const [state, dispatch] = useReducer(
+    interactiveReducer,
+    undefined,
+    (): typeof initialInteractiveState => ({
+      ...initialInteractiveState,
+      opened: initialInteractiveState.opened.map((opened, index) =>
+        !hasPoemAtMount && index === POEM_CHAPTER_INDEX ? true : opened,
+      ),
+    }),
+  );
 
   // Materials visited at least once stay rendered inside the overlay
   // (hidden when inactive) so chapter-local state is never unmounted.
@@ -75,6 +88,12 @@ export const InteractiveMode = ({
   const poemStage = findStage("poem");
   const songStage = findStage("song");
   const timelineStage = findStage("timeline");
+
+  const visibleMaterials = MATERIALS.filter(
+    (material) =>
+      material.chapterIndex !== POEM_CHAPTER_INDEX ||
+      Boolean(poemStage?.content.poem),
+  );
 
   const handleOpen = (index: ChapterIndex) => {
     dispatch({ type: "open", index });
@@ -211,7 +230,7 @@ export const InteractiveMode = ({
         </p>
 
         <div className="grid w-full max-w-md grid-cols-2 gap-3 sm:max-w-lg sm:grid-cols-3">
-          {MATERIALS.map((material) => {
+          {visibleMaterials.map((material) => {
             const isOpened = state.opened[material.chapterIndex];
             return (
               <button

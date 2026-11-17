@@ -57,7 +57,15 @@ const makeStages = (): MergedStage[] => [
     content: { photos: [], letter: LETTER_TEXT },
   },
   { type: "photos", enabled: true, props: {}, content: { photos: [] } },
-  { type: "poem", enabled: true, props: {}, content: { photos: [] } },
+  {
+    type: "poem",
+    enabled: true,
+    props: {},
+    content: {
+      photos: [],
+      poem: { id: "p1", title: "ကဗျာ", author: "A", text: "line one\nline two" },
+    },
+  },
   { type: "song", enabled: true, props: {}, content: { photos: [] } },
   { type: "timeline", enabled: true, props: {}, content: { photos: [] } },
 ];
@@ -65,16 +73,18 @@ const makeStages = (): MergedStage[] => [
 interface RenderOptions {
   giftSubScreen?: GiftSubScreen;
   onComplete?: () => void;
+  stages?: MergedStage[];
 }
 
 const renderMode = ({
   giftSubScreen = "challenge",
   onComplete = vi.fn(),
+  stages = makeStages(),
 }: RenderOptions = {}) => {
   const observeChapter = vi.fn();
   const utils = render(
     <InteractiveMode
-      stages={makeStages()}
+      stages={stages}
       recipientName="ဂျူလီယာ"
       senderName="ကိုသျှား"
       recipientNickname="ကလေး"
@@ -167,6 +177,42 @@ describe("InteractiveMode gift finish", () => {
     const { onComplete } = renderMode({ giftSubScreen: "reward-result" });
 
     for (const label of NON_GIFT_LABELS) {
+      openAndClose(label);
+    }
+    expect(onComplete).not.toHaveBeenCalled();
+
+    fireEvent.click(getMaterialButton("လက်ဆောင်"));
+    fireEvent.click(screen.getByRole("button", { name: "ဆက်သွားမယ်" }));
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("InteractiveMode poem-less wishes", () => {
+  const poemlessStages = () =>
+    makeStages().map((stage) =>
+      stage.type === "poem" ? { ...stage, content: { photos: [] } } : stage,
+    );
+
+  it("hides the poem material when no poem was written", () => {
+    renderMode({ stages: poemlessStages() });
+
+    expect(
+      screen.queryByRole("button", { name: MATERIALS[2].label }),
+    ).toBeNull();
+    // Every other material still renders
+    for (const material of MATERIALS.filter((m) => m.chapterIndex !== 2)) {
+      expect(getMaterialButton(material.label)).toBeDefined();
+    }
+  });
+
+  it("auto-advances without ever opening a poem material", () => {
+    const { onComplete } = renderMode({
+      giftSubScreen: "reward-result",
+      stages: poemlessStages(),
+    });
+
+    for (const label of NON_GIFT_LABELS.filter((l) => l !== MATERIALS[2].label)) {
       openAndClose(label);
     }
     expect(onComplete).not.toHaveBeenCalled();

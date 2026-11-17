@@ -40,3 +40,48 @@ describe("useExperienceState.observeChapter", () => {
     expect(result.current.state.giftSubScreen).toBe("challenge");
   });
 });
+
+describe("useExperienceState skipped chapters (poem-less wishes)", () => {
+  it("next jumps over the skipped chapter", () => {
+    const { result } = renderHook(() =>
+      useExperienceState("click-through", [2]),
+    );
+
+    act(() => result.current.actions.goToChapter(1)); // photos
+    act(() => result.current.actions.next());
+    expect(result.current.state.chapterIndex).toBe(3); // song, not poem
+  });
+
+  it("back jumps over the skipped chapter", () => {
+    const { result } = renderHook(() =>
+      useExperienceState("click-through", [2]),
+    );
+
+    act(() => result.current.actions.goToChapter(3)); // song
+    act(() => result.current.actions.back());
+    expect(result.current.state.chapterIndex).toBe(1); // photos, not poem
+  });
+
+  it("progress divides by the active chapter count", () => {
+    const { result } = renderHook(() => useExperienceState("scroll", [2]));
+
+    // 5 active chapters: song is position 2 → 2/5
+    act(() => result.current.actions.observeChapter(3));
+    expect(result.current.state.progress).toBeCloseTo(2 / 5, 5);
+
+    // Gift is position 4 → 4/5 (sub-screens still fill the last slice)
+    act(() => result.current.actions.observeChapter(5));
+    expect(result.current.state.progress).toBeCloseTo(4 / 5, 5);
+  });
+
+  it("still closes out after the gift chapter", () => {
+    const { result } = renderHook(() =>
+      useExperienceState("click-through", [2]),
+    );
+
+    act(() => result.current.actions.goToChapter(5));
+    act(() => result.current.actions.next());
+    expect(result.current.state.phase).toBe("closing");
+    expect(result.current.state.progress).toBe(1);
+  });
+});

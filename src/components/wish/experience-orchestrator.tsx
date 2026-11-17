@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
 import { useExperienceState } from "@/lib/experience-state";
-import { normalizeFlowMode } from "@/types/experience";
-import type { FlowMode, StartAction } from "@/types/experience";
+import { normalizeFlowMode, POEM_CHAPTER_INDEX } from "@/types/experience";
+import type { ChapterIndex, FlowMode, StartAction } from "@/types/experience";
 import type { ThemeConfig } from "@/types/template";
 import type { MergedStage, GiftChapterConfig, CharacterGifConfig, DecorationConfig } from "@/types/wish";
 
@@ -109,7 +109,15 @@ export const ExperienceOrchestrator = ({
 }: ExperienceOrchestratorProps) => {
   // Normalize legacy flowMode values ("buttons" → "click-through", "tap-to-reveal" → "interactive")
   const normalizedFlowMode = normalizeFlowMode(flowMode);
-  const { state, actions } = useExperienceState(normalizedFlowMode);
+
+  // No poem picked → the poem chapter doesn't exist for this run: nav,
+  // progress, and render modes all skip it instead of showing an empty state.
+  const skippedChapters = useMemo<ChapterIndex[]>(() => {
+    const hasPoem = stages.some((s) => s.type === "poem" && !!s.content.poem);
+    return hasPoem ? [] : [POEM_CHAPTER_INDEX];
+  }, [stages]);
+
+  const { state, actions } = useExperienceState(normalizedFlowMode, skippedChapters);
   const primaryColor = theme.colors.primary;
 
   // ── DEBUG: ?debug=gift skips to gift-opening screen for testing ──
