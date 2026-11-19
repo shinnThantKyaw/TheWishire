@@ -58,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* class strategy matches @custom-variant dark in globals.css */}
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark" /* TEMP: dark screenshot */
+          defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >

@@ -40,7 +40,7 @@ const readStoredLang = (): LandingLang | null => {
  * localStorage and mirrors the choice onto <html lang>.
  */
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLangState] = useState<LandingLang>("my" /* TEMP: my screenshot */);
+  const [lang, setLangState] = useState<LandingLang>("en");
 
   useEffect(() => {
     const stored = readStoredLang();
