@@ -38,6 +38,19 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
+// The header toggles the theme; the provider lives in the root layout,
+// which this test doesn't render, so stub the hook.
+vi.mock("next-themes", () => ({
+  ThemeProvider: ({ children }: { children: React.ReactNode }) => (
+    <>{children}</>
+  ),
+  useTheme: () => ({
+    theme: "light",
+    resolvedTheme: "light",
+    setTheme: vi.fn(),
+  }),
+}));
+
 describe("Landing page", () => {
   it("renders the headline and hero logo", () => {
     render(<Home />);

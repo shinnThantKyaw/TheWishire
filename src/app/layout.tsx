@@ -6,6 +6,7 @@ import {
   Padauk,
   Playfair_Display,
 } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -49,9 +50,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      /* next-themes sets the theme class before hydration */
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${padauk.variable} ${playfair.variable} ${greatVibes.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* class strategy matches @custom-variant dark in globals.css */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark" /* TEMP: dark screenshot */
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }
