@@ -18,6 +18,10 @@ const en = {
     switchToLight: "Switch to light mode",
     switchToDark: "Switch to dark mode",
     mobileNav: "Mobile",
+    signIn: "Sign In",
+    signOut: "Sign Out",
+    newWish: "New Wish",
+    openProfile: "Open account menu",
   },
   hero: {
     badge: "Interactive wish websites, wrapped in a link",
@@ -137,6 +141,10 @@ const my: LandingCopy = {
     switchToLight: "အသွင်အပြင်အလင်းပြောင်းရန်",
     switchToDark: "အသွင်အပြင်အမှောင်ပြောင်းရန်",
     mobileNav: "မိုဘိုင်းမီနူး",
+    signIn: "ဝင်ရောက်ရန်",
+    signOut: "ထွက်ရန်",
+    newWish: "ဆုမွန်သစ်",
+    openProfile: "အကောင့်မီနူး",
   },
   hero: {
     badge: "လင့်ခ်တစ်ခုထဲမှာ အပြန်အလှန်ဆုတောင်းစာ ဝက်ဘ်ဆိုဒ်များ",

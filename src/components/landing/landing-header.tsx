@@ -3,10 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Check, Languages, Menu, Moon, Sun, X } from "lucide-react";
+import { Check, Languages, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { StartCreatingButton } from "@/components/start-creating-button";
+import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { langLabels, langNames, landingLangs } from "@/config/landing-copy";
 import { useLandingLanguage } from "@/components/landing/language-provider";
@@ -18,20 +21,29 @@ const primaryLinks = [
 ];
 
 /**
- * Landing header: scroll-aware glass bar (blur + shadow deepen after
- * 8px), logo tile + gradient wordmark, animated nav underlines,
- * theme toggle, EN/မြန်မာ dropdown, and a mobile menu for the links
- * that used to vanish below `md` with no replacement.
+ * Landing header: scroll-aware glass bar, logo + gradient wordmark,
+ * animated nav underlines, theme toggle, EN/မြန်မာ dropdown, mobile menu.
+ *
+ * Auth state: anonymous / no session → "Sign In" ghost button.
+ * Claimed account → avatar initials button + profile dropdown
+ * (Dashboard, New Wish, Sign Out).
  */
 export const LandingHeader = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // undefined = auth not yet resolved (loading); null = no claimed session
+  const [authUser, setAuthUser] = useState<User | null | undefined>(undefined);
+
   const { resolvedTheme, setTheme } = useTheme();
   const { lang, setLang, t } = useLandingLanguage();
   const langRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
+  // Mount + scroll listener
   useEffect(() => {
     setMounted(true);
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -40,16 +52,37 @@ export const LandingHeader = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the language menu on outside click or Escape.
+  // Resolve auth state: only claimed (non-anonymous) users get the avatar.
+  // Anonymous users see Sign In so they can claim their account.
+  useEffect(() => {
+    const supabase = createClient();
+
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setAuthUser(user?.is_anonymous ? null : (user ?? null));
+    });
+
+    // Keep the header in sync when the user signs in / out in another tab
+    // or completes the magic-link flow.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_, session) => {
+      const user = session?.user ?? null;
+      setAuthUser(user?.is_anonymous ? null : user);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Close language dropdown on outside click or Escape.
   useEffect(() => {
     if (!langOpen) return;
-    const onDocClick = (event: MouseEvent) => {
-      if (langRef.current && !langRef.current.contains(event.target as Node)) {
+    const onDocClick = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) {
         setLangOpen(false);
       }
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLangOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLangOpen(false);
     };
     document.addEventListener("mousedown", onDocClick);
     document.addEventListener("keydown", onKey);
@@ -59,16 +92,46 @@ export const LandingHeader = () => {
     };
   }, [langOpen]);
 
+  // Close profile dropdown on outside click or Escape.
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProfileOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [profileOpen]);
+
   const isDark = mounted && resolvedTheme === "dark";
 
-  const handleToggleTheme = () => {
-    setTheme(isDark ? "light" : "dark");
-  };
+  const handleToggleTheme = () => setTheme(isDark ? "light" : "dark");
 
   const handleLangPick = (next: (typeof landingLangs)[number]) => {
     setLang(next);
     setLangOpen(false);
   };
+
+  const handleSignOut = async () => {
+    setProfileOpen(false);
+    setMenuOpen(false);
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setAuthUser(null);
+    router.push("/");
+    router.refresh(); // revalidate server components (dashboard layout, etc.)
+  };
+
+  /** First character of email, uppercased — used as avatar initials. */
+  const avatarInitial = authUser?.email?.charAt(0).toUpperCase() ?? "?";
 
   return (
     <header
@@ -122,6 +185,7 @@ export const LandingHeader = () => {
 
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Theme toggle */}
           <Button
             variant="ghost"
             size="icon-lg"
@@ -137,14 +201,14 @@ export const LandingHeader = () => {
             )}
           </Button>
 
-          {/* Language — desktop/tablet; moved into the mobile menu below sm */}
+          {/* Language — desktop/tablet; moved into mobile menu below sm */}
           <div ref={langRef} className="relative hidden sm:block">
             <Button
               variant="ghost"
               size="sm"
               aria-haspopup="menu"
               aria-expanded={langOpen}
-              onClick={() => setLangOpen((open) => !open)}
+              onClick={() => setLangOpen((o) => !o)}
               className="gap-1.5 px-2.5"
             >
               <Languages className="size-4" />
@@ -165,8 +229,7 @@ export const LandingHeader = () => {
                     onClick={() => handleLangPick(code)}
                     className={cn(
                       "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
-                      lang === code &&
-                        "font-semibold text-rose-600 dark:text-rose-400",
+                      lang === code && "font-semibold text-rose-600 dark:text-rose-400",
                     )}
                   >
                     {langNames[code]}
@@ -177,15 +240,85 @@ export const LandingHeader = () => {
             )}
           </div>
 
-          <Button
-            variant="ghost"
-            size="lg"
-            render={<Link href="/dashboard" />}
-            className="hidden md:inline-flex"
-          >
-            {t.nav.dashboard}
-          </Button>
+          {/* ── Auth: Sign In button OR avatar + profile dropdown ── */}
+          {authUser === undefined ? (
+            // Auth not yet resolved — invisible placeholder to prevent layout shift
+            <div className="size-9 shrink-0" aria-hidden />
+          ) : authUser ? (
+            // Claimed account → avatar dropdown
+            <div ref={profileRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                aria-label={t.nav.openProfile}
+                onClick={() => setProfileOpen((o) => !o)}
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-sm font-semibold text-white shadow-sm ring-2 ring-transparent transition-all hover:shadow-md hover:ring-rose-300 dark:hover:ring-rose-700"
+              >
+                {avatarInitial}
+              </button>
 
+              {profileOpen && (
+                <div
+                  role="menu"
+                  aria-label={t.nav.openProfile}
+                  className="absolute right-0 top-[calc(100%+8px)] z-50 w-56 overflow-hidden rounded-xl border border-border/70 bg-popover shadow-lg"
+                >
+                  {/* Email */}
+                  <div className="border-b border-border/60 px-3 py-2.5">
+                    <p className="truncate text-xs text-muted-foreground">
+                      {authUser.email}
+                    </p>
+                  </div>
+
+                  {/* Links */}
+                  <div className="p-1">
+                    <Link
+                      href="/dashboard"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted"
+                    >
+                      {t.nav.dashboard}
+                    </Link>
+                    <Link
+                      href="/dashboard/create"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-muted"
+                    >
+                      {t.nav.newWish}
+                    </Link>
+                  </div>
+
+                  {/* Sign out */}
+                  <div className="border-t border-border/60 p-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleSignOut}
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive transition-colors hover:bg-muted"
+                    >
+                      <LogOut className="size-4 shrink-0" />
+                      {t.nav.signOut}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            // No claimed session → Sign In ghost button (desktop/tablet)
+            <Button
+              variant="ghost"
+              size="sm"
+              render={<Link href="/login" />}
+              className="hidden sm:inline-flex"
+            >
+              {t.nav.signIn}
+            </Button>
+          )}
+
+          {/* Primary CTA */}
           <StartCreatingButton
             className="flex"
             buttonClassName="min-h-11 px-3.5 shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30 sm:px-4"
@@ -194,6 +327,7 @@ export const LandingHeader = () => {
             <span className="sm:hidden">{t.nav.startCreatingShort}</span>
           </StartCreatingButton>
 
+          {/* Burger — mobile only */}
           <Button
             variant="ghost"
             size="icon-lg"
@@ -201,7 +335,7 @@ export const LandingHeader = () => {
             aria-expanded={menuOpen}
             aria-controls="landing-mobile-nav"
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpen((o) => !o)}
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </Button>
@@ -215,7 +349,7 @@ export const LandingHeader = () => {
         className={cn(
           "mx-auto max-w-6xl overflow-hidden border-t border-border/60 px-4 transition-all duration-200 md:hidden",
           menuOpen
-            ? "max-h-80 pb-4 pt-2 opacity-100"
+            ? "max-h-96 pb-4 pt-2 opacity-100"
             : "max-h-0 border-t-0 pt-0 opacity-0",
         )}
       >
@@ -237,6 +371,35 @@ export const LandingHeader = () => {
           >
             {t.nav.dashboard}
           </Link>
+
+          {/* Auth row in mobile menu */}
+          {authUser ? (
+            // Signed-in: show email + sign out
+            <div className="border-t border-border/60 pt-3">
+              <p className="truncate px-3 pb-1 text-xs text-muted-foreground">
+                {authUser.email}
+              </p>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-destructive transition-colors hover:bg-muted"
+              >
+                <LogOut className="size-4 shrink-0" />
+                {t.nav.signOut}
+              </button>
+            </div>
+          ) : (
+            // Guest/no session: show Sign In link
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="block rounded-lg px-3 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {t.nav.signIn}
+            </Link>
+          )}
+
+          {/* Language switcher */}
           <div className="mt-2 flex items-center gap-1.5 border-t border-border/60 px-1 pt-3">
             <Languages aria-hidden className="ml-2 size-4 text-muted-foreground" />
             {landingLangs.map((code) => (

@@ -38,6 +38,19 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
+// The header calls createClient() to resolve auth state; stub it so
+// the test environment doesn't need NEXT_PUBLIC_SUPABASE_* env vars.
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({
+    auth: {
+      getUser: () => Promise.resolve({ data: { user: null } }),
+      onAuthStateChange: () => ({
+        data: { subscription: { unsubscribe: vi.fn() } },
+      }),
+    },
+  }),
+}));
+
 // The header toggles the theme; the provider lives in the root layout,
 // which this test doesn't render, so stub the hook.
 vi.mock("next-themes", () => ({
