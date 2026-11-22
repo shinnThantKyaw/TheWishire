@@ -2520,7 +2520,7 @@ const PrizeTicket = ({
                   wishSlug: window.location.pathname.split("/")[2] ?? "",
                 })
               }
-              className="mt-2.5 inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wide transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[color:var(--btn-ring)]"
+              className="mt-2.5 inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wide transition-colors hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[color:var(--btn-ring)]"
               style={
                 {
                   borderColor: primaryColor,
