@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 
@@ -42,10 +42,11 @@ export const StartCreatingButton = ({
         if (error) throw error;
       }
       router.push("/dashboard/create");
+      // Keep loading=true through navigation — the button must stay
+      // disabled (and visibly busy) until this page unmounts.
     } catch (error) {
       console.error("Anonymous sign-in failed:", error);
       setFailed(true);
-    } finally {
       setLoading(false);
     }
   };
@@ -56,9 +57,14 @@ export const StartCreatingButton = ({
         size="lg"
         onClick={handleStart}
         disabled={loading}
+        aria-busy={loading}
         className={buttonClassName}
       >
-        <Sparkles className="mr-2 h-4 w-4" />
+        {loading ? (
+          <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <Sparkles aria-hidden className="mr-2 h-4 w-4" />
+        )}
         {children ?? "Start Creating"}
       </Button>
       {failed && (
