@@ -6,7 +6,8 @@ import {
   Padauk,
   Playfair_Display,
 } from "next/font/google";
-import { ThemeProvider } from "next-themes";
+import { AppThemeProvider } from "@/components/app-theme-provider";
+import { LanguageProvider } from "@/components/landing/language-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -55,15 +56,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${padauk.variable} ${playfair.variable} ${greatVibes.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* class strategy matches @custom-variant dark in globals.css */}
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+        {/* class strategy matches @custom-variant dark in globals.css;
+            AppThemeProvider wraps next-themes with the React19
+            inline-script type fix — see app-theme-provider.tsx */}
+        <AppThemeProvider>
+          {/* EN/မြန်မာ preference — root-level so it survives
+              landing → dashboard → editor navigation (the layout never
+              remounts, so one provider = one source of truth). */}
+          <LanguageProvider>{children}</LanguageProvider>
+        </AppThemeProvider>
       </body>
     </html>
   );

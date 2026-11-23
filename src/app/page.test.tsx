@@ -2,6 +2,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import Home from "./page";
+import { LanguageProvider } from "@/components/landing/language-provider";
+
+// Language context moved to the root layout — the test renders Home
+// without a layout, so wrap it here.
+const renderHome = () => render(<LanguageProvider><Home /></LanguageProvider>);
 
 // vitest globals are off, so RTL's automatic cleanup never registers.
 afterEach(cleanup);
@@ -66,7 +71,7 @@ vi.mock("next-themes", () => ({
 
 describe("Landing page", () => {
   it("renders the headline and hero logo", () => {
-    render(<Home />);
+    renderHome();
 
     expect(
       screen.getByRole("heading", { level: 1, name: /surprise/i }),
@@ -77,7 +82,7 @@ describe("Landing page", () => {
   });
 
   it("explains the app, the audience, and the four steps", () => {
-    render(<Home />);
+    renderHome();
 
     expect(
       screen.getByRole("heading", { name: "A gift that lives in a link" }),
@@ -100,7 +105,7 @@ describe("Landing page", () => {
   });
 
   it("links footer navigation to real routes and anchors", () => {
-    render(<Home />);
+    renderHome();
 
     const footer = screen.getByRole("contentinfo");
     expect(footer.querySelector('a[href="#how"]')).not.toBeNull();
@@ -111,7 +116,7 @@ describe("Landing page", () => {
   });
 
   it("offers Start Creating in the header, hero, CTA band, and footer", () => {
-    render(<Home />);
+    renderHome();
 
     expect(
       screen.getAllByRole("button", { name: /start creating/i }).length,
