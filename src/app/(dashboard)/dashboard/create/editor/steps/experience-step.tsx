@@ -2,18 +2,35 @@
 
 import { useEffect } from "react";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { copy } from "@/config/copy";
 import type { StartAction } from "@/types/experience";
 import { FieldHelp } from "../field-help";
 import { StepHeader } from "../step-header";
+import { useBuilderText } from "@/lib/builder-text";
 import type { StepProps } from "../types";
 import { MusicPicker } from "./music-picker";
 
 const FLOW_MODES = [
-  { value: "click-through", label: "Click-through", hint: "One chapter at a time with next/back buttons" },
-  { value: "scroll", label: "Scroll", hint: "Continuous stacked scroll with progress bar" },
-  { value: "interactive", label: "Interactive", hint: "Material grid — tap to open each chapter" },
+  {
+    value: "click-through",
+    label: "Click-through",
+    hintEn: "One chapter at a time with next/back buttons",
+    hintMy: "Chapter တစ်ခုစီခွဲထားမယ်။ ခလုပ်လေးတွေနှိပ်ပြီးပြောင်းလို့ရမယ်။",
+  },
+  {
+    value: "scroll",
+    label: "Scroll",
+    hintEn: "Continuous stacked scroll with progress bar",
+    hintMy: "Page တစ်ခုတည်းရှိမယ်။အပေါ်ကနေအောက်ကို scroll ဆွဲပြီးကြည့်ရမယ်။",
+  },
+  {
+    value: "interactive",
+    label: "Interactive",
+    hintEn: "Material grid — tap to open each chapter",
+    hintMy: "သက်ဆိုင်ရာသင်္ကေတလေးတွေ ရှိနေမယ်။ ကိုယ်ကြည့်ချင်တဲ့ သင်္ကေတကို နှိပ်ပြီးကြည့်လို့ရ။",
+  },
 ] as const;
 
 const GATE_TYPES = [
@@ -23,19 +40,13 @@ const GATE_TYPES = [
   { value: "chain", label: "Chain" },
 ] as const;
 
-const START_ACTIONS = [
-  { value: "tap", label: "Tap to start" },
-  { value: "yes-no", label: "Yes / No question" },
-  { value: "candles", label: "Blow out candles" },
-] as const;
-
 const DECORATION_ELEMENTS = [
-  "flowers",
-  "sparkles",
-  "confetti",
-  "balloons",
-  "stars",
-  "hearts",
+  { id: "flowers", label: "Flowers 🌺" },
+  { id: "sparkles", label: "Sparkles ✨" },
+  { id: "confetti", label: "Confetti 🎉" },
+  { id: "balloons", label: "Balloons 🎈" },
+  { id: "stars", label: "Stars ⭐" },
+  { id: "hearts", label: "Hearts ❤️" },
 ] as const;
 
 /**
@@ -44,10 +55,12 @@ const DECORATION_ELEMENTS = [
  * settings; decorations/music in content.
  */
 export const ExperienceStep = ({
+  wish,
   config,
   updateConfig,
   onValidityChange,
 }: StepProps) => {
+  const t = useBuilderText();
   const settings = config.settings;
   const content = config.content;
   const startAction = settings.startAction;
@@ -61,28 +74,69 @@ export const ExperienceStep = ({
     updateConfig({ settings: { ...settings, ...patch } });
   };
 
-  const setStartActionType = (type: StartAction["type"]) => {
-    const fresh: StartAction =
-      type === "candles"
-        ? { type: "candles", count: 3 }
-        : type === "yes-no"
-          ? { type: "yes-no", prompt: copy.gateDefaults.yesNo }
-          : { type: "tap", prompt: copy.gateDefaults.tap };
-    updateSettings({ startAction: fresh });
+  const isCakeEnabled =
+    settings.enableCake !== false && settings.startAction?.type !== "none";
+  const candleCount =
+    settings.startAction?.type === "candles" ? settings.startAction.count : 3;
+  const cakeText =
+    settings.startAction?.type === "candles"
+      ? (settings.startAction.text ?? "")
+      : "";
+
+  const defaultCakePlaceholder =
+    wish.occasion === "anniversary"
+      ? t("Happy Anniversary", "နှစ်ပတ်လည်နေ့မှာ ပျော်ရွှင်ပါစေ")
+      : wish.occasion === "valentine"
+        ? t("Happy Valentine's Day", "ချစ်သူများနေ့မှာ ပျော်ရွှင်ပါစေ")
+        : wish.recipientName
+          ? t(`Happy Birthday, ${wish.recipientName}`, `မွေးနေ့မှာ ပျော်ရွှင်ပါစေ ${wish.recipientName}`)
+          : t("Happy Birthday", "မွေးနေ့မှာ ပျော်ရွှင်ပါစေ");
+
+  const toggleCake = (enabled: boolean) => {
+    if (enabled) {
+      updateSettings({
+        enableCake: true,
+        startAction: {
+          type: "candles",
+          count: candleCount || 3,
+          text: cakeText || defaultCakePlaceholder,
+        },
+      });
+    } else {
+      updateSettings({
+        enableCake: false,
+        startAction: { type: "none" },
+      });
+    }
   };
 
-  const updateStartAction = (patch: Partial<StartAction>) => {
-    if (!startAction) return;
+  const updateCakeText = (text: string) => {
     updateSettings({
-      startAction: { ...startAction, ...patch } as StartAction,
+      enableCake: true,
+      startAction: {
+        type: "candles",
+        count: candleCount || 3,
+        text,
+      },
     });
   };
 
-  const toggleDecoration = (element: (typeof DECORATION_ELEMENTS)[number]) => {
+  const updateCandleCount = (count: number) => {
+    updateSettings({
+      enableCake: true,
+      startAction: {
+        type: "candles",
+        count: Math.max(1, Math.min(10, count)),
+        text: cakeText || defaultCakePlaceholder,
+      },
+    });
+  };
+
+  const toggleDecoration = (elementId: string) => {
     const current = decorations?.elements ?? [];
-    const next = current.includes(element)
-      ? current.filter((e) => e !== element)
-      : [...current, element];
+    const next = current.includes(elementId as (typeof DECORATION_ELEMENTS)[number]["id"])
+      ? current.filter((e) => e !== elementId)
+      : [...current, elementId as (typeof DECORATION_ELEMENTS)[number]["id"]];
     updateConfig({
       content: {
         ...content,
@@ -97,8 +151,11 @@ export const ExperienceStep = ({
   return (
     <div className="space-y-6">
       <StepHeader
-        title="Experience"
-        description="How the recipient navigates, what unlocks the surprise, and the atmosphere."
+        title={t("Experience", "ဒီဇိုင်းနဲ့အငွေ့အသက်")}
+        description={t(
+          "How the recipient navigates, what unlocks the surprise, and the atmosphere.",
+          "Website ရဲ့ ဒီဇိုင်းနဲ့ ခံစားရမယ့် အငွေ့အသက်တွေ",
+        )}
       />
 
       {/* ── Flow mode ──────────────────────────────── */}
@@ -106,8 +163,10 @@ export const ExperienceStep = ({
         <div className="flex items-center gap-1">
           <h3 className="text-sm font-semibold">Layout</h3>
           <FieldHelp title="Layout">
-            Chooses how the recipient moves through the wish — one chapter at
-            a time, continuous scroll, or a grid of chapters they tap open.
+            {t(
+              "Chooses how the recipient moves through the wish — one chapter at a time, continuous scroll, or a grid of chapters they tap open.",
+              "လက်ခံရရှိမယ့်သူက Wish ကို ဘယ်လိုပုံစံနဲ့မြင်ရမလဲဆိုတာရွေးပါ။ Click-through ဆိုရင် Chapter လေးတွေခွဲထားပြီး တစ်ခုနဲ့တစ်ခုကို back/next ခလုပ်လေးတွေနဲ့ သွားလို့ရမယ်။ Scroll ဆိုရင် page တစ်ခုတည်းရှိပြီး အထက်ကနေ အောက်ကို scroll လုပ်ပြီးကြည့်သွားရမယ်။ Interactive ဆိုရင် သက်ဆိုင်ရာ သင်္ကေတလေးတွေပြထားပေးမယ်။ အဲ့ဒီသင်္ကေတလေးတွေကို နှိပ်ပြီး ကိုယ်ကြည့်ချင်တာကို ဝင်ကြည့်လို့ရမယ်။",
+            )}
           </FieldHelp>
         </div>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -130,7 +189,7 @@ export const ExperienceStep = ({
               />
               <span className="font-medium">{mode.label}</span>
               <span className="mt-1 block text-xs text-muted-foreground">
-                {mode.hint}
+                {t(mode.hintEn, mode.hintMy)}
               </span>
             </label>
           ))}
@@ -143,9 +202,10 @@ export const ExperienceStep = ({
           <div className="flex items-center gap-1">
             <h3 className="text-sm font-semibold">Entry gate</h3>
             <FieldHelp title="Entry gate">
-              Sets the playful lock the recipient taps through before the wish
-              opens — padlock, ribbon, wax seal, or chain. It&apos;s the first
-              thing they see.
+              {t(
+                "Sets the playful lock the recipient taps through before the wish opens — padlock, ribbon, wax seal, or chain. It's the first thing they see.",
+                "Wish ကို ဖွင့်ကြည့်ဖို့အတွက် လက်ခံရရှိသူက ဖြတ်ကျော်ရမယ့် ဂိတ်လေးပါ။ ဥပမာ-ဖဲကြိုးဖြတ်လိုက်တာမျိူး၊ ခလုပ်လေးနှိပ်လိုက်တာမျိုး။ပုံမှာကြည့်ပါ။",
+              )}
             </FieldHelp>
           </div>
           <Select
@@ -165,53 +225,72 @@ export const ExperienceStep = ({
           </Select>
         </section>
 
-        {/* ── Start action ──────────────────────────── */}
-        <section className="space-y-2">
-          <div className="flex items-center gap-1">
-            <h3 className="text-sm font-semibold">Start action</h3>
-            <FieldHelp title="Start action">
-              Chooses how the recipient begins — tapping the screen, answering
-              a yes / no question, or blowing out candles. The fields below
-              adjust that opening prompt.
-            </FieldHelp>
+        {/* ── Celebration Cake ──────────────────────── */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1">
+              <h3 className="text-sm font-semibold">
+                {t("Celebration Cake", "ကိတ်မုန့်")}
+              </h3>
+              <FieldHelp title={t("Celebration Cake", "ကိတ်မုန့်")}>
+                {t(
+                  "Show a celebration cake with glowing candles and custom writing for them to blow out.",
+                  "ကိတ်မုန့်ပေါ်မှာ သင်ရေးချင်တဲ့ စာသားလေးရေးပြီး ဖယောင်းတိုင်မီးမှုတ်ရမယ့် ကိတ်မုန့်လေး ထည့်မလား ရွေးချယ်ပါ။",
+                )}
+              </FieldHelp>
+            </div>
+            <label className="flex items-center gap-2 cursor-pointer text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={isCakeEnabled}
+                onChange={(e) => toggleCake(e.target.checked)}
+                className="h-4 w-4 accent-rose-500 rounded"
+              />
+              {isCakeEnabled
+                ? t("Add cake", "ကိတ်မုန့် ထည့်မယ်")
+                : t("No cake", "ကိတ်မုန့် မထည့်ဘူး")}
+            </label>
           </div>
-          <Select
-            value={startAction?.type ?? "tap"}
-            onChange={(e) =>
-              setStartActionType(e.target.value as StartAction["type"])
-            }
-            aria-label="Start action type"
-          >
-            {START_ACTIONS.map((a) => (
-              <option key={a.value} value={a.value}>
-                {a.label}
-              </option>
-            ))}
-          </Select>
-          {(startAction?.type === "tap" || startAction?.type === "yes-no") && (
-            <Input
-              value={startAction.prompt ?? ""}
-              onChange={(e) => updateStartAction({ prompt: e.target.value })}
-              placeholder={
-                startAction.type === "yes-no"
-                  ? copy.gateDefaults.yesNo
-                  : copy.gateDefaults.tap
-              }
-              maxLength={200}
-              aria-label="Start action prompt"
-            />
-          )}
-          {startAction?.type === "candles" && (
-            <Input
-              type="number"
-              min={1}
-              max={10}
-              value={startAction.count}
-              onChange={(e) =>
-                updateStartAction({ count: Number(e.target.value) || 1 })
-              }
-              aria-label="Candle count"
-            />
+
+          {isCakeEnabled && (
+            <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="cake-text" className="text-xs font-medium">
+                    {t("Text on the cake", "ကိတ်မုန့်ပေါ်တွင် ရေးမည့်စာသား")}
+                  </Label>
+                  <FieldHelp title={t("Text on the cake", "ကိတ်မုန့်ပေါ်တွင် ရေးမည့်စာသား")}>
+                    {t(
+                      "Custom lettering piped directly on the cake (e.g. Happy Birthday, Happy Anniversary).",
+                      "ကိတ်မုန့်ပေါ်တွင် စာသားအဖြစ် လှပစွာ ရေးထိုးပြသပေးမည့် စာသားဖြစ်ပါသည်။",
+                    )}
+                  </FieldHelp>
+                </div>
+                <Input
+                  id="cake-text"
+                  value={cakeText}
+                  onChange={(e) => updateCakeText(e.target.value)}
+                  placeholder={defaultCakePlaceholder}
+                  maxLength={50}
+                  className="text-xs"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="candle-count" className="text-xs font-medium">
+                  {t("Candles to blow out", "ဖယောင်းတိုင်အရေအတွက်")}
+                </Label>
+                <Input
+                  id="candle-count"
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={candleCount}
+                  onChange={(e) => updateCandleCount(Number(e.target.value) || 1)}
+                  className="w-24 text-xs"
+                />
+              </div>
+            </div>
           )}
         </section>
       </div>
@@ -219,11 +298,14 @@ export const ExperienceStep = ({
       {/* ── Decorations ─────────────────────────────── */}
       <section className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-sm font-semibold">Floating decorations</h3>
-          <FieldHelp title="Floating decorations">
-            Adds lightweight shapes that drift across the screen for
-            atmosphere. The recipient sees them floating over the wish — pick
-            which ones and how dense.
+          <h3 className="text-sm font-semibold">
+            {t("Floating decorations", "အလှဆင်ခြင်း")}
+          </h3>
+          <FieldHelp title={t("Floating decorations", "အလှဆင်ခြင်း")}>
+            {t(
+              "Adds lightweight shapes that drift across the screen for atmosphere. The recipient sees them floating over the wish — pick which ones and how dense.",
+              "Website ကိုအလှဆင်မယ့် စတိုင်ကိုရွေးပါ။ ကိုယ်ထည့်ချင်တဲ့ emoji လေးတွေရွေးပါ။ (ဘာရွေးရမလဲ မသေချာရင် Hearts နဲ့ Flowers ကိုရွေးဖို့အကြံပြုပါတယ်။ အနည်းအများရွေးပါ။( ဘာရွေးရမလဲမသေချာရင် Medium (အလယ်အလတ်)ကိုရွေးဖို့ အကြံပြုပါတယ်။)",
+            )}
           </FieldHelp>
           <Select
             value={decorations?.density ?? "medium"}
@@ -241,34 +323,37 @@ export const ExperienceStep = ({
             aria-label="Decoration density"
             className="h-7 w-28 text-xs"
           >
-            <option value="light">Light</option>
-            <option value="medium">Medium</option>
-            <option value="heavy">Heavy</option>
+            <option value="light">{t("Light", "နည်းနည်း")}</option>
+            <option value="medium">{t("Medium", "အလယ်အလတ်")}</option>
+            <option value="heavy">{t("Heavy", "များများ")}</option>
           </Select>
         </div>
         <div className="flex flex-wrap gap-2">
           {DECORATION_ELEMENTS.map((element) => {
-            const active = decorations?.elements.includes(element) ?? false;
+            const active = decorations?.elements.includes(element.id) ?? false;
             return (
               <button
-                key={element}
+                key={element.id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => toggleDecoration(element)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+                onClick={() => toggleDecoration(element.id)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? "border-pink-500 bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300"
                     : "border-border text-muted-foreground hover:bg-muted"
                 }`}
               >
-                {element}
+                {element.label}
               </button>
             );
           })}
         </div>
         {decorations && decorations.elements.length === 0 && (
           <p className="text-xs text-muted-foreground">
-            No decorations — toggle some on above.
+            {t(
+              "No decorations — toggle some on above.",
+              "အလှဆင်ပစ္စည်း မရွေးရသေးပါ — အပေါ်မှ ရွေးချယ်ပေးပါ။",
+            )}
           </p>
         )}
       </section>
@@ -276,11 +361,14 @@ export const ExperienceStep = ({
       {/* ── Music ───────────────────────────────────── */}
       <section className="space-y-2">
         <div className="flex items-center gap-1">
-          <h3 className="text-sm font-semibold">Background music</h3>
-          <FieldHelp title="Background music">
-            Turns on a music track that plays while the recipient experiences
-            the wish. They&apos;ll hear it automatically once a track is
-            selected below.
+          <h3 className="text-sm font-semibold">
+            {t("Background music", "နောက်ခံတီးလုံး")}
+          </h3>
+          <FieldHelp title={t("Background music", "နောက်ခံတီးလုံး")}>
+            {t(
+              "Turns on a music track that plays while the recipient experiences the wish. They'll hear it automatically once a track is selected below.",
+              "Wish ကိုကြည့်နေတဲ့အချိန်မှာ ကြားနေရမယ့်နောက်ခံတီးလုံးရွေးပါ။ ဒါမှမဟုတ် သင်ဖွင့်ချင်တဲ့တီးလုံး ရှိရင် ထည့်လိုက်ပါ(mp3 file ဖြစ်ရပါမယ်)",
+            )}
           </FieldHelp>
         </div>
         <label className="flex items-center gap-2 text-sm">
@@ -290,19 +378,26 @@ export const ExperienceStep = ({
             onChange={(e) => updateSettings({ enableMusic: e.target.checked })}
             className="accent-pink-500"
           />
-          Play background music through the experience
+          {t(
+            "Play background music through the experience",
+            "နောက်ခံတီးလုံးထည့်မယ်",
+          )}
         </label>
         {settings.enableMusic && (
           <div className="space-y-2">
             <MusicPicker
               value={content.musicUrl}
+              wishId={wish.id}
               onChange={(src) =>
                 updateConfig({ content: { ...content, musicUrl: src } })
               }
             />
             {!content.musicUrl && (
               <p className="text-xs text-muted-foreground">
-                No track selected — the recipient won&apos;t hear music yet.
+                {t(
+                  "No track selected — the recipient won't hear music yet.",
+                  "တီးလုံးမရွေးရသေးပါ။",
+                )}
               </p>
             )}
           </div>

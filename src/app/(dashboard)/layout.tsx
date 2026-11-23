@@ -7,6 +7,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { displayFont } from "@/components/landing/display-font";
 import { getSessionUser } from "@/lib/auth";
 import { ClaimBanner } from "@/components/auth/claim-banner";
+import { NewWishButton } from "@/components/dashboard/new-wish-button";
 
 export default async function DashboardLayout({
   children,
@@ -55,10 +56,7 @@ export default async function DashboardLayout({
               <ThemeToggle />
               <LanguageSwitcher hideLabelOnMobile />
             </div>
-            <Button size="sm" render={<Link href="/dashboard/create" />}>
-              <Plus className="mr-1 h-4 w-4" />
-              New Wish
-            </Button>
+            <NewWishButton size="sm" />
           </div>
         </div>
       </header>

@@ -7,6 +7,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  CircleHelp,
   Eye,
   Loader2,
   Save,
@@ -18,6 +19,8 @@ import { createDefaultConfig, mergeConfig, type WishConfigPatch } from "@/lib/wi
 import type { WishConfig } from "@/types/wish";
 import type { CreateWishInput } from "@/lib/validators";
 import { STEPS, type StepId, type StepProps, type WishRow } from "./types";
+import { useBuilderText } from "@/lib/builder-text";
+import { useLandingLanguage } from "@/components/landing/language-provider";
 import { BasicsStep } from "./steps/basics-step";
 import { StoryStep } from "./steps/story-step";
 import { MediaStep } from "./steps/media-step";
@@ -31,6 +34,17 @@ const AUTOSAVE_DELAY_MS = 800;
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
+const STEP_MYANMAR_LABELS: Record<StepId, string> = {
+  basics: "အခြေခံ အချက်အလက်များ",
+  story: "ဆုတောင်းစကား",
+  media: "ဓာတ်ပုံများ",
+  song: "သီချင်း",
+  timeline: "အမှတ်တရနေ့စွဲများ",
+  gift: "လက်ဆောင်",
+  experience: "ဒီဇိုင်းနဲ့အငွေ့အသက်",
+  publish: "မျှဝေမယ်",
+};
+
 /**
  * WishEditor — multi-step builder shell (4.3).
  *
@@ -41,6 +55,8 @@ type SaveState = "idle" | "saving" | "saved" | "error";
  * reports validity to gate the Next button.
  */
 export const WishEditor = ({ id }: { id: string }) => {
+  const t = useBuilderText();
+  const { lang } = useLandingLanguage();
   const router = useRouter();
   const [wish, setWish] = useState<WishRow | null>(null);
   const [config, setConfig] = useState<WishConfig | null>(null);
@@ -290,7 +306,9 @@ export const WishEditor = ({ id }: { id: string }) => {
                   : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400",
               )}
             >
-              {wish.published ? "Published" : "Draft"}
+              {wish.published
+                ? t("Published", "မျှဝေလို့ရပါပြီ")
+                : t("Draft", "မူကြမ်းအဆင့်")}
             </span>
           </div>
           {saveLabel && (
@@ -322,7 +340,7 @@ export const WishEditor = ({ id }: { id: string }) => {
           disabled={!wish.slug}
         >
           <Eye className="mr-1.5 h-4 w-4" />
-          Preview
+          {t("Preview", "အစမ်းကြည့်မယ်")}
         </Button>
       </div>
 
@@ -335,15 +353,20 @@ export const WishEditor = ({ id }: { id: string }) => {
           ?
         </span>
         <p>
-          <span className="font-semibold">Not sure about a field?</span>{" "}
-          Click the{" "}
-          <span
-            aria-hidden
-            className="inline-flex size-4 items-center justify-center rounded-full border border-rose-300 bg-white text-[10px] font-bold text-rose-600 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-300"
-          >
-            ?
-          </span>{" "}
-          next to it — a short explanation will pop up.
+          {lang === "my" ? (
+            <>
+              ဘယ်ဟာက ဘာအတွက် ဖြည့်ရတာလဲ သေချာမသိဘူးဖြစ်နေသလား။{" "}
+              <CircleHelp className="inline size-4 align-[-2px] text-rose-600 dark:text-rose-400 mx-0.5" aria-hidden />{" "}
+              သင်္ကေတလေးကို နှိပ်လိုက်ပါ။ ရှင်းပြချက်လေးပေါ်လာပါလိမ့်မယ်။
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">Not sure about a field?</span>{" "}
+              Click the{" "}
+              <CircleHelp className="inline size-4 align-[-2px] text-rose-600 dark:text-rose-400 mx-0.5" aria-hidden />{" "}
+              next to it — a short explanation will pop up.
+            </>
+          )}
         </p>
       </div>
 
@@ -405,7 +428,7 @@ export const WishEditor = ({ id }: { id: string }) => {
                       index + 1
                     )}
                   </span>
-                  {s.label}
+                  {t(s.label, STEP_MYANMAR_LABELS[s.id])}
                 </button>
                 {index < STEPS.length - 1 && (
                   <span

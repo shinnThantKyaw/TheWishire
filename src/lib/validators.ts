@@ -149,11 +149,16 @@ export const FlowModeSchema = z.enum([
 
 /** Gate/start action union (StartAction in src/types/experience.ts). */
 export const StartActionSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("candles"), count: z.number().int().min(1) }),
+  z.object({
+    type: z.literal("candles"),
+    count: z.number().int().min(1),
+    text: z.string().optional(),
+  }),
   z.object({ type: z.literal("yes-no"), prompt: z.string() }),
   z.object({ type: z.literal("password"), answer: z.string() }),
   z.object({ type: z.literal("pin"), pin: z.string(), hint: z.string() }),
   z.object({ type: z.literal("tap"), prompt: z.string() }),
+  z.object({ type: z.literal("none") }),
 ]);
 
 /** Bonus mini-game config (MiniGameConfig in src/types/experience.ts). */

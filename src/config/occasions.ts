@@ -1,6 +1,7 @@
 export interface OccasionMetadata {
   id: string;
   name: string;
+  myanmar?: string;
   description: string;
   icon: string;
   available: boolean;
@@ -16,6 +17,7 @@ export const occasions: OccasionMetadata[] = [
   {
     id: "birthday",
     name: "Birthday",
+    myanmar: "မွေးနေ့",
     description: "Celebrate another year of amazingness",
     icon: "🎂",
     available: true,
@@ -23,6 +25,7 @@ export const occasions: OccasionMetadata[] = [
   {
     id: "anniversary",
     name: "Anniversary",
+    myanmar: "နှစ်ပတ်လည်နေ့",
     description: "Commemorate your special milestone",
     icon: "💕",
     available: true,
@@ -30,20 +33,21 @@ export const occasions: OccasionMetadata[] = [
   {
     id: "valentine",
     name: "Valentine's Day",
+    myanmar: "ချစ်သူများနေ့",
     description: "Show your love and appreciation",
     icon: "💝",
     available: true,
   },
   {
     id: "girlfriend-day",
-    name: "Girlfriend Day",
+    name: "National Girlfriend Day",
     description: "Celebrate the girl who makes days brighter",
     icon: "💗",
     available: true,
   },
   {
     id: "boyfriend-day",
-    name: "Boyfriend Day",
+    name: "National Boyfriend Day",
     description: "Celebrate the one on your mind",
     icon: "💙",
     available: true,
@@ -51,6 +55,7 @@ export const occasions: OccasionMetadata[] = [
   {
     id: "thadingyut",
     name: "Thadingyut",
+    myanmar: "သီတင်းကျွတ်",
     description: "Festival of lights — welcome the end of Lent",
     icon: "🏮",
     available: true,
@@ -58,6 +63,7 @@ export const occasions: OccasionMetadata[] = [
   {
     id: "thingyan",
     name: "Thingyan",
+    myanmar: "သင်္ကြန်",
     description: "Myanmar New Year water festival",
     icon: "🌊",
     available: true,

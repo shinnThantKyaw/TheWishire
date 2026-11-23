@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useBuilderText } from "@/lib/builder-text";
 import type { MemoryTimelineEntry } from "@/types/wish";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
@@ -23,6 +24,7 @@ export const TimelineStep = ({
   updateConfig,
   onValidityChange,
 }: StepProps) => {
+  const t = useBuilderText();
   const entries = config.content.memoryTimeline ?? [];
 
   const valid = entries.every(
@@ -71,17 +73,22 @@ export const TimelineStep = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-1">
           <StepHeader
-            title="Timeline"
+            title={t("Timeline", "အမှတ်တရနေ့စွဲများ")}
             description={
               <>
-                Milestones in your story — {entries.length}/{MAX_ENTRIES} entries.
+                {t(
+                  "Milestones in your story —",
+                  "သင်တို့နှစ်ယောက်ရဲ့ အမှတ်တရနေ့ရက်တွေ",
+                )}{" "}
+                {entries.length}/{MAX_ENTRIES}
               </>
             }
           />
-          <FieldHelp title="Timeline">
-            Add the special moments you want to remember — each one has a
-            date, a title, and a short description. The recipient sees them
-            appear in order as a scrolling story timeline.
+          <FieldHelp title={t("Timeline", "အမှတ်တရနေ့စွဲများ")}>
+            {t(
+              "Add the special moments you want to remember — each one has a date, a title, and a short description. The recipient sees them appear in order as a scrolling story timeline.",
+              "သင်တို့နှစ်ယောက်ကြားမှာ အမှတ်တရဖြစ်နေမယ့် နေ့စွဲတွေကို ထည့်ပါ။ သင်တို့ပထမဆုံး စတွေ့တဲ့ရက်၊ ခရီးတူတူထွက်ခဲ့တဲ့ရက် စသဖြင့်။ လက်ခံရရှိသူဟာ ပုံထဲကလို မြင်ရပါလိမ့်မယ်။",
+            )}
           </FieldHelp>
         </div>
         <Button
@@ -92,14 +99,16 @@ export const TimelineStep = ({
           disabled={entries.length >= MAX_ENTRIES}
         >
           <Plus className="mr-1.5 h-4 w-4" />
-          Add memory
+          {t("Add memory", "အမှတ်တရတွေ ထည့်မယ်")}
         </Button>
       </div>
 
       {entries.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No memories yet — the timeline chapter stays empty until you add
-          some.
+          {t(
+            "No memories yet — the timeline chapter stays empty until you add some.",
+            "အမှတ်တရနေ့စွဲတွေ မထည့်ရသေးပါ။ ဘာမှထည့်မထားရင် Timeline Chapter ဟာ ဗလာဖြစ်နေပါလိမ့်မယ်။",
+          )}
         </div>
       ) : (
         <ol className="space-y-4">
@@ -144,7 +153,9 @@ export const TimelineStep = ({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor={`entry-date-${index}`}>Date</Label>
+                  <Label htmlFor={`entry-date-${index}`}>
+                    {t("Date", "ရက်စွဲ")}
+                  </Label>
                   <Input
                     id={`entry-date-${index}`}
                     value={entry.date}
@@ -154,7 +165,9 @@ export const TimelineStep = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor={`entry-title-${index}`}>Title</Label>
+                  <Label htmlFor={`entry-title-${index}`}>
+                    {t("Title", "ခေါင်းစဉ်")}
+                  </Label>
                   <Input
                     id={`entry-title-${index}`}
                     value={entry.title}
@@ -167,7 +180,10 @@ export const TimelineStep = ({
 
               <div className="space-y-2">
                 <Label htmlFor={`entry-desc-${index}`}>
-                  Description <span className="text-muted-foreground">(optional)</span>
+                  {t("Description", "ဖော်ပြချက်")}{" "}
+                  <span className="text-muted-foreground">
+                    {t("(optional)", "(မဖြည့်လည်းရသည်)")}
+                  </span>
                 </Label>
                 <Textarea
                   id={`entry-desc-${index}`}

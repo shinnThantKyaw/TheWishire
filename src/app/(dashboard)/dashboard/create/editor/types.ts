@@ -47,7 +47,7 @@ export interface StepMeta {
 /** Builder steps in order (4.4-4.12). */
 export const STEPS: StepMeta[] = [
   { id: "basics", label: "Basics" },
-  { id: "story", label: "Story" },
+  { id: "story", label: "Wish" },
   { id: "media", label: "Photos" },
   { id: "song", label: "Song" },
   { id: "timeline", label: "Timeline" },

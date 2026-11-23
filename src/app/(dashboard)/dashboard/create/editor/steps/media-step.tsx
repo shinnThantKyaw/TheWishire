@@ -14,6 +14,7 @@ import {
 } from "@/lib/media-limits";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
+import { useBuilderText } from "@/lib/builder-text";
 import type { StepProps } from "../types";
 
 /**
@@ -23,6 +24,7 @@ import type { StepProps } from "../types";
  * 1 video) are checked here AND re-checked server-side.
  */
 export const MediaStep = ({ wish, refreshWish }: StepProps) => {
+  const t = useBuilderText();
   const [uploading, setUploading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -107,11 +109,15 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
   return (
     <div className="space-y-5">
       <StepHeader
-        title="Photos &amp; Video"
+        title={t("Photos & Video", "အမှတ်တရ ဓာတ်ပုံနှင့် ဗီဒီယိုများ")}
         description={
           <>
             {photos.length}/{MAX_PHOTOS} photos · {videos.length}/{MAX_VIDEOS}{" "}
-            video · max {formatBytes(MAX_FILE_BYTES)} each
+            video ·{" "}
+            {t(
+              `max ${formatBytes(MAX_FILE_BYTES)} each`,
+              "တစ်ခုကိုအများဆုံး 5mb ထိပဲရှိရပါမယ်",
+            )}
           </>
         }
       />
@@ -126,11 +132,15 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
             disabled={Boolean(uploading) || photosFull}
           >
             <ImagePlus className="mr-1.5 h-4 w-4" />
-            {photosFull ? "Photo limit reached" : "Add photos"}
+            {photosFull
+              ? t("Photo limit reached", "ဓာတ်ပုံအရေအတွက်ပြည့်သွားပါပြီ")
+              : t("Add photos", "ပုံထည့်မယ်")}
           </Button>
-          <FieldHelp title="Add photos">
-            Photos appear in the gallery chapter the recipient scrolls
-            through. Up to 10 photos, 5 MB each.
+          <FieldHelp title={t("Add photos", "ပုံထည့်မယ်")}>
+            {t(
+              "Photos appear in the gallery chapter the recipient scrolls through. Up to 10 photos, 5 MB each.",
+              "သင်တို့ရဲ့ အမှတ်တရဓာတ်ပုံလေးတွေကိုထည့်ပါ။ ဓာတ်ပုံအယ်လ်ဘမ်လေူတစ်ခုကို ဖွင့်ကြည့်နေရသလို မြင်ရပါလိမ့်မယ်။ ပုံထဲမှာကြည့်ပါ။",
+            )}
           </FieldHelp>
         </div>
         <div className="flex items-center gap-1">
@@ -142,11 +152,15 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
             disabled={Boolean(uploading) || videosFull}
           >
             <Video className="mr-1.5 h-4 w-4" />
-            {videosFull ? "Video added" : "Add video"}
+            {videosFull
+              ? t("Video added", "ဗီဒီယိုထည့်ပြီးပါပြီ")
+              : t("Add video", "ဗီဒီယိုထည့်မယ်")}
           </Button>
-          <FieldHelp title="Add video">
-            One optional video the recipient can play in the gallery
-            chapter. Up to 5 MB.
+          <FieldHelp title={t("Add video", "ဗီဒီယိုထည့်မယ်")}>
+            {t(
+              "One optional video the recipient can play in the gallery chapter. Up to 5 MB.",
+              "သင်တို့ရဲ့ အမှတ်တရဗီဒီယိုလေးတစ်ခုထည့်ပါ။",
+            )}
           </FieldHelp>
         </div>
         <input
@@ -171,7 +185,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
       {uploading && (
         <p className="text-sm text-muted-foreground" role="status">
           <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" aria-hidden />
-          Uploading {uploading}…
+          {t("Uploading", "တင်နေပါသည်")} {uploading}…
         </p>
       )}
       {error && (
@@ -182,8 +196,10 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
 
       {media.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          No media yet — the gallery chapter shows these photos (and an
-          optional video).
+          {t(
+            "No media yet — the gallery chapter shows these photos (and an optional video).",
+            "ပုံ၊ ဗီဒီယိုမရှိသေးပါ။ Gallery chapter မှာ ဒီပုံတွေကို ဓာတ်ပုံအယ်လ်ဘမ်လေးတစ်ခုလိုပြပေးပါလိမ့်မယ်။ ဗီဒီယိုလည်းထည့်လို့ရပါတယ်။",
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

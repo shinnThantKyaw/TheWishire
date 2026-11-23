@@ -78,11 +78,12 @@ export type GateType = "padlock" | "ribbon" | "wax-seal" | "chain";
 // ─── Start Actions (Screen 3) ──────────────────────────
 /** The interactive CTA on the Surprise Start / Are You Ready screen. */
 export type StartAction =
-  | { type: "candles"; count: number }
+  | { type: "candles"; count: number; text?: string }
   | { type: "yes-no"; prompt: string }
   | { type: "password"; answer: string }
   | { type: "pin"; pin: string; hint: string }
-  | { type: "tap"; prompt: string };
+  | { type: "tap"; prompt: string }
+  | { type: "none" };
 
 // ─── Gift Box (Screen 4) ──────────────────────────────
 /** How the recipient opens the gift box. */

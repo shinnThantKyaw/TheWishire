@@ -8,6 +8,7 @@ import { getAvailableOccasions } from "@/config/occasions";
 import { getAllTemplates, getTemplatesByOccasion } from "@/templates/registry";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
+import { useBuilderText } from "@/lib/builder-text";
 import type { StepProps } from "../types";
 
 /**
@@ -23,6 +24,7 @@ export const BasicsStep = ({
   updateConfig,
   onValidityChange,
 }: StepProps) => {
+  const t = useBuilderText();
   const [title, setTitle] = useState(wish.title);
   const [recipientName, setRecipientName] = useState(wish.recipientName);
   const [senderName, setSenderName] = useState(wish.senderName);
@@ -60,24 +62,31 @@ export const BasicsStep = ({
   return (
     <div className="space-y-5">
       <StepHeader
-        title="Basics"
-        description="Who is this wish for, and what&apos;s the occasion?"
+        title={t("Basics", "အခြေခံအချက်များ")}
+        description={t(
+          "Who is this wish for, and what's the occasion?",
+          "ဒီ wish က ဘယ်သူ့အတွက်လဲ။ ဘာအထိမ်းအမှတ်အတွက်လဲ(မွေးနေ့လား၊ anniversary လား စသဖြင့်)။",
+        )}
       />
 
       <div className="space-y-2">
         <div className="flex items-center gap-1">
-          <Label htmlFor="wish-title">Wish title</Label>
-          <FieldHelp title="Wish title">
-            Shows in your dashboard list and as the browser-tab title
-            when someone opens your shared link — the first thing they
-            see before the experience starts. Make it personal.
+          <Label htmlFor="wish-title">{t("Wish title", "Wish ခေါင်းစဉ်")}</Label>
+          <FieldHelp title={t("Wish title", "Wish ခေါင်းစဉ်")}>
+            {t(
+              "Shows in your dashboard list and as the browser-tab title when someone opens your shared link — the first thing they see before the experience starts. Make it personal.",
+              "သင်ဖန်တီးထားတဲ့ wish တွေကို dashboard မှာ သူတို့ရဲ့ခေါင်းစဉ်တွေနဲ့ပြန်ရှာကြည့်လို့ရမှာဖြစ်ပါတယ်။ ပုံထဲမှာကြည့်ပါ။",
+            )}
           </FieldHelp>
         </div>
         <Input
           id="wish-title"
           value={title}
           onChange={(e) => handleTitle(e.target.value)}
-          placeholder="e.g. Birthday Wish For ..."
+          placeholder={t(
+            "e.g. Birthday Wish For ...",
+            "ဥပမာ- ကလေးအတွက် မွေးနေ့လက်ဆောင်",
+          )}
           maxLength={100}
           required
         />
@@ -86,10 +95,14 @@ export const BasicsStep = ({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <div className="flex items-center gap-1">
-            <Label htmlFor="wish-occasion">Occasion</Label>
-            <FieldHelp title="Occasion">
-              What the wish celebrates (birthday, anniversary, graduation…).
-              It sets the default template and styling mood.
+            <Label htmlFor="wish-occasion">
+              {t("Occasion", "ဘာအတွက်လဲ")}
+            </Label>
+            <FieldHelp title={t("Occasion", "ဘာအတွက်လဲ")}>
+              {t(
+                "What the wish celebrates (birthday, anniversary, graduation…). It sets the default template and styling mood.",
+                "ဒီ Wishက ဘာအတွက်လဲဆိုတာရွေးပေးပါ။မွေးနေ့လား၊ anniversary လား စသဖြင့်",
+              )}
             </FieldHelp>
           </div>
           <Select
@@ -100,6 +113,7 @@ export const BasicsStep = ({
             {availableOccasions.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.icon} {o.name}
+                {o.myanmar ? ` (${o.myanmar})` : ""}
               </option>
             ))}
           </Select>
@@ -108,8 +122,10 @@ export const BasicsStep = ({
           <div className="flex items-center gap-1">
             <Label htmlFor="wish-template">Template</Label>
             <FieldHelp title="Template">
-              The visual layout and animation sequence for this occasion.
-              Pick the one that best fits the recipient&apos;s taste.
+              {t(
+                "The visual layout and animation sequence for this occasion. Pick the one that best fits the recipient's taste.",
+                "ဒီအခြေအနေအတွက် မြင်ကွင်းဖွဲ့စည်းပုံနဲ့ animation လှည့်ကွက်ဖြစ်ပါတယ်။ လက်ခံမယ့်သူရဲ့အကြိုက်နဲ့အကိုက်ညီဆုံးတစ်ခုကိုရွေးပါ။",
+              )}
             </FieldHelp>
           </div>
           <Select
@@ -129,34 +145,42 @@ export const BasicsStep = ({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <div className="flex items-center gap-1">
-            <Label htmlFor="recipient-name">Recipient&apos;s name</Label>
-            <FieldHelp title="Recipient&apos;s name">
-              The person receiving the wish. Used in greetings like
-              &quot;Happy birthday, …!&quot; and on the share page.
+            <Label htmlFor="recipient-name">
+              {t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}
+            </Label>
+            <FieldHelp title={t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}>
+              {t(
+                "The person receiving the wish. Used in greetings like \"Happy birthday, …!\" and on the share page.",
+                "ဒီ Wish ကို လက်ခံရရှိမယ့်သူရဲ့ နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
+              )}
             </FieldHelp>
           </div>
           <Input
             id="recipient-name"
             value={recipientName}
             onChange={(e) => handleRecipient(e.target.value)}
-            placeholder="e.g. Su Su"
+            placeholder={t("e.g. Su Su", "ဥပမာ- စုစု")}
             maxLength={100}
             required
           />
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-1">
-            <Label htmlFor="sender-name">Your name</Label>
-            <FieldHelp title="Your name">
-              How you sign the wish — appears as the sender in the
-              experience and on the share card.
+            <Label htmlFor="sender-name">
+              {t("Your name", "သင့်ရဲ့နာမည်")}
+            </Label>
+            <FieldHelp title={t("Your name", "သင့်ရဲ့နာမည်")}>
+              {t(
+                "How you sign the wish — appears as the sender in the experience and on the share card.",
+                "သင့်ရဲ့နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
+              )}
             </FieldHelp>
           </div>
           <Input
             id="sender-name"
             value={senderName}
             onChange={(e) => handleSender(e.target.value)}
-            placeholder="e.g. Mg Mg"
+            placeholder={t("e.g. Mg Mg", "ဥပမာ- မောင်မောင်")}
             maxLength={100}
             required
           />
@@ -167,12 +191,21 @@ export const BasicsStep = ({
         <div className="space-y-2">
           <div className="flex items-center gap-1">
             <Label htmlFor="recipient-nickname">
-              Recipient&apos;s nickname{" "}
-              <span className="text-muted-foreground">(casual copy)</span>
+              {t(
+                "Recipient's nickname (casual copy)",
+                "လက်ခံမယ့်သူရဲ့ nickname ကိုထည့်ပါ။",
+              )}
             </Label>
-            <FieldHelp title="Recipient&apos;s nickname">
-              The casual name you call them. Used in story text and copy
-              where the full name would feel too formal. Optional.
+            <FieldHelp
+              title={t(
+                "Recipient's nickname",
+                "လက်ခံမယ့်သူရဲ့ nickname ကိုထည့်ပါ။",
+              )}
+            >
+              {t(
+                "The casual name you call them. Used in story text and copy where the full name would feel too formal. Optional.",
+                "သင်ကသူ့ကို ခေါ်တဲ့ nickname ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
+              )}
             </FieldHelp>
           </div>
           <Input
@@ -181,18 +214,22 @@ export const BasicsStep = ({
             onChange={(e) =>
               updateConfig({ recipientNickname: e.target.value || undefined })
             }
-            placeholder="e.g. My love"
+            placeholder={t("e.g. My love", "ဥပမာ- ကလေး")}
             maxLength={50}
           />
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-1">
             <Label htmlFor="sender-nickname">
-              Your nickname <span className="text-muted-foreground">(casual copy)</span>
+              {t("Your nickname (casual copy)", "သင့်ရဲ့ nickname ကိုထည့်ပါ")}
             </Label>
-            <FieldHelp title="Your nickname">
-              What they call you — used for your casual signature inside
-              the wish. Optional.
+            <FieldHelp
+              title={t("Your nickname", "သင့်ရဲ့ nickname ကိုထည့်ပါ")}
+            >
+              {t(
+                "What they call you — used for your casual signature inside the wish. Optional.",
+                "သူကသင့်ကို ခေါ်တဲ့ nickname ကိုထည့်ပါ။Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
+              )}
             </FieldHelp>
           </div>
           <Input
@@ -201,7 +238,7 @@ export const BasicsStep = ({
             onChange={(e) =>
               updateConfig({ senderNickname: e.target.value || undefined })
             }
-            placeholder="e.g. Ko Ko"
+            placeholder={t("e.g. Ko Ko", "ဥပမာ- ကိုကို")}
             maxLength={50}
           />
         </div>
@@ -210,11 +247,15 @@ export const BasicsStep = ({
       <div className="space-y-2">
         <div className="flex items-center gap-1">
           <Label htmlFor="recipient-birthdate">
-            Recipient&apos;s birth date
+            {t("Recipient's birth date", "လက်ခံမယ့်သူရဲ့ မွေးနေ့")}
           </Label>
-          <FieldHelp title="Recipient&apos;s birth date">
-            Optional. Powers age-related details in the facts chapter.
-            Leave empty to skip it.
+          <FieldHelp
+            title={t("Recipient's birth date", "လက်ခံမယ့်သူရဲ့ မွေးနေ့")}
+          >
+            {t(
+              "Optional. Powers age-related details in the facts chapter. Leave empty to skip it.",
+              "ဒါကမထည့်လည်းရပါတယ်။ ထည့်ပေးလိုက်မယ်ဆိုရင် မွေးနေ့အပေါ်မူတည်ပြီး သူနဲ့ပတ်သက်တဲ့ fun facts လေးတွေကို ပြပေးပါလိမ့်မယ်။ ပုံထဲမှာကြည့်ပါ။",
+            )}
           </FieldHelp>
         </div>
         <Input

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
 import { useExperienceState } from "@/lib/experience-state";
@@ -135,6 +135,12 @@ export const ExperienceOrchestrator = ({
     () => startAction ?? getDefaultStartAction(occasion),
     [startAction, occasion],
   );
+
+  useEffect(() => {
+    if (activePhase === "start" && resolvedStartAction.type === "none") {
+      actions.next();
+    }
+  }, [activePhase, resolvedStartAction, actions]);
 
   // ── Render current screen ───────────────────────
 

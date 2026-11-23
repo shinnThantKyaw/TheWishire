@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Check, Copy, Download, ExternalLink, Loader2, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useBuilderText } from "@/lib/builder-text";
 import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
@@ -15,6 +16,7 @@ import type { StepProps } from "../types";
  * card: link + copy + QR.
  */
 export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) => {
+  const t = useBuilderText();
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -53,12 +55,15 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
           error?: string;
           issues?: unknown;
         };
-        throw new Error(data.error ?? `Publish failed (${res.status})`);
+        throw new Error(
+          data.error ??
+            t(`Publish failed (${res.status})`, `မျှဝေလို့မရဘူး (${res.status})`),
+        );
       }
       refreshWish();
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error ? err.message : "Publish failed");
+      setError(err instanceof Error ? err.message : t("Publish failed", "မျှဝေလို့မရဘူး"));
     } finally {
       setPublishing(false);
     }
@@ -73,11 +78,16 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ publish: false }),
       });
-      if (!res.ok) throw new Error(`Unpublish failed (${res.status})`);
+      if (!res.ok)
+        throw new Error(
+          t(`Unpublish failed (${res.status})`, `မျှဝေမှုရပ်လို့မရဘူး (${res.status})`),
+        );
       refreshWish();
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error ? err.message : "Unpublish failed");
+      setError(
+        err instanceof Error ? err.message : t("Unpublish failed", "မျှဝေမှုရပ်လို့မရဘူး"),
+      );
     } finally {
       setPublishing(false);
     }
@@ -94,7 +104,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       link.click();
     } catch (err) {
       console.error("QR download failed:", err);
-      setError("QR download failed — try again.");
+      setError(t("QR download failed — try again.", "QR ဒေါင်းလုဒ်လုပ်လို့မရဘူး။ ထပ်ကြိုးစားပါ။"));
     }
   };
 
@@ -105,23 +115,36 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      setError("Couldn't copy — select the link manually.");
+      setError(
+        t(
+          "Couldn't copy — select the link manually.",
+          "ကော်ပီလုပ်လို့မရဘူး။ Link ကို ကိုယ်တိုင်ရွေးယူပါ။",
+        ),
+      );
     }
   };
 
   return (
     <div className="space-y-6">
       <StepHeader
-        title="Preview &amp; Publish"
-        description="See it as the recipient will, then make it shareable."
+        title={t("Preview & Publish", "အစမ်းကြည့်မယ်၊ မျှဝေမယ်")}
+        description={t(
+          "See it as the recipient will, then make it shareable.",
+          "မမျှဝေခင် အစမ်းကြည့်လို့ရပါတယ်။ စိတ်တိုင်းကျပြီဆိုရင် မျှဝေလိုက်ပါ။",
+        )}
       />
 
       {/* ── Preview ─────────────────────────────────── */}
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
         <div>
-          <h3 className="text-sm font-semibold">Preview</h3>
+          <h3 className="text-sm font-semibold">
+            {t("Preview", "အစမ်းကြည့်မယ်")}
+          </h3>
           <p className="text-xs text-muted-foreground">
-            Full experience with a private banner — only you can open it.
+            {t(
+              "Full experience with a private banner — only you can open it.",
+              "မမျှဝေခင်အစမ်းကြည့်လို့ရပါတယ်။ ဒီlinkကိုသင်တစ်ယောက်ပဲကြည့်လို့ရပါတယ်။",
+            )}
           </p>
         </div>
         <Button
@@ -132,7 +155,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
           disabled={!wish.slug}
         >
           <ExternalLink className="mr-1.5 h-4 w-4" />
-          Open preview
+          {t("Open preview", "အစမ်းကြိုကြည့်မယ်")}
         </Button>
       </section>
 
@@ -140,10 +163,14 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       {!wish.published ? (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
           <div>
-            <h3 className="text-sm font-semibold">Publish</h3>
+            <h3 className="text-sm font-semibold">
+              {t("Publish", "မျှဝေမယ်")}
+            </h3>
             <p className="text-xs text-muted-foreground">
-              Validates everything, then makes the link live for anyone
-              you share it with.
+              {t(
+                "Validates everything, then makes the link live for anyone you share it with.",
+                "အားလုံးစိတ်တိုင်းကျပြီဆိုရင် သင်ချစ်ရသူဆီကိုမျှဝေလိုက်ပါ။",
+              )}
             </p>
           </div>
           <Button onClick={() => void handlePublish()} disabled={publishing}>
@@ -152,7 +179,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
             ) : (
               <Rocket className="mr-1.5 h-4 w-4" />
             )}
-            Publish wish
+            {t("Publish wish", "မျှဝေမယ်")}
           </Button>
         </section>
       ) : (
@@ -160,14 +187,17 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-green-800 dark:text-green-300">
-                Published 🎉
+                {t("Published 🎉", "မျှဝေလို့ရပါပြီ")}
               </h3>
               <p className="text-xs text-green-700/80 dark:text-green-400/80">
-                Share the link — anyone with it can experience the wish.
+                {t(
+                  "Share the link — anyone with it can experience the wish.",
+                  "လက်ခံမယ့်သူဆီ Link လေးကိုပို့လိုက်ပါ။ ဒါမှမဟုတ် QR code လေးကို ပို့လိုက်ပါ။ Print ထုတ်ပြီးပေးလည်းရပါတယ်။",
+                )}
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={() => void handleUnpublish()} disabled={publishing}>
-              Unpublish
+              {t("Unpublish", "မျှဝေမှုရပ်မယ်")}
             </Button>
           </div>
 
@@ -220,7 +250,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
                 }
               >
                 <ExternalLink className="mr-1.5 h-4 w-4" />
-                Open live wish
+                {t("Open live wish", "wish ကိုဖွင့်ကြည့်မယ်။")}
               </Button>
             </div>
           </div>

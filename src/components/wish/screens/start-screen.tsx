@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy, interpolate } from "@/config/copy";
 import type { StartAction } from "@/types/experience";
@@ -33,6 +33,16 @@ export const StartScreen = ({
   backgroundColor = "#FFF0F5",
   foregroundColor = "#1A1A2E",
 }: StartScreenProps) => {
+  useEffect(() => {
+    if (startAction.type === "none") {
+      onNext();
+    }
+  }, [startAction.type, onNext]);
+
+  if (startAction.type === "none") {
+    return null;
+  }
+
   return (
     <div
       className="relative flex min-h-screen items-center justify-center overflow-hidden"
@@ -157,6 +167,7 @@ export const StartScreen = ({
           {startAction.type === "candles" && (
             <CakeCandles
               count={startAction.count}
+              text={startAction.text}
               onComplete={onNext}
               primaryColor={primaryColor}
               secondaryColor={secondaryColor}
@@ -209,12 +220,14 @@ const SPRINKLES = [
 
 const CakeCandles = ({
   count,
+  text,
   onComplete,
   primaryColor,
   secondaryColor,
   foregroundColor,
 }: {
   count: number;
+  text?: string;
   onComplete: () => void;
   primaryColor: string;
   secondaryColor: string;
@@ -454,28 +467,36 @@ const CakeCandles = ({
           ))}
           {/* Body */}
           <div
-            className="absolute bottom-0 left-0 right-0 overflow-hidden rounded-b-2xl"
+            className="absolute bottom-0 left-0 right-0 flex items-center justify-center overflow-hidden rounded-b-2xl px-2"
             style={{
               height: 48,
               background: `linear-gradient(180deg, ${primaryColor}bb, ${primaryColor}99)`,
               boxShadow: `0 8px 24px ${primaryColor}18, inset 0 2px 4px rgba(255,255,255,0.12)`,
             }}
           >
+            {text && (
+              <span
+                className="relative z-10 max-w-[200px] truncate text-center text-xs font-bold tracking-wide text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] sm:text-[13px]"
+                style={{ fontFamily: "var(--wish-font-heading), Georgia, serif" }}
+              >
+                {text}
+              </span>
+            )}
             <div
-              className="absolute left-0 right-0"
+              className="absolute left-0 right-0 pointer-events-none"
               style={{ top: "30%", height: 2, background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)` }}
             />
             <div
-              className="absolute left-0 right-0"
+              className="absolute left-0 right-0 pointer-events-none"
               style={{ top: "55%", height: 2, background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)` }}
             />
             <div
-              className="absolute left-0 right-0"
+              className="absolute left-0 right-0 pointer-events-none"
               style={{ top: "80%", height: 2, background: `linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent)` }}
             />
             {/* Bottom edge shadow */}
             <div
-              className="absolute bottom-0 left-0 right-0 h-1"
+              className="absolute bottom-0 left-0 right-0 h-1 pointer-events-none"
               style={{ background: `linear-gradient(180deg, transparent, rgba(0,0,0,0.06))` }}
             />
           </div>

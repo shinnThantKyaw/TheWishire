@@ -11,6 +11,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { WishList, type WishSummary } from "@/components/dashboard/wish-list";
 import { StartCreatingButton } from "@/components/start-creating-button";
+import { NewWishButton } from "@/components/dashboard/new-wish-button";
 
 export default async function DashboardPage() {
   const user = await getSessionUser();
@@ -72,10 +73,7 @@ export default async function DashboardPage() {
             Create and manage your surprise experiences
           </p>
         </div>
-        <Button render={<Link href="/dashboard/create" />}>
-          <Plus className="mr-2 h-4 w-4" />
-          New Wish
-        </Button>
+        <NewWishButton size="default" />
       </div>
 
       {wishes.length === 0 ? (

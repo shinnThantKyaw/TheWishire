@@ -149,7 +149,7 @@ const my: LandingCopy = {
     mobileNav: "မိုဘိုင်းမီနူး",
     signIn: "ဝင်ရောက်ရန်",
     signOut: "ထွက်ရန်",
-    newWish: "ဆုမွန်သစ်",
+    newWish: "Wish အသစ်ဖန်တီးမယ်",
     openProfile: "အကောင့်မီနူး",
   },
   hero: {

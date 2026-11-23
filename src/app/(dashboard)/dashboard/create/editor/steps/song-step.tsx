@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { extractYouTubeId, youTubeThumbnail } from "@/lib/youtube";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
+import { useBuilderText } from "@/lib/builder-text";
 import type { StepProps } from "../types";
 
 /**
@@ -20,6 +21,7 @@ export const SongStep = ({
   updateConfig,
   onValidityChange,
 }: StepProps) => {
+  const t = useBuilderText();
   const song = config.content.song;
   const [url, setUrl] = useState(song?.youtubeUrl ?? "");
   const [touched, setTouched] = useState(false);
@@ -45,17 +47,21 @@ export const SongStep = ({
   return (
     <div className="space-y-5">
       <StepHeader
-        title="Song"
-        description="A YouTube video the recipient can play in the song chapter. Optional."
+        title={t("Song", "သီချင်း")}
+        description={t(
+          "A YouTube video the recipient can play in the song chapter. Optional.",
+          "သီချင်းရဲ့ YouTube link ကိုထည့်ပါ။ မထည့်လည်းရပါတယ်။",
+        )}
       />
 
       <div className="space-y-2">
         <div className="flex items-center gap-1">
           <Label htmlFor="song-url">YouTube URL</Label>
           <FieldHelp title="YouTube URL">
-            The song the recipient can play in the song chapter. Paste a
-            watch, youtu.be, or shorts link — leave empty to skip this
-            chapter.
+            {t(
+              "The song the recipient can play in the song chapter. Paste a watch, youtu.be, or shorts link — leave empty to skip this chapter.",
+              "သင်တို့ကြားမှာ အမှတ်တရဖြစ်စေမယ့် သီချင်းလေးတစ်ပုဒ်ရွေးလိုက်ပါ။ သူရဲ့ YouTube link ကိုထည့်လိုက်ပါ။ Song Chapter မှာနားထောင်လို့ရပါလိမ့်မယ်။ ပုံထဲကလို မြင်ရပါလိမ့်မယ်။",
+            )}
           </FieldHelp>
         </div>
         <div className="flex gap-2">
@@ -73,7 +79,7 @@ export const SongStep = ({
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Remove song"
+              aria-label={t("Remove song", "သီချင်းဖယ်ထုတ်မည်")}
               onClick={() => {
                 commit("");
                 setTouched(false);
@@ -85,8 +91,10 @@ export const SongStep = ({
         </div>
         {touched && !valid && (
           <p className="text-sm text-destructive" role="alert">
-            That doesn&apos;t look like a YouTube link — paste a watch,
-            youtu.be, or shorts URL.
+            {t(
+              "That doesn't look like a YouTube link — paste a watch, youtu.be, or shorts URL.",
+              "YouTube link မဟုတ်သေးပါ — watch, youtu.be, သို့မဟုတ် shorts URL ထည့်ပါ။",
+            )}
           </p>
         )}
       </div>
@@ -102,7 +110,7 @@ export const SongStep = ({
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-sm font-medium">
               <Music className="h-4 w-4 text-pink-500" aria-hidden />
-              Song chapter ready
+              {t("Song chapter ready", "သီချင်းအသင့်ဖြစ်ပါပြီ")}
             </p>
             <p className="mt-1 truncate text-xs text-muted-foreground">
               {url}
