@@ -125,6 +125,33 @@
 
 ---
 
+## Wave 6 — Reviews & Social Proof
+
+**Goal:** Collect honest reviews from free-tier users and display them publicly on the landing page to build trust and drive conversions.
+
+**Context:** Users on the free plan will be prompted to leave a review after their recipient opens the wish. Reviews are moderated and shown in a testimonials section on the landing page.
+
+| # | Task | Est | Depends | Notes |
+|---|------|-----|---------|-------|
+| 6.1 | **Data model** — `Review` table: `id`, `userId`, `wishId` (optional), `rating` (1–5), `body` (text), `authorDisplayName`, `status` (`pending`/`approved`/`rejected`), `createdAt`. Prisma migration. | 1–2h | — | `status` default = `pending`; never expose pending rows publicly |
+| 6.2 | **Submission API** — `POST /api/reviews`: auth required (any user), one review per user (unique constraint on `userId`), max 500 chars body, Zod validation, rate-limited (3 submissions/day). Returns `201` with the pending review. | 2–3h | 6.1 | Anonymous users can submit — review tied to their UUID; if they later claim, their UUID stays the same so the review is retained |
+| 6.3 | **Prompt trigger** — after recipient opens the wish (wish page `onComplete` / closing screen), show a subtle modal/banner to the **creator** (not the recipient): "Did Wishire make someone smile? Share your experience." Deep-link to `/review` or open inline form. | 2–3h | 6.2 | Only show once per wish (persist shown state in `localStorage`); only show if the wish is published |
+| 6.4 | **Review submission page/form** — `/review` page: star rating picker (1–5), text area (optional, max 500 chars), display name field (pre-filled from account if available). Submit → `POST /api/reviews` → success screen. | 2–3h | 6.2 | Keep it simple — no login wall; anonymous users can submit too |
+| 6.5 | **Admin moderation** — simple `/admin/reviews` page (gated to a hardcoded admin email env var). List of pending reviews with Approve / Reject buttons. `PATCH /api/admin/reviews/[id]` toggles status. No CMS needed at this stage. | 3–4h | 6.1 | Add `ADMIN_EMAIL=you@example.com` to env; check `user.email === process.env.ADMIN_EMAIL` server-side |
+| 6.6 | **Landing page testimonials section** — new section between Features and CTA: horizontal card carousel (3–6 approved reviews, server-fetched at build time or ISR). Star rating display, quote, display name, occasion label (e.g. "Birthday wish"). Dark mode + Myanmar font support. | 3–4h | 6.5 | ISR `revalidate = 3600` so new approvals appear within an hour without full redeploy |
+| 6.7 | **Bilingual copy** — add EN + Myanmar strings for the prompt, form labels, success messages, and section heading to `landing-copy.ts` and `copy.ts`. | 1h | 6.4, 6.6 | Follow existing copy pattern |
+| 6.8 | **Tests** — API route tests (submit, rate limit, duplicate prevention), admin toggle, landing section renders approved-only reviews. | 2–3h | 6.2–6.6 | |
+
+**Wave 6 total: ~16–23h**
+
+**Future enhancements (post Wave 6):**
+- Rich review cards with the recipient's occasion and template name
+- "Verified wish" badge (review linked to a real published wish)
+- Review sorting / filtering on landing (most recent, highest rated)
+- Email notification to admin when a new review is pending
+
+---
+
 ## Summary
 
 | Wave | Hours |
@@ -135,6 +162,7 @@
 | 3 — Scroll/interactive demos | 17–24h |
 | 4 — Creator flow | 30–43h |
 | 5 — Wrap | 4–5h |
-| **Total** | **~73–101h** |
+| 6 — Reviews & Social Proof | 16–23h |
+| **Total** | **~89–124h** |
 
 ~10–13 working days at 8h/day. Waves 1–3 independent of auth decision; start immediately. Wave 2 before Wave 4 (gift config step needs challenges). Wave 3 anytime after Wave 1.
