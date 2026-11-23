@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Check,
   Gamepad2,
-  Gift,
   Heart,
   Home as HomeIcon,
   Link2,
@@ -36,7 +35,8 @@ const cardShellClass =
 /** Icons aligned by index with the translated copy arrays. */
 const audienceIcons: readonly LucideIcon[] = [Heart, Users, HomeIcon];
 const stepIcons: readonly LucideIcon[] = [Sparkles, PenLine, Gamepad2, Share2];
-const featureIcons: readonly LucideIcon[] = [Heart, Gift, Link2];
+// Feature order: easy to create · emotional · challenges · share
+const featureIcons: readonly LucideIcon[] = [Sparkles, Heart, Gamepad2, Link2];
 const FEATURE_HIGHLIGHT_INDEX = 1;
 
 /**
@@ -385,6 +385,14 @@ export const LandingContent = () => {
           <nav aria-label="Product">
             <h3 className="text-sm font-semibold">{t.footer.product}</h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+              <li>
+                <a
+                  href="#about"
+                  className="transition-colors hover:text-foreground"
+                >
+                  {t.footer.about}
+                </a>
+              </li>
               <li>
                 <a
                   href="#how"
