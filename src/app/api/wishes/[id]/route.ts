@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureUser, ensureUserRow } from "@/lib/auth";
 import { UpdateWishSchema } from "@/lib/validators";
+import { rateLimit } from "@/lib/rate-limit";
+
+const PATCH_LIMIT = { max: 120, windowMs: 60_000 };
 
 /**
  * GET/PATCH/DELETE /api/wishes/[id] — owner-only wish access.
@@ -55,6 +58,14 @@ export async function PATCH(
     return NextResponse.json({ error: "Auth unavailable" }, { status: 401 });
   }
 
+  const limit = rateLimit(`wish-patch:${user.id}`, PATCH_LIMIT.max, PATCH_LIMIT.windowMs);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many updates — try again shortly" },
+      { status: 429 },
+    );
+  }
+
   const wish = await loadOwnedWish(id, user.id);
   if (!wish) {
     return NextResponse.json({ error: "Wish not found" }, { status: 404 });
@@ -75,7 +86,7 @@ export async function PATCH(
     );
   }
 
-  const updated = await prisma.wish.update({
+  await prisma.wish.update({
     where: { id },
     data: {
       ...parsed.data,
@@ -84,9 +95,10 @@ export async function PATCH(
         ? { config: parsed.data.config as object }
         : {}),
     },
+    select: { id: true },
   });
 
-  return NextResponse.json({ wish: updated });
+  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(

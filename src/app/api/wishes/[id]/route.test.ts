@@ -17,6 +17,7 @@ vi.mock("@/lib/auth", () => ({
 
 import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
+import { resetRateLimits } from "@/lib/rate-limit";
 
 const OWNER = { id: "owner-1", email: null } as never;
 const OWNED_WISH = {
@@ -46,6 +47,7 @@ const jsonRequest = (method: string, body?: unknown) =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetRateLimits();
   vi.mocked(ensureUser).mockResolvedValue(OWNER);
 });
 
@@ -65,9 +67,9 @@ describe("GET /api/wishes/[id]", () => {
 });
 
 describe("PATCH /api/wishes/[id]", () => {
-  it("updates owned fields and config", async () => {
+  it("updates owned fields and config and returns ok", async () => {
     vi.mocked(prisma.wish.findUnique).mockResolvedValue(OWNED_WISH);
-    vi.mocked(prisma.wish.update).mockResolvedValue({ ...OWNED_WISH, title: "Updated" });
+    vi.mocked(prisma.wish.update).mockResolvedValue({ id: "w1" } as never);
 
     const res = await PATCH(
       jsonRequest("PATCH", {
@@ -78,12 +80,14 @@ describe("PATCH /api/wishes/[id]", () => {
     );
 
     expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
     expect(prisma.wish.update).toHaveBeenCalledWith({
       where: { id: "w1" },
       data: expect.objectContaining({
         title: "Updated",
         config: { content: { letter: "Hello" } },
       }),
+      select: { id: true },
     });
   });
 
@@ -99,6 +103,22 @@ describe("PATCH /api/wishes/[id]", () => {
     const res = await PATCH(jsonRequest("PATCH", { title: "Hacked" }), routeArgs);
     expect(res.status).toBe(404);
     expect(prisma.wish.update).not.toHaveBeenCalled();
+  });
+
+  it("429s when rate limit is exceeded", async () => {
+    vi.mocked(prisma.wish.findUnique).mockResolvedValue(OWNED_WISH);
+    vi.mocked(prisma.wish.update).mockResolvedValue({ id: "w1" } as never);
+
+    for (let i = 0; i < 120; i++) {
+      const res = await PATCH(jsonRequest("PATCH", { title: `Update ${i}` }), routeArgs);
+      expect(res.status).toBe(200);
+    }
+
+    const blocked = await PATCH(jsonRequest("PATCH", { title: "Over limit" }), routeArgs);
+    expect(blocked.status).toBe(429);
+    expect(await blocked.json()).toEqual({
+      error: "Too many updates — try again shortly",
+    });
   });
 });
 

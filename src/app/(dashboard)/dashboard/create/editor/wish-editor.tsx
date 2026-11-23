@@ -30,7 +30,9 @@ import { GiftStep } from "./steps/gift-step";
 import { ExperienceStep } from "./steps/experience-step";
 import { PublishStep } from "./steps/publish-step";
 
-const AUTOSAVE_DELAY_MS = 800;
+const AUTOSAVE_DELAY_MS = 400;
+const SAVING_INDICATOR_DELAY_MS = 300;
+const SAVED_FADE_DELAY_MS = 2000;
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -62,12 +64,23 @@ export const WishEditor = ({ id }: { id: string }) => {
   const [config, setConfig] = useState<WishConfig | null>(null);
   const [step, setStep] = useState<StepId>("basics");
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const saveStateRef = useRef<SaveState>("idle");
+  saveStateRef.current = saveState;
+
   const [stepValid, setStepValid] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   const configRef = useRef<WishConfig | null>(null);
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPatchRef = useRef<
+    (Partial<CreateWishInput> & { config?: WishConfig }) | null
+  >(null);
+  const isSavingRef = useRef(false);
+  const currentSavePromiseRef = useRef<Promise<void> | null>(null);
+
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savingIndicatorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedFadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(false);
   const navRef = useRef<HTMLElement | null>(null);
 
@@ -127,34 +140,126 @@ export const WishEditor = ({ id }: { id: string }) => {
   }, [id, router]);
 
   // ── Persistence ───────────────────────────────────────
-  const patchWish = useCallback(
-    async (patch: Partial<CreateWishInput>) => {
-      setSaveState("saving");
-      try {
+  const executeSave = useCallback(async () => {
+    if (isSavingRef.current) return;
+    const toSend = pendingPatchRef.current;
+    if (!toSend || Object.keys(toSend).length === 0) return;
+
+    pendingPatchRef.current = null;
+    isSavingRef.current = true;
+
+    try {
+      const promise = (async () => {
         const res = await fetch(`/api/wishes/${id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(patch),
+          body: JSON.stringify(toSend),
         });
         if (!res.ok) throw new Error(`Save failed: ${res.status}`);
-        const data = (await res.json()) as { wish: WishRow };
-        setWish(data.wish);
+      })();
+
+      currentSavePromiseRef.current = promise;
+      await promise;
+
+      isSavingRef.current = false;
+      currentSavePromiseRef.current = null;
+
+      // Coalescing: if new edits arrived while in flight, send immediately
+      if (pendingPatchRef.current && Object.keys(pendingPatchRef.current).length > 0) {
+        void executeSave();
+      } else {
+        if (savingIndicatorTimerRef.current) {
+          clearTimeout(savingIndicatorTimerRef.current);
+          savingIndicatorTimerRef.current = null;
+        }
         setSaveState("saved");
-      } catch (error) {
-        console.error(error);
-        setSaveState("error");
+        if (savedFadeTimerRef.current) clearTimeout(savedFadeTimerRef.current);
+        savedFadeTimerRef.current = setTimeout(() => {
+          setSaveState("idle");
+        }, SAVED_FADE_DELAY_MS);
       }
-    },
-    [id],
-  );
+    } catch (error) {
+      console.error("Autosave failed:", error);
+      isSavingRef.current = false;
+      currentSavePromiseRef.current = null;
+      // Re-queue unsent patch so edits are not lost
+      pendingPatchRef.current = { ...toSend, ...(pendingPatchRef.current ?? {}) };
+      if (savingIndicatorTimerRef.current) {
+        clearTimeout(savingIndicatorTimerRef.current);
+        savingIndicatorTimerRef.current = null;
+      }
+      setSaveState("error");
+    }
+  }, [id]);
+
+  const scheduleSave = useCallback(() => {
+    if (savedFadeTimerRef.current) {
+      clearTimeout(savedFadeTimerRef.current);
+      savedFadeTimerRef.current = null;
+    }
+
+    // Delay showing "Saving…" by ~300ms to eliminate status flicker
+    if (!savingIndicatorTimerRef.current && saveStateRef.current !== "saving") {
+      savingIndicatorTimerRef.current = setTimeout(() => {
+        setSaveState("saving");
+      }, SAVING_INDICATOR_DELAY_MS);
+    }
+
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    debounceTimerRef.current = setTimeout(() => {
+      void executeSave();
+    }, AUTOSAVE_DELAY_MS);
+  }, [executeSave]);
+
+  const flush = useCallback(async () => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    if (savingIndicatorTimerRef.current) {
+      clearTimeout(savingIndicatorTimerRef.current);
+      savingIndicatorTimerRef.current = null;
+    }
+
+    // Wait for in-flight request if present
+    if (currentSavePromiseRef.current) {
+      try {
+        await currentSavePromiseRef.current;
+      } catch {
+        // ignore in-flight error so flush can still attempt its own save
+      }
+    }
+
+    const toSend = pendingPatchRef.current;
+    if (!toSend || Object.keys(toSend).length === 0) return;
+    pendingPatchRef.current = null;
+
+    try {
+      const res = await fetch(`/api/wishes/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(toSend),
+        keepalive: true,
+      });
+      if (res.ok) {
+        setSaveState("saved");
+      }
+    } catch (error) {
+      console.error("Flush failed:", error);
+    }
+  }, [id]);
 
   const updateBasics = useCallback(
     (patch: Partial<CreateWishInput>) => {
-      // Optimistic: name/occasion fields are controlled inputs
+      // Optimistic update for responsive inputs
       setWish((prev) => (prev ? { ...prev, ...patch } : prev));
-      void patchWish(patch);
+      pendingPatchRef.current = {
+        ...(pendingPatchRef.current ?? {}),
+        ...patch,
+      };
+      scheduleSave();
     },
-    [patchWish],
+    [scheduleSave],
   );
 
   const updateConfig = useCallback(
@@ -165,35 +270,55 @@ export const WishEditor = ({ id }: { id: string }) => {
       configRef.current = next;
       setConfig(next);
 
-      setSaveState("saving");
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-      saveTimerRef.current = setTimeout(async () => {
-        try {
-          const res = await fetch(`/api/wishes/${id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ config: configRef.current }),
-          });
-          if (!res.ok) throw new Error(`Save failed: ${res.status}`);
-          setSaveState("saved");
-        } catch (error) {
-          console.error(error);
-          setSaveState("error");
-        }
-      }, AUTOSAVE_DELAY_MS);
+      pendingPatchRef.current = {
+        ...(pendingPatchRef.current ?? {}),
+        config: next,
+      };
+      scheduleSave();
     },
-    [id],
+    [scheduleSave],
   );
 
-  // Flush any pending autosave when leaving the page.
+  // Flush any pending autosave on leave / tab close / unmount
   useEffect(() => {
-    return () => {
-      if (saveTimerRef.current) {
-        clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = null;
+    const handleBeforeUnload = () => {
+      const toSend = pendingPatchRef.current;
+      if (toSend && Object.keys(toSend).length > 0) {
+        pendingPatchRef.current = null;
+        try {
+          fetch(`/api/wishes/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(toSend),
+            keepalive: true,
+          });
+        } catch (e) {
+          console.error("beforeunload flush failed:", e);
+        }
       }
     };
-  }, []);
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("pagehide", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("pagehide", handleBeforeUnload);
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
+      if (savingIndicatorTimerRef.current) {
+        clearTimeout(savingIndicatorTimerRef.current);
+        savingIndicatorTimerRef.current = null;
+      }
+      if (savedFadeTimerRef.current) {
+        clearTimeout(savedFadeTimerRef.current);
+        savedFadeTimerRef.current = null;
+      }
+      void flush();
+    };
+  }, [flush, id]);
 
   // ── Step navigation ───────────────────────────────────
   const stepIndex = STEPS.findIndex((s) => s.id === step);
@@ -278,13 +403,21 @@ export const WishEditor = ({ id }: { id: string }) => {
     }
   };
 
+  const handlePreview = async () => {
+    await flush();
+    router.push(`/w/${wish.slug ?? ""}?preview=1`);
+  };
+
   const saveLabel =
     saveState === "saving"
-      ? "Saving…"
+      ? t("Saving…", "သိမ်းဆည်းနေသည်…")
       : saveState === "saved"
-        ? "Saved"
+        ? t("Saved", "သိမ်းဆည်းပြီးပါပြီ")
         : saveState === "error"
-          ? "Save failed — retrying on next change"
+          ? t(
+              "Save failed — retrying on next change",
+              "သိမ်းဆည်းမရပါ — နောက်တစ်ကြိမ် ထပ်ကြိုးစားပါမည်",
+            )
           : "";
 
   const progressPct = ((stepIndex + 1) / STEPS.length) * 100;
@@ -336,7 +469,7 @@ export const WishEditor = ({ id }: { id: string }) => {
         <Button
           size="sm"
           variant="outline"
-          onClick={() => router.push(`/w/${wish.slug ?? ""}?preview=1`)}
+          onClick={handlePreview}
           disabled={!wish.slug}
         >
           <Eye className="mr-1.5 h-4 w-4" />
