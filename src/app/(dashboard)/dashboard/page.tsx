@@ -58,6 +58,8 @@ export default async function DashboardPage() {
 
   const wishes: WishSummary[] = rows.map((r) => ({
     ...r,
+    // Drafts start with an empty title — show a neutral name in the list.
+    title: r.title || "Untitled wish",
     updatedAt: r.updatedAt.toISOString(),
   }));
 

@@ -251,6 +251,17 @@ export const CreateWishSchema = z.object({
   senderName: z.string().min(1).max(100),
 });
 
+/** Draft creation lets basics start empty (placeholders guide the user;
+ *  the editor's step gate blocks progress until they're filled). Publish
+ *  re-validates with the strict CreateWishSchema. */
+export const CreateDraftSchema = z.object({
+  title: z.string().max(100),
+  occasion: z.string().min(1),
+  templateId: z.string().min(1),
+  recipientName: z.string().max(100),
+  senderName: z.string().max(100),
+});
+
 /** Partial wish update (editor autosave). Config stays loose here —
  *  the full WishConfigSchema runs at publish time (4.12). */
 export const UpdateWishSchema = z.object({

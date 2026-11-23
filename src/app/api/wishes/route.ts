@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ensureUser, ensureUserRow } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { generateSlug } from "@/lib/slug";
-import { CreateWishSchema } from "@/lib/validators";
+import { CreateDraftSchema } from "@/lib/validators";
 
 /**
  * POST /api/wishes — create a draft wish (Model C: anonymous OK).
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = CreateWishSchema.safeParse(body);
+  const parsed = CreateDraftSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", issues: parsed.error.issues },

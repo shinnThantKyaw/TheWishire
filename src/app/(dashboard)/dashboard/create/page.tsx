@@ -22,11 +22,13 @@ export default function CreatePage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            title: "Untitled wish",
+            // Empty basics on purpose — placeholders in the editor guide
+            // the user; step validity blocks progress until they type.
+            title: "",
             occasion: "birthday",
             templateId: "birthday-classic",
-            recipientName: "Recipient",
-            senderName: "You",
+            recipientName: "",
+            senderName: "",
           }),
         });
         if (!res.ok) throw new Error(`Create failed: ${res.status}`);
