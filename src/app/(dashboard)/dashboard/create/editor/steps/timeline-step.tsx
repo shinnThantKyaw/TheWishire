@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { MemoryTimelineEntry } from "@/types/wish";
 import { StepHeader } from "../step-header";
+import { FieldHelp } from "../field-help";
 import type { StepProps } from "../types";
 
 const MAX_ENTRIES = 20;
@@ -68,14 +69,21 @@ export const TimelineStep = ({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <StepHeader
-          title="Timeline"
-          description={
-            <>
-              Milestones in your story — {entries.length}/{MAX_ENTRIES} entries.
-            </>
-          }
-        />
+        <div className="flex items-center gap-1">
+          <StepHeader
+            title="Timeline"
+            description={
+              <>
+                Milestones in your story — {entries.length}/{MAX_ENTRIES} entries.
+              </>
+            }
+          />
+          <FieldHelp title="Timeline">
+            Add the special moments you want to remember — each one has a
+            date, a title, and a short description. The recipient sees them
+            appear in order as a scrolling story timeline.
+          </FieldHelp>
+        </div>
         <Button
           type="button"
           size="sm"

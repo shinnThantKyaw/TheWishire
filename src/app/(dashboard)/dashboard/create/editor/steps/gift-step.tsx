@@ -13,6 +13,7 @@ import { removeOptionAt } from "@/lib/challenge-options";
 import type { GiftChapterConfig, GiftChallengeConfig } from "@/types/wish";
 import type { MiniGameConfig, RewardItem } from "@/types/experience";
 import { StepHeader } from "../step-header";
+import { FieldHelp } from "../field-help";
 import type { StepProps } from "../types";
 
 type ChallengeType = "none" | GiftChallengeConfig["type"];
@@ -166,7 +167,14 @@ export const GiftStep = ({
 
       {/* ── Challenge ──────────────────────────────── */}
       <section className="space-y-3">
-        <h3 className="text-sm font-semibold">Challenge gate</h3>
+        <div className="flex items-center gap-1">
+          <h3 className="text-sm font-semibold">Challenge gate</h3>
+          <FieldHelp title="Challenge gate">
+            The recipient must pass this before the gift opens. Pick no
+            challenge for a simple tap, or add a PIN, a question, or a
+            heart-catching game.
+          </FieldHelp>
+        </div>
         <div className="space-y-2">
           {CHALLENGE_OPTIONS.map((opt) => (
             <label
@@ -193,25 +201,44 @@ export const GiftStep = ({
         {challenge?.type === "pin" && (
           <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="pin-code">PIN (4+ digits/characters)</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="pin-code">PIN (4+ digits/characters)</Label>
+                <FieldHelp title="PIN (4+ digits/characters)">
+                  The exact code the recipient must type to unlock the gift.
+                  They see this PIN field with your hint below it.
+                </FieldHelp>
+              </div>
               <Input
                 id="pin-code"
                 value={challenge.pin}
                 onChange={(e) => updateChallenge({ pin: e.target.value })}
-                placeholder="1609"
+                placeholder="Set the code the recipient must enter"
                 maxLength={12}
                 inputMode="numeric"
               />
+              <p className="text-xs text-muted-foreground">
+                The gate stays locked until they type this exact code.
+              </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="pin-hint">Hint shown to the recipient</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="pin-hint">Hint shown to the recipient</Label>
+                <FieldHelp title="Hint shown to the recipient">
+                  A clue shown under the PIN prompt so they can guess the
+                  code — guide them without giving it away.
+                </FieldHelp>
+              </div>
               <Input
                 id="pin-hint"
                 value={challenge.hint}
                 onChange={(e) => updateChallenge({ hint: e.target.value })}
-                placeholder="our anniversary date"
+                placeholder="Add a clue to help them guess (optional)"
                 maxLength={100}
               />
+              <p className="text-xs text-muted-foreground">
+                Shown under the PIN prompt — guide them without giving the
+                code away.
+              </p>
             </div>
           </div>
         )}
@@ -219,7 +246,13 @@ export const GiftStep = ({
         {challenge?.type === "multiple-choice" && (
           <div className="space-y-3 rounded-lg border p-4">
             <div className="space-y-2">
-              <Label htmlFor="mc-question">Question</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="mc-question">Question</Label>
+                <FieldHelp title="Question">
+                  The multiple-choice question the recipient must answer
+                  correctly before the gift opens.
+                </FieldHelp>
+              </div>
               <Input
                 id="mc-question"
                 value={challenge.question}
@@ -229,7 +262,16 @@ export const GiftStep = ({
               />
             </div>
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Options — pick the correct one</legend>
+              <legend className="text-sm font-medium">
+                <span className="flex items-center gap-1">
+                  Options — pick the correct one
+                  <FieldHelp title="Options — pick the correct one">
+                    The answer choices the recipient picks from. Mark the
+                    correct one with the green radio — only that answer
+                    unlocks the gift.
+                  </FieldHelp>
+                </span>
+              </legend>
               {challenge.options.map((option, index) => (
                 <div key={index} className="flex items-center gap-2">
                   <input
@@ -292,7 +334,13 @@ export const GiftStep = ({
         {challenge?.type === "heart-catch" && (
           <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="hc-hearts">Hearts to catch</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="hc-hearts">Hearts to catch</Label>
+                <FieldHelp title="Hearts to catch">
+                  How many hearts the recipient must catch in the game
+                  before the gift unlocks.
+                </FieldHelp>
+              </div>
               <Input
                 id="hc-hearts"
                 type="number"
@@ -305,7 +353,13 @@ export const GiftStep = ({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="hc-time">Time limit (seconds)</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="hc-time">Time limit (seconds)</Label>
+                <FieldHelp title="Time limit (seconds)">
+                  How long the recipient has to catch the hearts — the
+                  gift stays locked if time runs out.
+                </FieldHelp>
+              </div>
               <Input
                 id="hc-time"
                 type="number"
@@ -318,7 +372,13 @@ export const GiftStep = ({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="hc-spawn">Spawn interval (ms)</Label>
+              <div className="flex items-center gap-1">
+                <Label htmlFor="hc-spawn">Spawn interval (ms)</Label>
+                <FieldHelp title="Spawn interval (ms)">
+                  How often a new heart appears, in milliseconds. Lower
+                  numbers make the game faster and harder.
+                </FieldHelp>
+              </div>
               <Input
                 id="hc-spawn"
                 type="number"
@@ -339,9 +399,15 @@ export const GiftStep = ({
       <section className="space-y-3">
         <h3 className="text-sm font-semibold">Main gift</h3>
         <div className="space-y-2">
-          <Label htmlFor="gift-message">
-            Message <span className="text-muted-foreground">(optional personal note)</span>
-          </Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="gift-message">
+              Message <span className="text-muted-foreground">(optional personal note)</span>
+            </Label>
+            <FieldHelp title="Message">
+              A personal note shown with the gift once the recipient opens
+              it. Leave it blank to skip the note.
+            </FieldHelp>
+          </div>
           <Textarea
             id="gift-message"
             value={gift.mainGiftMessage ?? ""}
@@ -353,7 +419,13 @@ export const GiftStep = ({
         </div>
 
         <div className="space-y-2">
-          <Label>Gift photos (up to 3)</Label>
+          <div className="flex items-center gap-1">
+            <Label>Gift photos (up to 3)</Label>
+            <FieldHelp title="Gift photos (up to 3)">
+              Up to three photos shown with the gift message after the
+              recipient opens the gift.
+            </FieldHelp>
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             {(gift.mainGiftPhotoIds ?? []).map((url, index) => (
               <div key={url} className="relative">
@@ -439,7 +511,13 @@ export const GiftStep = ({
           <div className="space-y-4 rounded-lg border p-4">
             <div className="sm:max-w-[180px]">
               <div className="space-y-2">
-                <Label htmlFor="spin-attempts">Attempts per recipient</Label>
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="spin-attempts">Attempts per recipient</Label>
+                  <FieldHelp title="Attempts per recipient">
+                    How many times each recipient can spin the wheel before
+                    it settles on their prize.
+                  </FieldHelp>
+                </div>
                 <Input
                   id="spin-attempts"
                   type="number"
@@ -454,7 +532,15 @@ export const GiftStep = ({
             </div>
 
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Prize items</legend>
+              <legend className="text-sm font-medium">
+                <span className="flex items-center gap-1">
+                  Prize items
+                  <FieldHelp title="Prize items">
+                    The prizes the recipient can land on. The weight decides
+                    how likely each one is — higher weight means more likely.
+                  </FieldHelp>
+                </span>
+              </legend>
               {miniGame.items.map((item, index) => (
                 <div
                   key={item.id}

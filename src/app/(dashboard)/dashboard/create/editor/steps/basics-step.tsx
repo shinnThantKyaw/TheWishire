@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/select";
 import { getAvailableOccasions } from "@/config/occasions";
 import { getAllTemplates, getTemplatesByOccasion } from "@/templates/registry";
 import { StepHeader } from "../step-header";
+import { FieldHelp } from "../field-help";
 import type { StepProps } from "../types";
 
 /**
@@ -64,12 +65,19 @@ export const BasicsStep = ({
       />
 
       <div className="space-y-2">
-        <Label htmlFor="wish-title">Wish title</Label>
+        <div className="flex items-center gap-1">
+          <Label htmlFor="wish-title">Wish title</Label>
+          <FieldHelp title="Wish title">
+            Shows in your dashboard list and as the browser-tab title
+            when someone opens your shared link — the first thing they
+            see before the experience starts. Make it personal.
+          </FieldHelp>
+        </div>
         <Input
           id="wish-title"
           value={title}
           onChange={(e) => handleTitle(e.target.value)}
-          placeholder="Happy Birthday, Julia!"
+          placeholder="e.g. Birthday Wish For ..."
           maxLength={100}
           required
         />
@@ -77,7 +85,13 @@ export const BasicsStep = ({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="wish-occasion">Occasion</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="wish-occasion">Occasion</Label>
+            <FieldHelp title="Occasion">
+              What the wish celebrates (birthday, anniversary, graduation…).
+              It sets the default template and styling mood.
+            </FieldHelp>
+          </div>
           <Select
             id="wish-occasion"
             value={wish.occasion}
@@ -91,7 +105,13 @@ export const BasicsStep = ({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="wish-template">Template</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="wish-template">Template</Label>
+            <FieldHelp title="Template">
+              The visual layout and animation sequence for this occasion.
+              Pick the one that best fits the recipient&apos;s taste.
+            </FieldHelp>
+          </div>
           <Select
             id="wish-template"
             value={wish.templateId}
@@ -108,23 +128,35 @@ export const BasicsStep = ({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="recipient-name">Recipient&apos;s name</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="recipient-name">Recipient&apos;s name</Label>
+            <FieldHelp title="Recipient&apos;s name">
+              The person receiving the wish. Used in greetings like
+              &quot;Happy birthday, …!&quot; and on the share page.
+            </FieldHelp>
+          </div>
           <Input
             id="recipient-name"
             value={recipientName}
             onChange={(e) => handleRecipient(e.target.value)}
-            placeholder="Julia"
+            placeholder="e.g. Su Su"
             maxLength={100}
             required
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="sender-name">Your name</Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="sender-name">Your name</Label>
+            <FieldHelp title="Your name">
+              How you sign the wish — appears as the sender in the
+              experience and on the share card.
+            </FieldHelp>
+          </div>
           <Input
             id="sender-name"
             value={senderName}
             onChange={(e) => handleSender(e.target.value)}
-            placeholder="Alex"
+            placeholder="e.g. Mg Mg"
             maxLength={100}
             required
           />
@@ -133,39 +165,58 @@ export const BasicsStep = ({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="recipient-nickname">
-            Recipient&apos;s nickname <span className="text-muted-foreground">(casual copy)</span>
-          </Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="recipient-nickname">
+              Recipient&apos;s nickname{" "}
+              <span className="text-muted-foreground">(casual copy)</span>
+            </Label>
+            <FieldHelp title="Recipient&apos;s nickname">
+              The casual name you call them. Used in story text and copy
+              where the full name would feel too formal. Optional.
+            </FieldHelp>
+          </div>
           <Input
             id="recipient-nickname"
             value={config.recipientNickname ?? ""}
             onChange={(e) =>
               updateConfig({ recipientNickname: e.target.value || undefined })
             }
-            placeholder="Jules"
+            placeholder="e.g. My love"
             maxLength={50}
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="sender-nickname">
-            Your nickname <span className="text-muted-foreground">(casual copy)</span>
-          </Label>
+          <div className="flex items-center gap-1">
+            <Label htmlFor="sender-nickname">
+              Your nickname <span className="text-muted-foreground">(casual copy)</span>
+            </Label>
+            <FieldHelp title="Your nickname">
+              What they call you — used for your casual signature inside
+              the wish. Optional.
+            </FieldHelp>
+          </div>
           <Input
             id="sender-nickname"
             value={config.senderNickname ?? ""}
             onChange={(e) =>
               updateConfig({ senderNickname: e.target.value || undefined })
             }
-            placeholder="Al"
+            placeholder="e.g. Ko Ko"
             maxLength={50}
           />
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="recipient-birthdate">
-          Recipient&apos;s birth date
-        </Label>
+        <div className="flex items-center gap-1">
+          <Label htmlFor="recipient-birthdate">
+            Recipient&apos;s birth date
+          </Label>
+          <FieldHelp title="Recipient&apos;s birth date">
+            Optional. Powers age-related details in the facts chapter.
+            Leave empty to skip it.
+          </FieldHelp>
+        </div>
         <Input
           id="recipient-birthdate"
           type="date"

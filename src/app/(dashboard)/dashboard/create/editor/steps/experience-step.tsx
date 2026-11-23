@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { copy } from "@/config/copy";
 import type { StartAction } from "@/types/experience";
+import { FieldHelp } from "../field-help";
 import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 import { MusicPicker } from "./music-picker";
@@ -102,7 +103,13 @@ export const ExperienceStep = ({
 
       {/* ── Flow mode ──────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold">Layout</h3>
+        <div className="flex items-center gap-1">
+          <h3 className="text-sm font-semibold">Layout</h3>
+          <FieldHelp title="Layout">
+            Chooses how the recipient moves through the wish — one chapter at
+            a time, continuous scroll, or a grid of chapters they tap open.
+          </FieldHelp>
+        </div>
         <div className="grid gap-2 sm:grid-cols-3">
           {FLOW_MODES.map((mode) => (
             <label
@@ -133,7 +140,14 @@ export const ExperienceStep = ({
       <div className="grid gap-4 sm:grid-cols-2">
         {/* ── Gate ─────────────────────────────────── */}
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">Entry gate</h3>
+          <div className="flex items-center gap-1">
+            <h3 className="text-sm font-semibold">Entry gate</h3>
+            <FieldHelp title="Entry gate">
+              Sets the playful lock the recipient taps through before the wish
+              opens — padlock, ribbon, wax seal, or chain. It&apos;s the first
+              thing they see.
+            </FieldHelp>
+          </div>
           <Select
             value={settings.gateType ?? "padlock"}
             onChange={(e) =>
@@ -153,7 +167,14 @@ export const ExperienceStep = ({
 
         {/* ── Start action ──────────────────────────── */}
         <section className="space-y-2">
-          <h3 className="text-sm font-semibold">Start action</h3>
+          <div className="flex items-center gap-1">
+            <h3 className="text-sm font-semibold">Start action</h3>
+            <FieldHelp title="Start action">
+              Chooses how the recipient begins — tapping the screen, answering
+              a yes / no question, or blowing out candles. The fields below
+              adjust that opening prompt.
+            </FieldHelp>
+          </div>
           <Select
             value={startAction?.type ?? "tap"}
             onChange={(e) =>
@@ -199,6 +220,11 @@ export const ExperienceStep = ({
       <section className="space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <h3 className="text-sm font-semibold">Floating decorations</h3>
+          <FieldHelp title="Floating decorations">
+            Adds lightweight shapes that drift across the screen for
+            atmosphere. The recipient sees them floating over the wish — pick
+            which ones and how dense.
+          </FieldHelp>
           <Select
             value={decorations?.density ?? "medium"}
             onChange={(e) =>
@@ -249,7 +275,14 @@ export const ExperienceStep = ({
 
       {/* ── Music ───────────────────────────────────── */}
       <section className="space-y-2">
-        <h3 className="text-sm font-semibold">Background music</h3>
+        <div className="flex items-center gap-1">
+          <h3 className="text-sm font-semibold">Background music</h3>
+          <FieldHelp title="Background music">
+            Turns on a music track that plays while the recipient experiences
+            the wish. They&apos;ll hear it automatically once a track is
+            selected below.
+          </FieldHelp>
+        </div>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

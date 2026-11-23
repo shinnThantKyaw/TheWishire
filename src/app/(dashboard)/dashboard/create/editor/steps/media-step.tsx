@@ -13,6 +13,7 @@ import {
   formatBytes,
 } from "@/lib/media-limits";
 import { StepHeader } from "../step-header";
+import { FieldHelp } from "../field-help";
 import type { StepProps } from "../types";
 
 /**
@@ -116,26 +117,38 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
       />
 
       <div className="flex flex-wrap gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => photoInputRef.current?.click()}
-          disabled={Boolean(uploading) || photosFull}
-        >
-          <ImagePlus className="mr-1.5 h-4 w-4" />
-          {photosFull ? "Photo limit reached" : "Add photos"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => videoInputRef.current?.click()}
-          disabled={Boolean(uploading) || videosFull}
-        >
-          <Video className="mr-1.5 h-4 w-4" />
-          {videosFull ? "Video added" : "Add video"}
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => photoInputRef.current?.click()}
+            disabled={Boolean(uploading) || photosFull}
+          >
+            <ImagePlus className="mr-1.5 h-4 w-4" />
+            {photosFull ? "Photo limit reached" : "Add photos"}
+          </Button>
+          <FieldHelp title="Add photos">
+            Photos appear in the gallery chapter the recipient scrolls
+            through. Up to 10 photos, 5 MB each.
+          </FieldHelp>
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => videoInputRef.current?.click()}
+            disabled={Boolean(uploading) || videosFull}
+          >
+            <Video className="mr-1.5 h-4 w-4" />
+            {videosFull ? "Video added" : "Add video"}
+          </Button>
+          <FieldHelp title="Add video">
+            One optional video the recipient can play in the gallery
+            chapter. Up to 5 MB.
+          </FieldHelp>
+        </div>
         <input
           ref={photoInputRef}
           type="file"

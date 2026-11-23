@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { extractYouTubeId, youTubeThumbnail } from "@/lib/youtube";
 import { StepHeader } from "../step-header";
+import { FieldHelp } from "../field-help";
 import type { StepProps } from "../types";
 
 /**
@@ -49,7 +50,14 @@ export const SongStep = ({
       />
 
       <div className="space-y-2">
-        <Label htmlFor="song-url">YouTube URL</Label>
+        <div className="flex items-center gap-1">
+          <Label htmlFor="song-url">YouTube URL</Label>
+          <FieldHelp title="YouTube URL">
+            The song the recipient can play in the song chapter. Paste a
+            watch, youtu.be, or shorts link — leave empty to skip this
+            chapter.
+          </FieldHelp>
+        </div>
         <div className="flex gap-2">
           <Input
             id="song-url"

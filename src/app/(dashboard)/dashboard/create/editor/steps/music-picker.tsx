@@ -5,6 +5,7 @@ import { Check, ChevronDown, Music, Pause, Play } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { MUSIC_TRACKS, type MusicTrack } from "@/config/music";
 import { cn } from "@/lib/utils";
+import { FieldHelp } from "../field-help";
 
 interface MusicPickerProps {
   /** Current musicUrl from the wish config (catalog path or custom URL). */
@@ -116,18 +117,24 @@ export const MusicPicker = ({ value, onChange }: MusicPickerProps) => {
         </p>
       )}
 
-      <button
-        type="button"
-        onClick={() => setShowCustom((v) => !v)}
-        aria-expanded={customVisible}
-        className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ChevronDown
-          className={cn("h-3.5 w-3.5 transition-transform", customVisible && "rotate-180")}
-          aria-hidden
-        />
-        Use your own link
-      </button>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setShowCustom((v) => !v)}
+          aria-expanded={customVisible}
+          className="flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ChevronDown
+            className={cn("h-3.5 w-3.5 transition-transform", customVisible && "rotate-180")}
+            aria-hidden
+          />
+          Use your own link
+        </button>
+        <FieldHelp title="Custom music file URL">
+          Paste a direct link to an audio file (mp3, wav…) to use as the
+          wish&apos;s background music instead of the presets above.
+        </FieldHelp>
+      </div>
 
       {customVisible && (
         <Input

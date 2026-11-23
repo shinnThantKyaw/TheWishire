@@ -53,6 +53,20 @@ export const WishEditor = ({ id }: { id: string }) => {
   const configRef = useRef<WishConfig | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = useRef(false);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  // Keep the active chip in view on step jumps (e.g. Basics → Publish).
+  // The chip itself is sticky-left inside the strip, so this only has to
+  // handle jumps that land it off the right edge; block:"nearest" stops
+  // the page itself from scrolling — the sticky strip is always visible.
+  useEffect(() => {
+    const active = navRef.current?.querySelector('[data-step-active="true"]');
+    active?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [step, prefersReducedMotion]);
 
   // ── Load draft ────────────────────────────────────────
   useEffect(() => {
@@ -266,7 +280,7 @@ export const WishEditor = ({ id }: { id: string }) => {
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="truncate text-2xl font-bold tracking-tight">
-              {wish.title}
+              {wish.title || "Untitled wish"}
             </h1>
             <span
               className={cn(
@@ -312,18 +326,58 @@ export const WishEditor = ({ id }: { id: string }) => {
         </Button>
       </div>
 
-      {/* ── Progress stepper (scrolls on small screens) ── */}
-      <nav aria-label="Builder steps" className="-mx-4 overflow-x-auto px-4 pb-1">
+      {/* ── Help affordance callout ─────────────────── */}
+      <div className="flex items-start gap-2.5 rounded-xl border border-rose-200/80 bg-gradient-to-r from-rose-50 to-pink-50 px-3.5 py-2.5 text-xs leading-relaxed text-rose-700 shadow-sm dark:border-rose-900/70 dark:from-rose-950/40 dark:to-pink-950/40 dark:text-rose-300">
+        <span
+          aria-hidden
+          className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-[11px] font-bold text-white shadow-sm"
+        >
+          ?
+        </span>
+        <p>
+          <span className="font-semibold">Not sure about a field?</span>{" "}
+          Click the{" "}
+          <span
+            aria-hidden
+            className="inline-flex size-4 items-center justify-center rounded-full border border-rose-300 bg-white text-[10px] font-bold text-rose-600 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-300"
+          >
+            ?
+          </span>{" "}
+          next to it — a short explanation will pop up.
+        </p>
+      </div>
+
+      {/* ── Progress stepper — sticky under the header so it stays
+           visible while the step content scrolls (horizontal tab
+           scroll stays self-contained in overflow-x-auto) ── */}
+      <nav
+        ref={navRef}
+        aria-label="Builder steps"
+        className="sticky top-14 z-40 -mx-4 mt-0 bg-background/95 px-4 pt-1.5 pb-1 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+      >
+        {/* Chips scroll horizontally on narrow screens; the progress bar
+            below stays outside this scroll container so it never slides
+            with the tabs. */}
+        <div className="overflow-x-auto">
         <ol className="flex min-w-max items-center">
           {STEPS.map((s, index) => {
             const isCurrent = s.id === step;
             const isDone = index < stepIndex;
             return (
-              <li key={s.id} className="flex items-center">
+              <li
+                key={s.id}
+                className={cn(
+                  "flex items-center",
+                  // Pink active chip pins to the strip's left edge while
+                  // the rest of the tabs scroll past underneath it.
+                  isCurrent && "sticky left-0 z-10",
+                )}
+              >
                 <button
                   type="button"
                   onClick={() => goTo(s.id)}
                   aria-current={isCurrent ? "step" : undefined}
+                  data-step-active={isCurrent ? "true" : undefined}
                   className={cn(
                     "flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3 text-xs font-medium transition-all duration-200",
                     isCurrent &&
@@ -368,6 +422,7 @@ export const WishEditor = ({ id }: { id: string }) => {
             );
           })}
         </ol>
+        </div>
         {/* Overall progress bar */}
         <div
           className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted"
