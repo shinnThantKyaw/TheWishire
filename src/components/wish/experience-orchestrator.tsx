@@ -290,8 +290,20 @@ export const ExperienceOrchestrator = ({
       {characterGif && activePhase !== "introduction" && (
         <CharacterGif {...characterGif} />
       )}
-      {decorations && decorations.elements.length > 0 && activePhase !== "introduction" && (
-        <Decorations config={decorations} />
+      {activePhase !== "introduction" && (
+        <Decorations
+          config={
+            decorations && decorations.elements.length > 0
+              ? decorations
+              : {
+                  elements: [
+                    (theme.decorations.style as import("@/types/wish").DecorationElement) ||
+                      "sparkles",
+                  ],
+                  density: theme.decorations.density,
+                }
+          }
+        />
       )}
 
       {/* ── Progress Bar (chapters phase only) ────── */}

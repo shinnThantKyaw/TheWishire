@@ -5,12 +5,14 @@ import { motion } from "motion/react";
 import type { DecorationConfig } from "@/types/wish";
 
 const ELEMENT_EMOJIS: Record<string, string[]> = {
-  flowers: ["🌸", "🌸", "🌸", "🌸"],
-  sparkles: ["🌸", "❤️", "🌸", "❤️"],
-  confetti: ["🌸", "❤️", "🌸", "❤️"],
-  balloons: ["🌸", "❤️", "🌸", "❤️"],
-  stars: ["🌸", "❤️", "🌸", "❤️"],
-  hearts: ["❤️", "❤️", "❤️", "❤️"],
+  flowers: ["🌸", "🌺", "🌼", "💐"],
+  sparkles: ["✨", "⭐", "💫", "✨"],
+  confetti: ["🎊", "🎉", "✨", "🎈"],
+  balloons: ["🎈", "✨", "🎉", "🎈"],
+  stars: ["⭐", "🌟", "✨", "💫"],
+  hearts: ["❤️", "💖", "💕", "💗"],
+  lanterns: ["🏮", "✨", "🪔", "🏮"],
+  "water-drops": ["💧", "🌊", "💦", "🌼"],
 };
 
 const DENSITY_COUNT: Record<DecorationConfig["density"], number> = {

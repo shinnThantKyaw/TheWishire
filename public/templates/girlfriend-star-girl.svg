@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="grad-girlfriend-star-girl.svg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7ED" />
+      <stop offset="100%" stop-color="#FDBA74" />
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" rx="16" fill="url(#grad-girlfriend-star-girl.svg)" />
+  <rect x="8" y="8" width="304" height="184" rx="12" fill="none" stroke="#FB923C" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="6 4" />
+  <circle cx="160" cy="85" r="42" fill="#FB923C" fill-opacity="0.12" />
+  <text x="160" y="98" font-size="44" text-anchor="middle" dominant-baseline="middle">✨</text>
+  <text x="160" y="152" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#FB923C" text-anchor="middle">Star Girl</text>
+</svg>

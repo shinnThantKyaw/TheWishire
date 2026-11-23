@@ -74,8 +74,18 @@ export interface CharacterGifConfig {
   alt?: string;
 }
 
+export type DecorationElement =
+  | "flowers"
+  | "sparkles"
+  | "confetti"
+  | "balloons"
+  | "stars"
+  | "hearts"
+  | "lanterns"
+  | "water-drops";
+
 export interface DecorationConfig {
-  elements: Array<"flowers" | "sparkles" | "confetti" | "balloons" | "stars" | "hearts">;
+  elements: DecorationElement[];
   density: "light" | "medium" | "heavy";
 }
 

@@ -59,6 +59,13 @@ export const BasicsStep = ({
     if (value.trim()) updateBasics({ senderName: value });
   };
 
+  const handleOccasionChange = (newOccasion: string) => {
+    const occTemplates = getTemplatesByOccasion(newOccasion);
+    const nextTemplateId =
+      occTemplates.length > 0 ? occTemplates[0].id : wish.templateId;
+    updateBasics({ occasion: newOccasion, templateId: nextTemplateId });
+  };
+
   return (
     <div className="space-y-5">
       <StepHeader
@@ -108,7 +115,7 @@ export const BasicsStep = ({
           <Select
             id="wish-occasion"
             value={wish.occasion}
-            onChange={(e) => updateBasics({ occasion: e.target.value })}
+            onChange={(e) => handleOccasionChange(e.target.value)}
           >
             {availableOccasions.map((o) => (
               <option key={o.id} value={o.id}>
