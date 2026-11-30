@@ -38,10 +38,10 @@ const en = {
     ],
   },
   about: {
-    eyebrow: "What is Wishire",
-    title: "Where beautiful, warm, and love-filled memories are born",
-    p1: "Wishire is a platform where you can create your own digital gift websites to send as unforgettable surprises to your loved ones. On birthdays, anniversaries, or Valentine's Day, we often share wishes and messages with those we love. But instead of sending a plain text message, what if you could send a captivating, beautifully crafted digital gift website? Wishire brings your heartfelt words, wishes, cherished photos, memorable milestones, poems, and special songs together into one stunning digital gift website.",
-    p2: "Just like the serene and enchanting Shire from The Lord of the Rings, Wishire is designed to be a warm haven where love and beautiful memories are born and embraced.",
+    eyebrow: "What is Wishire?",
+    title: "Where beautiful, warm, love-filled memories are born",
+    p1: "Wishire is a platform where you create your own digital gift websites — unforgettable surprises for the people you love. On birthdays, anniversaries, or Valentine's Day, we often share wishes and messages with them. But what if, instead of a plain message, you could send something captivating and beautifully crafted? Wishire brings your heartfelt words, wishes, cherished photos, memorable milestones, poems, and favorite songs together into one stunning digital gift website.",
+    p2: "Like the serene, enchanting Shire from The Lord of the Rings, Wishire is a warm haven where love and beautiful memories are born and embraced.",
   },
   audiences: {
     eyebrow: "Who is Wishire for?",
@@ -60,33 +60,33 @@ const en = {
       {
         title: "For family",
         description:
-          "Send warm and affectionate love across the distance to family members and siblings, celebrating from anywhere in the world.",
+          "Send warm, affectionate love across the miles to family and siblings — celebrate from anywhere in the world.",
       },
     ],
   },
   steps: {
-    eyebrow: "How it works",
+    eyebrow: "Four simple steps",
     title: "How Wishire works",
     items: [
       {
         title: "Start creating",
         description:
-          "Get started easily with no account or sign-up required. With a single click, your draft is ready instantly.",
+          "Get started in seconds — no account or sign-up needed. One click and your draft is ready.",
       },
       {
         title: "Add your details & memories",
         description:
-          "Enter names, nicknames, heartfelt messages, wishes, keepsake photos, timeline moments, poems, and your favorite songs.",
+          "Enter names, nicknames, heartfelt messages, keepsake photos, timeline moments, poems, and their favorite song.",
       },
       {
         title: "Set up the surprise gift",
         description:
-          "Add photos of the surprise gift, and set up playful gate challenges like passcodes, quiz questions, or mini-games before they can reveal it.",
+          "Add photos of the surprise gift, then lock it behind a playful gate — a passcode, a quiz, or a mini-game they have to win.",
       },
       {
         title: "Publish & share",
         description:
-          "Publish to get your unique link and QR code, then share it with them. They can easily open and enjoy it on any device.",
+          "Publish to get your unique link and QR code, then share it — they can open and enjoy it on any device.",
       },
     ],
   },
@@ -97,22 +97,22 @@ const en = {
       {
         title: "Easy to create",
         description:
-          "Anyone can create simply and quickly — start building right away without signing up or registering an account.",
+          "Anyone can create one in minutes — just start building, no sign-up or account needed.",
       },
       {
         title: "Feel the warmth of true love",
         description:
-          "Far beyond an ordinary wish or plain greeting — experience the beauty and warmth of genuine love in an interactive, animated surprise website.",
+          "Far more than an ordinary wish — feel the beauty and warmth of genuine love in an interactive, animated surprise website.",
       },
       {
-        title: "Thrilling and fun anticipation",
+        title: "Thrilling anticipation",
         description:
-          "In the Gift chapter, they can beat playful challenges, mini-games, and spin the wheel for bonus rewards before revealing their surprise gift.",
+          "In the Gift chapter, they'll face playful challenges, mini-games, and a spin wheel for bonus rewards before the surprise is revealed.",
       },
       {
         title: "Easy to share",
         description:
-          "Share with a unique link and QR code. Opens seamlessly on any device, anywhere, instantly.",
+          "Share it with a unique link and QR code — it opens seamlessly on any device, anywhere.",
       },
     ],
   },

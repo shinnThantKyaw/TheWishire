@@ -26,8 +26,7 @@ export default async function DashboardPage() {
           <div>
             <CardTitle>You&apos;re signed out</CardTitle>
             <CardDescription className="mt-1">
-              Start a wish — we&apos;ll open a guest session for you, no
-              password needed.
+              Start creating anytime — we&apos;ll set up a guest session for you with no password required.
             </CardDescription>
           </div>
           <div className="flex justify-center">
@@ -70,7 +69,7 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Your Wishes</h1>
           <p className="text-muted-foreground">
-            Create and manage your surprise experiences
+            Create, edit, and share your personalized surprise experiences
           </p>
         </div>
         <NewWishButton size="default" />
@@ -85,7 +84,7 @@ export default async function DashboardPage() {
             <div>
               <CardTitle>No wishes yet</CardTitle>
               <CardDescription className="mt-1">
-                Create your first surprise experience to get started
+                Create your first personalized surprise experience to get started.
               </CardDescription>
             </div>
             <div className="flex justify-center">

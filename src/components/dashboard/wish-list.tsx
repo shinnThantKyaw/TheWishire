@@ -40,7 +40,7 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
   const handleDelete = async (wish: WishSummary) => {
     if (
       !window.confirm(
-        `Delete "${wish.title}"? This can't be undone.`,
+        `Delete "${wish.title}"? This action cannot be undone.`,
       )
     ) {
       return;
@@ -68,7 +68,7 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
       setCopiedId(wish.id);
       setTimeout(() => setCopiedId(null), 1800);
     } catch {
-      setError("Couldn't copy the link.");
+      setError("Couldn't copy link to clipboard.");
     }
   };
 

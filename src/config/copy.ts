@@ -510,7 +510,7 @@ export const copy = {
     },
     /** Screen 9 — Gift & Rewards chapter (largest group). Sender voice. */
     gift: {
-      intro: "Suprise!",
+      intro: "Surprise!",
       introSub:
         "ဒါကတော့ {recipientNickname}အတွက် {senderNickname}ပေးမယ့် လက်ဆောင်လေးပါ။ ဘာလဲသိချင်ရင် အောက်က passcode လေးကို မှန်အောင်ဖြေနော် 😜",
       /** Lead-in shared by all gate instructions; challenge-specific tail

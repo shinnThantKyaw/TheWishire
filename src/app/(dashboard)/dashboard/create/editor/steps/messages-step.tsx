@@ -125,7 +125,7 @@ export const MessagesStep = ({
       <StepHeader
         title={t("Messages & Text", "စာသားများပြင်ဆင်ခြင်း")}
         description={t(
-          "Customize all the messages and texts the recipient will see throughout the surprise experience. The natural default texts are pre-filled so you can edit any words directly.",
+          "Customize all messages and greetings your recipient will see throughout their surprise journey. Default texts are pre-filled so you can easily edit or personalize them.",
           "လက်ခံမယ့်သူ မြင်ရမည့် စာသားများကို ပြင်ဆင်ရန်ဖြစ်ပါသည်။ မူလ default စာသားများကို ကြိုတင်ဖြည့်သွင်းပေးထားပြီး သင်စိတ်ကြိုက် စကားလုံးများကို တိုက်ရိုက် ပြင်ဆင်နိုင်ပါသည်။",
         )}
       />
@@ -138,7 +138,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Introduction Screen", "မိတ်ဆက်မျက်နှာပြင်")}>
             {t(
-              "The very first screen the recipient sees after opening the link — welcoming them before the surprise begins.",
+              "The very first welcome screen your recipient sees when opening their wish link.",
               "Link ဖွင့်လိုက်ပြီးနောက် အရင်ဆုံးမြင်ရမည့် မျက်နှာပြင်ဖြစ်ပါသည်။ Wish ကို စတင်ကြိုဆိုမည့် ကြေညာစာသားဖြစ်သည်။",
             )}
           </FieldHelp>
@@ -148,11 +148,11 @@ export const MessagesStep = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               <Label htmlFor="intro-desc" className="text-xs font-medium">
-                {t("Welcome paragraph (below the title)", "ကြိုဆိုစကား (ခေါင်းစဉ်အောက် စာပိုဒ်)")}
+                {t("Welcome message (below the title)", "ကြိုဆိုစကား (ခေါင်းစဉ်အောက် စာပိုဒ်)")}
               </Label>
-              <FieldHelp title={t("Welcome paragraph", "ကြိုဆိုစကား")}>
+              <FieldHelp title={t("Welcome message", "ကြိုဆိုစကား")}>
                 {t(
-                  "You can write your own personal message here to replace the default occasion story.",
+                  "Write your own personal greeting here to replace the default occasion story.",
                   "အထိမ်းအမှတ်အလိုက် မူလပါရှိသော စာပိုဒ်အစား သင်ကိုယ်ပိုင် စာသား ရေးနိုင်ပါသည်။",
                 )}
               </FieldHelp>
@@ -190,7 +190,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Cake & Start Screen", "ကိတ်မုန့်နှင့် အဖွင့်မျက်နှာပြင်")}>
             {t(
-              "The message shown on the opening screen or when lighting the celebration cake.",
+              "The heartfelt greeting displayed above the interactive cake or opening moment.",
               "ကိတ်မုန့်မီးညှိရမည့် အဆင့် သို့မဟုတ် အစပြုမျက်နှာပြင်ပေါ်တွင် ပြသမည့် မက်ဆေ့ခ်ျဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -200,11 +200,11 @@ export const MessagesStep = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               <Label htmlFor="start-greeting" className="text-xs font-medium">
-                {t("Greeting message (above the cake/interaction)", "နှုတ်ခွန်းဆက်စကား (ကိတ်မုန့်အပေါ်ရှိ စာသား)")}
+                {t("Greeting message (above the cake)", "နှုတ်ခွန်းဆက်စကား (ကိတ်မုန့်အပေါ်ရှိ စာသား)")}
               </Label>
               <FieldHelp title={t("Greeting message", "နှုတ်ခွန်းဆက်စကား")}>
                 {t(
-                  "The greeting message shown above the cake. You can customize it to your liking.",
+                  "The opening message shown above the celebration cake. Customize it to your liking.",
                   "ကိတ်မုန့်အပေါ်ရှိ နှုတ်ခွန်းဆက်စကား။ သင်စိတ်ကြိုက် ပြင်နိုင်ပါသည်။",
                 )}
               </FieldHelp>
@@ -239,7 +239,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Gift Box Screen", "လက်ဆောင်ပုံးမျက်နှာပြင်")}>
             {t(
-              "The gift box reveal screen shown before chapters begin.",
+              "The playful gift box reveal presented before your chapters unfold.",
               "Chapter များ မစတင်မီ လက်ဆောင်ပုံး ဖွင့်ဖောက်သည့် မျက်နှာပြင်ဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -248,7 +248,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="gift-box-intro" className="text-xs font-medium">
-              {t("Text above the gift box (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
+              {t("Gift box intro (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
             </Label>
             {cc.giftBoxIntro !== undefined && getFieldValue("giftBoxIntro", defaultGiftBoxIntro) !== defaultGiftBoxIntro && (
               <button
@@ -274,7 +274,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="gifts-for-you" className="text-xs font-medium">
-              {t("Heading shown when gift box opens", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
+              {t("Heading revealed when box opens", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
             </Label>
             {cc.giftsForYou !== undefined && getFieldValue("giftsForYou", defaultGiftsForYou) !== defaultGiftsForYou && (
               <button
@@ -305,7 +305,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Photos Chapter", "ဓာတ်ပုံအမှတ်တရ Chapter")}>
             {t(
-              "The title and subtitle displayed on the photo album.",
+              "The title and heartfelt subtitle displayed on your photo album.",
               "ဓာတ်ပုံအယ်လ်ဘမ်ပေါ်တွင် ပြသပေးမည့် ခေါင်းစဉ်နှင့် စာသားဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -314,7 +314,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="photos-title" className="text-xs font-medium">
-              {t("Album title", "အယ်လ်ဘမ် ခေါင်းစဉ်")}
+              {t("Photo album title", "အယ်လ်ဘမ် ခေါင်းစဉ်")}
             </Label>
             {cc.photosTitle !== undefined && getFieldValue("photosTitle", defaultPhotosTitle) !== defaultPhotosTitle && (
               <button
@@ -339,7 +339,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="photos-subtitle" className="text-xs font-medium">
-              {t("Album subtitle", "အယ်လ်ဘမ် စာတန်းထိုး")}
+              {t("Photo album subtitle", "အယ်လ်ဘမ် စာတန်းထိုး")}
             </Label>
             {cc.photosSubtitle !== undefined && getFieldValue("photosSubtitle", defaultPhotosSubtitle) !== defaultPhotosSubtitle && (
               <button
@@ -371,7 +371,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Timeline Chapter", "အမှတ်တရနေ့စွဲများ Chapter")}>
             {t(
-              "The title and subtitle introducing your memory timeline.",
+              "The title and caption introducing your shared memories timeline.",
               "အမှတ်တရ နေ့စွဲများ မှတ်တမ်းအစတွင် ပြသမည့် ခေါင်းစဉ်နှင့် စာသားဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -380,7 +380,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="timeline-title" className="text-xs font-medium">
-              {t("Timeline header title", "Timeline ခေါင်းစဉ်ငယ်")}
+              {t("Timeline title", "Timeline ခေါင်းစဉ်ငယ်")}
             </Label>
             {cc.timelineTitle !== undefined && getFieldValue("timelineTitle", defaultTimelineTitle) !== defaultTimelineTitle && (
               <button
@@ -405,7 +405,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="timeline-subtitle" className="text-xs font-medium">
-              {t("Timeline subtitle", "Timeline စာတန်းထိုး")}
+              {t("Timeline caption", "Timeline စာတန်းထိုး")}
             </Label>
             {cc.timelineSubtitle !== undefined && getFieldValue("timelineSubtitle", defaultTimelineSubtitle) !== defaultTimelineSubtitle && (
               <button
@@ -437,7 +437,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Gift & Challenge Chapter", "လက်ဆောင်နှင့် Challenge Chapter")}>
             {t(
-              "The welcome title and challenge instructions shown at the start of the Gift chapter.",
+              "The title and challenge instructions introducing the Gift chapter.",
               "လက်ဆောင် chapter အစတွင် ဖော်ပြမည့် ကြိုဆိုစာသားနှင့် challenge လမ်းညွှန်ချက်ဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -472,11 +472,11 @@ export const MessagesStep = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               <Label htmlFor="gift-intro-sub" className="text-xs font-medium">
-                {t("Gate instruction text", "Gate လမ်းညွှန်စာသား")}
+                {t("Challenge instructions", "Gate လမ်းညွှန်စာသား")}
               </Label>
               <FieldHelp title={t("Gate instruction", "Gate လမ်းညွှန်စာသား")}>
                 {t(
-                  "Instructions guiding the recipient on how to unlock their gift. If left blank, a suitable default text matching the chosen challenge type will automatically be used.",
+                  "Instructions explaining how to unlock the gift. If left empty, default wording for your selected challenge will be used automatically.",
                   "လက်ဆောင်ဖွင့်ရန် ဘာလုပ်ရမလဲ လမ်းညွှန်သော စာသားဖြစ်ပါသည်။ အကယ်၍ ချန်ထားပါက Gift step တွင် ရွေးထားသော challenge အမျိုးအစားအလိုက် သင့်လျော်သော default စာသားကို အလိုအလျောက် သုံးပေးပါမည်။",
                 )}
               </FieldHelp>
@@ -506,11 +506,11 @@ export const MessagesStep = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1">
               <Label htmlFor="main-gift-like-q" className="text-xs font-medium">
-                {t("\"Do you like it?\" question for main gift", "လက်ဆောင်အတွက် \"သဘောကျရဲ့လား\" မေးခွန်း")}
+                {t("Playful \"Do you like it?\" question", "လက်ဆောင်အတွက် \"သဘောကျရဲ့လား\" မေးခွန်း")}
               </Label>
               <FieldHelp title={t("\"Do you like it?\" question", "\"သဘောကျရဲ့လား\" မေးခွန်း")}>
                 {t(
-                  "The playful teasing question asked above the response buttons after the gift is revealed.",
+                  "The lighthearted question shown above the interactive buttons once the gift is revealed.",
                   "လက်ဆောင်ဖွင့်ပြီးသည့်နောက် အဖြေခလုတ်များအပေါ်တွင် စနောက်မေးမြန်းမည့် မေးခွန်းစာသားဖြစ်ပါသည်။",
                 )}
               </FieldHelp>
@@ -544,7 +544,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Closing & Finale Screen", "နိဂုံးမျက်နှာပြင်")}>
             {t(
-              "The finale screen the recipient sees at the very end of the experience.",
+              "The heartfelt farewell screen shown at the very end of their journey.",
               "Experience ပြီးဆုံးချိန်တွင် အဆုံးသတ်အဖြစ် မြင်ရမည့် မျက်နှာပြင်ဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -578,7 +578,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="closing-thankyou" className="text-xs font-medium">
-              {t("Thank-you paragraph", "ကျေးဇူးတင်လွှာ စာပိုဒ်")}
+              {t("Closing message & thank you", "ကျေးဇူးတင်လွှာ စာပိုဒ်")}
             </Label>
             {cc.closingThankYou !== undefined && getFieldValue("closingThankYou", defaultClosingThankYou) !== defaultClosingThankYou && (
               <button

@@ -16,7 +16,7 @@ const FLOW_MODES = [
   {
     value: "click-through",
     label: "Click-through",
-    hintEn: "Chapter-by-chapter flow with next/back buttons",
+    hintEn: "Chapter-by-chapter flow with Next & Back buttons",
     hintMy: "Chapter တစ်ခုစီခွဲထားမယ်။ ခလုပ်လေးတွေနှိပ်ပြီးပြောင်းလို့ရမယ်။",
   },
   {
@@ -153,7 +153,7 @@ export const ExperienceStep = ({
       <StepHeader
         title={t("Experience", "ဒီဇိုင်းနဲ့အငွေ့အသက်")}
         description={t(
-          "The website's layout, interactive moments, and visual atmosphere.",
+          "Customize the website layout, interactive moments, and visual atmosphere.",
           "Website ရဲ့ ဒီဇိုင်းနဲ့ ခံစားရမယ့် အငွေ့အသက်တွေ",
         )}
       />
@@ -164,7 +164,7 @@ export const ExperienceStep = ({
           <h3 className="text-sm font-semibold">{t("Layout", "မြင်ကွင်းပုံစံ (Layout)")}</h3>
           <FieldHelp title={t("Layout", "မြင်ကွင်းပုံစံ (Layout)")}>
             {t(
-              "Choose how the recipient experiences the wish: Click-through divides the wish into chapters with back/next buttons; Scroll displays everything on a single continuous page scrolled top to bottom; Interactive shows themed icons they can tap to explore whatever they wish.",
+              "Choose how your recipient moves through their wish: Click-through presents the story chapter by chapter; Scroll flows as one continuous page; Interactive lets them tap icons to explore chapters in any order.",
               "လက်ခံရရှိမယ့်သူက Wish ကို ဘယ်လိုပုံစံနဲ့မြင်ရမလဲဆိုတာရွေးပါ။ Click-through ဆိုရင် Chapter လေးတွေခွဲထားပြီး တစ်ခုနဲ့တစ်ခုကို back/next ခလုပ်လေးတွေနဲ့ သွားလို့ရမယ်။ Scroll ဆိုရင် page တစ်ခုတည်းရှိပြီး အထက်ကနေ အောက်ကို scroll လုပ်ပြီးကြည့်သွားရမယ်။ Interactive ဆိုရင် သက်ဆိုင်ရာ သင်္ကေတလေးတွေပြထားပေးမယ်။ အဲ့ဒီသင်္ကေတလေးတွေကို နှိပ်ပြီး ကိုယ်ကြည့်ချင်တာကို ဝင်ကြည့်လို့ရမယ်။",
             )}
           </FieldHelp>
@@ -203,7 +203,7 @@ export const ExperienceStep = ({
             <h3 className="text-sm font-semibold">{t("Entry gate", "အဖွင့်ဂိတ် (Entry Gate)")}</h3>
             <FieldHelp title={t("Entry gate", "အဖွင့်ဂိတ် (Entry Gate)")}>
               {t(
-                "A playful entrance gate the recipient must unlock before opening the wish — like cutting a ribbon or unlocking a padlock. See the preview in the image.",
+                "A playful entrance animation the recipient unlocks to begin their experience — like unlocking a padlock or cutting a ribbon.",
                 "Wish ကို ဖွင့်ကြည့်ဖို့အတွက် လက်ခံရရှိသူက ဖြတ်ကျော်ရမယ့် ဂိတ်လေးပါ။ ဥပမာ-ဖဲကြိုးဖြတ်လိုက်တာမျိူး၊ ခလုပ်လေးနှိပ်လိုက်တာမျိုး။ပုံမှာကြည့်ပါ။",
               )}
             </FieldHelp>
@@ -247,7 +247,7 @@ export const ExperienceStep = ({
                 className="h-4 w-4 accent-rose-500 rounded"
               />
               {isCakeEnabled
-                ? t("Add cake", "ကိတ်မုန့် ထည့်မယ်")
+                ? t("Include cake", "ကိတ်မုန့် ထည့်မယ်")
                 : t("No cake", "ကိတ်မုန့် မထည့်ဘူး")}
             </label>
           </div>
@@ -261,7 +261,7 @@ export const ExperienceStep = ({
                   </Label>
                   <FieldHelp title={t("Text on the cake", "ကိတ်မုန့်ပေါ်တွင် ရေးမည့်စာသား")}>
                     {t(
-                      "Custom lettering piped beautifully across the celebration cake.",
+                      "Personalized message piped across the top of the celebration cake.",
                       "ကိတ်မုန့်ပေါ်တွင် စာသားအဖြစ် လှပစွာ ရေးထိုးပြသပေးမည့် စာသားဖြစ်ပါသည်။",
                     )}
                   </FieldHelp>
@@ -303,7 +303,7 @@ export const ExperienceStep = ({
           </h3>
           <FieldHelp title={t("Floating decorations", "အလှဆင်ခြင်း")}>
             {t(
-              "Choose floating decorative elements for the website. Select your favorite emojis (Hearts and Flowers are recommended if unsure), and set the density (Medium is recommended if unsure).",
+              "Choose floating decorative emojis to create a magical atmosphere (Hearts and Flowers are recommended). Set the density to Light, Medium, or Heavy.",
               "Website ကိုအလှဆင်မယ့် စတိုင်ကိုရွေးပါ။ ကိုယ်ထည့်ချင်တဲ့ emoji လေးတွေရွေးပါ။ (ဘာရွေးရမလဲ မသေချာရင် Hearts နဲ့ Flowers ကိုရွေးဖို့အကြံပြုပါတယ်။ အနည်းအများရွေးပါ။( ဘာရွေးရမလဲမသေချာရင် Medium (အလယ်အလတ်)ကိုရွေးဖို့ အကြံပြုပါတယ်။)",
             )}
           </FieldHelp>
@@ -351,7 +351,7 @@ export const ExperienceStep = ({
         {decorations && decorations.elements.length === 0 && (
           <p className="text-xs text-muted-foreground">
             {t(
-              "No decorations — toggle some on above.",
+              "No floating decorations selected — choose one or more above.",
               "အလှဆင်ပစ္စည်း မရွေးရသေးပါ — အပေါ်မှ ရွေးချယ်ပေးပါ။",
             )}
           </p>
@@ -366,7 +366,7 @@ export const ExperienceStep = ({
           </h3>
           <FieldHelp title={t("Background music", "နောက်ခံတီးလုံး")}>
             {t(
-              "Choose background music to play while they experience the wish. Or upload your own custom music track if you have one (must be an MP3 file).",
+              "Select a gentle background melody to set the mood while they experience their wish, or upload your own audio track (MP3).",
               "Wish ကိုကြည့်နေတဲ့အချိန်မှာ ကြားနေရမယ့်နောက်ခံတီးလုံးရွေးပါ။ ဒါမှမဟုတ် သင်ဖွင့်ချင်တဲ့တီးလုံး ရှိရင် ထည့်လိုက်ပါ(mp3 file ဖြစ်ရပါမယ်)",
             )}
           </FieldHelp>

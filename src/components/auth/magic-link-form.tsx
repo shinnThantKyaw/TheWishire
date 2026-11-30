@@ -37,7 +37,7 @@ export const MagicLinkForm = ({ mode }: MagicLinkFormProps) => {
       setStatus("sent");
     } catch (err) {
       console.error("Magic link failed:", err);
-      setError("Couldn't send the link. Check your email address and try again.");
+      setError("Unable to send the sign-in link. Please check your email and try again.");
       setStatus("idle");
     }
   };
@@ -60,7 +60,7 @@ export const MagicLinkForm = ({ mode }: MagicLinkFormProps) => {
       }
     } catch (err: unknown) {
       console.error("Google sign in failed:", err);
-      const message = err instanceof Error ? err.message : "Couldn't start Google sign-in. Try again.";
+      const message = err instanceof Error ? err.message : "Unable to start Google sign-in. Please try again.";
       setError(message);
       setStatus("idle");
     }
@@ -71,8 +71,8 @@ export const MagicLinkForm = ({ mode }: MagicLinkFormProps) => {
       <div className="space-y-3 text-center" role="status">
         <p className="text-sm font-medium">Check your email</p>
         <p className="text-sm text-muted-foreground">
-          We sent a sign-in link to <span className="font-medium">{email}</span>.
-          It expires shortly — click it to continue.
+          We emailed a magic sign-in link to <span className="font-medium">{email}</span>.
+          Click the link to continue right away.
         </p>
         <Button
           type="button"
@@ -147,13 +147,13 @@ export const MagicLinkForm = ({ mode }: MagicLinkFormProps) => {
           {status === "sending"
             ? "Sending…"
             : mode === "login"
-              ? "Send sign-in link"
-              : "Send account link"}
+              ? "Send magic link"
+              : "Send sign-up link"}
         </Button>
         <p className="text-center text-xs text-muted-foreground">
           {mode === "login"
-            ? "No password needed — we'll email you a secure link."
-            : "We'll email you a link to set up your account."}
+            ? "Password-free — we'll email you a secure one-click sign-in link."
+            : "No password needed — we'll email you a secure link to activate your account."}
         </p>
       </form>
     </div>

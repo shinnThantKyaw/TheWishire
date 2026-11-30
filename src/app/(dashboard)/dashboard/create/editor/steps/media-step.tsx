@@ -113,7 +113,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
         description={
           <>
             {photos.length}/{MAX_PHOTOS} photos · {videos.length}/{MAX_VIDEOS}{" "}
-            video ·{" "}
+            videos ·{" "}
             {t(
               `Max ${formatBytes(MAX_FILE_BYTES)} each`,
               "တစ်ခုကိုအများဆုံး 5mb ထိပဲရှိရပါမယ်",
@@ -138,7 +138,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
           </Button>
           <FieldHelp title={t("Add photos", "ပုံထည့်မယ်")}>
             {t(
-              "Add your cherished keepsake photos. It will feel just like flipping through a real photo album. See the preview in the image.",
+              "Add your cherished photos — they'll appear like flipping through a real photo album.",
               "သင်တို့ရဲ့ အမှတ်တရဓာတ်ပုံလေးတွေကိုထည့်ပါ။ ဓာတ်ပုံအယ်လ်ဘမ်လေူတစ်ခုကို ဖွင့်ကြည့်နေရသလို မြင်ရပါလိမ့်မယ်။ ပုံထဲမှာကြည့်ပါ။",
             )}
           </FieldHelp>
@@ -197,7 +197,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
       {media.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           {t(
-            "No photos or video yet. The Gallery chapter will display these photos like a photo album, and you can also include a video.",
+            "No photos or video yet. The Gallery chapter displays these photos like a photo album — you can add a video too.",
             "ပုံ၊ ဗီဒီယိုမရှိသေးပါ။ Gallery chapter မှာ ဒီပုံတွေကို ဓာတ်ပုံအယ်လ်ဘမ်လေးတစ်ခုလိုပြပေးပါလိမ့်မယ်။ ဗီဒီယိုလည်းထည့်လို့ရပါတယ်။",
           )}
         </div>

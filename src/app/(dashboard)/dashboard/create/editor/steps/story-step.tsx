@@ -53,7 +53,7 @@ export const StoryStep = ({
       <StepHeader
         title={t("Wish", "ဆုတောင်းစကား")}
         description={t(
-          "The heartfelt message and wishes you want to share with the recipient, plus an optional poem.",
+          "Your heartfelt message to the recipient — plus an optional poem.",
           "လက်ခံရရှိမယ့်သူ ဖတ်ရမယ့် သင့်ရဲ့ ဆုတောင်းစကား၊ သင်သူ့ကိုပြောချင်တဲ့စကားလုံးများ။ ပြီးတော့ ကဗျာလေးလည်း ထည့်လို့ရပါတယ်။",
         )}
       />
@@ -65,7 +65,7 @@ export const StoryStep = ({
             <Label htmlFor="letter-body">{t("Letter", "စာရေးပါ")}</Label>
             <FieldHelp title={t("Letter", "စာရေးပါ")}>
               {t(
-                "Write the heartfelt words and wishes you want to tell them. They will open and read it just like a personal letter. See the preview in the image.",
+                "Write the heartfelt words and wishes you want to share — they'll open and read it like a personal letter.",
                 "သင်သူ့ကို ပြောချင်တဲ့စကားလုံးတွေ၊ ဆုတောင်းစကားလေးတွေကို ရေးပါ။ စာတစ်စောင်လိုမျိုး သူက ဖွင့်ဖတ်ပါလိမ့်မယ်။ ပုံထဲမှာကြည့်လို့ပါတယ်။",
               )}
             </FieldHelp>
@@ -88,7 +88,7 @@ export const StoryStep = ({
         />
         <p className="text-xs text-muted-foreground">
           {t(
-            "The first message shown and read in the Letter chapter.",
+            "The first thing they read in the Letter chapter.",
             "Letter chapter မှာ ပြသမယ့် ပထမဆုံး ဖတ်ရမယ့်စာသား။",
           )}
         </p>
@@ -102,7 +102,7 @@ export const StoryStep = ({
               <h3 className="text-sm font-semibold">{t("Poem", "ကဗျာ")}</h3>
               <FieldHelp title={t("Poem", "ကဗျာ")}>
                 {t(
-                  "Choose a lovely poem you want them to read. It will be presented just like in the preview image.",
+                  "Pick a lovely poem for them to read — it gets its own presentation in the wish.",
                   "သင်သူ့ကို ဖတ်စေချင်တဲ့ကဗျာလေးတစ်ပုဒ်ရွေးပေးလိုက်ပါ။ ပုံထဲမှာလို ပြပေးပါလိမ့်မယ်။",
                 )}
               </FieldHelp>

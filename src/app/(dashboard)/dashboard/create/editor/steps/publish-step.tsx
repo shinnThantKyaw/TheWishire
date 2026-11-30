@@ -63,13 +63,13 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
         };
         throw new Error(
           data.error ??
-            t(`Publish failed (${res.status})`, `မျှဝေလို့မရဘူး (${res.status})`),
+            t(`Unable to publish (${res.status})`, `မျှဝေလို့မရဘူး (${res.status})`),
         );
       }
       refreshWish();
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error ? err.message : t("Publish failed", "မျှဝေလို့မရဘူး"));
+      setError(err instanceof Error ? err.message : t("Unable to publish — please try again", "မျှဝေလို့မရဘူး"));
     } finally {
       setPublishing(false);
     }
@@ -86,13 +86,13 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       });
       if (!res.ok)
         throw new Error(
-          t(`Unpublish failed (${res.status})`, `မျှဝေမှုရပ်လို့မရဘူး (${res.status})`),
+          t(`Unable to unpublish (${res.status})`, `မျှဝေမှုရပ်လို့မရဘူး (${res.status})`),
         );
       refreshWish();
     } catch (err) {
       console.error(err);
       setError(
-        err instanceof Error ? err.message : t("Unpublish failed", "မျှဝေမှုရပ်လို့မရဘူး"),
+        err instanceof Error ? err.message : t("Unable to unpublish", "မျှဝေမှုရပ်လို့မရဘူး"),
       );
     } finally {
       setPublishing(false);
@@ -110,7 +110,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       link.click();
     } catch (err) {
       console.error("QR download failed:", err);
-      setError(t("QR download failed — try again.", "QR ဒေါင်းလုဒ်လုပ်လို့မရဘူး။ ထပ်ကြိုးစားပါ။"));
+      setError(t("Failed to download QR code — please try again.", "QR ဒေါင်းလုဒ်လုပ်လို့မရဘူး။ ထပ်ကြိုးစားပါ။"));
     }
   };
 
@@ -123,7 +123,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
     } catch {
       setError(
         t(
-          "Couldn't copy — select the link manually.",
+          "Couldn't copy link — please select and copy it manually.",
           "ကော်ပီလုပ်လို့မရဘူး။ Link ကို ကိုယ်တိုင်ရွေးယူပါ။",
         ),
       );
@@ -135,7 +135,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       <StepHeader
         title={t("Preview & Publish", "အစမ်းကြည့်မယ်၊ မျှဝေမယ်")}
         description={t(
-          "Preview how it looks before sharing. Once you are completely satisfied, publish and share it.",
+          "Review your creation before sharing with your loved one. When you're ready, publish and share the link or QR code.",
           "မမျှဝေခင် အစမ်းကြည့်လို့ရပါတယ်။ စိတ်တိုင်းကျပြီဆိုရင် မျှဝေလိုက်ပါ။",
         )}
       />
@@ -148,7 +148,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
           </h3>
           <p className="text-xs text-muted-foreground">
             {t(
-              "Preview the full experience before sharing — this private link can only be viewed by you.",
+              "Preview the full experience just as your recipient will see it — this private link is only accessible to you.",
               "မမျှဝေခင်အစမ်းကြည့်လို့ရပါတယ်။ ဒီlinkကိုသင်တစ်ယောက်ပဲကြည့်လို့ရပါတယ်။",
             )}
           </p>
@@ -174,7 +174,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
             </h3>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Once you are completely happy with everything, share the surprise with your loved one!",
+                "Ready to share the surprise? Publish now to generate a shareable link and personalized QR code.",
                 "အားလုံးစိတ်တိုင်းကျပြီဆိုရင် သင်ချစ်ရသူဆီကိုမျှဝေလိုက်ပါ။",
               )}
             </p>
@@ -197,7 +197,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
               </h3>
               <p className="text-xs text-green-700/80 dark:text-green-400/80">
                 {t(
-                  "Send the link or QR code to the recipient — you can also print out the QR code to gift it in person!",
+                  "Share this private link or QR code with your recipient. You can also print the QR code to attach to a physical gift!",
                   "လက်ခံမယ့်သူဆီ Link လေးကိုပို့လိုက်ပါ။ ဒါမှမဟုတ် QR code လေးကို ပို့လိုက်ပါ။ Print ထုတ်ပြီးပေးလည်းရပါတယ်။",
                 )}
               </p>
@@ -283,7 +283,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
                 }
               >
                 <ExternalLink className="mr-1.5 h-4 w-4" />
-                {t("Open live wish", "wish ကိုဖွင့်ကြည့်မယ်။")}
+                {t("View live wish", "wish ကိုဖွင့်ကြည့်မယ်။")}
               </Button>
             </div>
           </div>

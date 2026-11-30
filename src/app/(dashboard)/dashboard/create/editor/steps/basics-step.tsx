@@ -110,7 +110,7 @@ export const BasicsStep = ({
       <StepHeader
         title={t("Basics", "အခြေခံအချက်များ")}
         description={t(
-          "Who is this wish for, and what occasion does it celebrate (birthday, anniversary, etc.)?",
+          "Who is this wish for, and what are you celebrating — a birthday, anniversary, or something else?",
           "ဒီ wish က ဘယ်သူ့အတွက်လဲ။ ဘာအထိမ်းအမှတ်အတွက်လဲ(မွေးနေ့လား၊ anniversary လား စသဖြင့်)။",
         )}
       />
@@ -120,7 +120,7 @@ export const BasicsStep = ({
           <Label htmlFor="wish-title">{t("Wish title", "Wish ခေါင်းစဉ်")}</Label>
           <FieldHelp title={t("Wish title", "Wish ခေါင်းစဉ်")}>
             {t(
-              "You can easily find and manage the wishes you created on your dashboard by their titles. See the preview in the image.",
+              "Your wishes are listed on the dashboard under their titles, so they're easy to find and manage.",
               "သင်ဖန်တီးထားတဲ့ wish တွေကို dashboard မှာ သူတို့ရဲ့ခေါင်းစဉ်တွေနဲ့ပြန်ရှာကြည့်လို့ရမှာဖြစ်ပါတယ်။ ပုံထဲမှာကြည့်ပါ။",
             )}
           </FieldHelp>
@@ -146,7 +146,7 @@ export const BasicsStep = ({
             </Label>
             <FieldHelp title={t("Occasion", "ဘာအတွက်လဲ")}>
               {t(
-                "Select the occasion for this wish (birthday, anniversary, etc.).",
+                "Choose what this wish celebrates — a birthday, anniversary, and so on.",
                 "ဒီ Wishက ဘာအတွက်လဲဆိုတာရွေးပေးပါ။မွေးနေ့လား၊ anniversary လား စသဖြင့်",
               )}
             </FieldHelp>
@@ -169,7 +169,7 @@ export const BasicsStep = ({
             <Label htmlFor="wish-template">{t("Template", "Template (ဒီဇိုင်းပုံစံ)")}</Label>
             <FieldHelp title={t("Template", "Template (ဒီဇိုင်းပုံစံ)")}>
               {t(
-                "The visual layout and animation theme for this occasion. Pick the one that best matches the recipient's taste.",
+                "The visual style and animation theme for this occasion — pick the one that best suits the recipient.",
                 "ဒီအခြေအနေအတွက် မြင်ကွင်းဖွဲ့စည်းပုံနဲ့ animation လှည့်ကွက်ဖြစ်ပါတယ်။ လက်ခံမယ့်သူရဲ့အကြိုက်နဲ့အကိုက်ညီဆုံးတစ်ခုကိုရွေးပါ။",
               )}
             </FieldHelp>
@@ -196,7 +196,7 @@ export const BasicsStep = ({
             </Label>
             <FieldHelp title={t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}>
               {t(
-                "Enter the name of the person who will receive this wish. They will see it when opening the wish, just like in the preview image.",
+                "The name of the person receiving this wish — they'll see it when they open it.",
                 "ဒီ Wish ကို လက်ခံရရှိမယ့်သူရဲ့ နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -217,7 +217,7 @@ export const BasicsStep = ({
             </Label>
             <FieldHelp title={t("Your name", "သင့်ရဲ့နာမည်")}>
               {t(
-                "Enter your name. It will be shown to the recipient when opening the wish, just like in the preview image.",
+                "Your name — the recipient will see it when they open the wish.",
                 "သင့်ရဲ့နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -249,7 +249,7 @@ export const BasicsStep = ({
               )}
             >
               {t(
-                "Enter the affectionate nickname you call them. They will see it when opening the wish, just like in the preview image.",
+                "The affectionate nickname you call them — they'll see it when they open the wish.",
                 "သင်ကသူ့ကို ခေါ်တဲ့ nickname ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -296,7 +296,7 @@ export const BasicsStep = ({
               title={t("Your nickname", "သင့်ရဲ့ nickname ကိုထည့်ပါ")}
             >
               {t(
-                "Enter the nickname they call you. They will see it when opening the wish, just like in the preview image.",
+                "The nickname they call you — it appears inside the wish when they open it.",
                 "သူကသင့်ကို ခေါ်တဲ့ nickname ကိုထည့်ပါ။Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -345,7 +345,7 @@ export const BasicsStep = ({
             title={t("Recipient's birth date", "လက်ခံမယ့်သူရဲ့ မွေးနေ့")}
           >
             {t(
-              "Optional. If filled in, it will show fun facts and milestones based on their birthdate. See the preview in the image.",
+              "Optional — used to show fun facts and milestones based on their birth date.",
               "ဒါကမထည့်လည်းရပါတယ်။ ထည့်ပေးလိုက်မယ်ဆိုရင် မွေးနေ့အပေါ်မူတည်ပြီး သူနဲ့ပတ်သက်တဲ့ fun facts လေးတွေကို ပြပေးပါလိမ့်မယ်။ ပုံထဲမှာကြည့်ပါ။",
             )}
           </FieldHelp>

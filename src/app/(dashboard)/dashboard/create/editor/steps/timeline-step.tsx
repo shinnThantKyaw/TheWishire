@@ -86,7 +86,7 @@ export const TimelineStep = ({
           />
           <FieldHelp title={t("Timeline", "အမှတ်တရနေ့စွဲများ")}>
             {t(
-              "Add dates that hold special memories between you two — the day you first met, trips you took together, and more. The recipient will see them just as shown in the preview image.",
+              "Add dates that hold special memories for you two — the day you first met, trips you took together, and more. The recipient sees them in the Timeline chapter.",
               "သင်တို့နှစ်ယောက်ကြားမှာ အမှတ်တရဖြစ်နေမယ့် နေ့စွဲတွေကို ထည့်ပါ။ သင်တို့ပထမဆုံး စတွေ့တဲ့ရက်၊ ခရီးတူတူထွက်ခဲ့တဲ့ရက် စသဖြင့်။ လက်ခံရရှိသူဟာ ပုံထဲကလို မြင်ရပါလိမ့်မယ်။",
             )}
           </FieldHelp>
@@ -106,7 +106,7 @@ export const TimelineStep = ({
       {entries.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           {t(
-            "No memories added yet. If left blank, the Timeline Chapter will remain empty.",
+            "No memories yet — add some, or the Timeline chapter will stay empty.",
             "အမှတ်တရနေ့စွဲတွေ မထည့်ရသေးပါ။ ဘာမှထည့်မထားရင် Timeline Chapter ဟာ ဗလာဖြစ်နေပါလိမ့်မယ်။",
           )}
         </div>

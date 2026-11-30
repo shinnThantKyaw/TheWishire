@@ -136,7 +136,7 @@ export const WishEditor = ({ id }: { id: string }) => {
         setConfig(draft);
       } catch (error) {
         console.error(error);
-        setLoadError("Couldn't load this wish. Check your connection and retry.");
+        setLoadError("Couldn't load your wish. Please check your connection and try again.");
       }
     })();
   }, [id, router]);
@@ -498,10 +498,10 @@ export const WishEditor = ({ id }: { id: string }) => {
             </>
           ) : (
             <>
-              <span className="font-semibold">Not sure what to enter for any field?</span>{" "}
+              <span className="font-semibold">Wondering what to enter for any field?</span>{" "}
               Click the{" "}
               <CircleHelp className="inline size-4 align-[-2px] text-rose-600 dark:text-rose-400 mx-0.5" aria-hidden />{" "}
-              icon next to it — a helpful explanation will appear.
+              icon beside it for tips and examples.
             </>
           )}
         </p>
@@ -631,7 +631,7 @@ export const WishEditor = ({ id }: { id: string }) => {
         >
           {!stepValid
             ? t(
-                "Complete the required fields to continue",
+                "Please complete the required fields to continue",
                 "ရှေ့ဆက်ရန် လိုအပ်သည့်အချက်များ ဖြည့်ပေးပါ",
               )
             : t(

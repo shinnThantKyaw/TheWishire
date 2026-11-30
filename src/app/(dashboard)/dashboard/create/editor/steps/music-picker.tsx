@@ -20,10 +20,10 @@ interface MusicPickerProps {
 
 /**
  * Background-music picker: click a catalog track to select it, hit the
- * play button to preview before choosing. A collapsed "own link" field
- * covers non-catalog URLs and opens automatically when the stored value
- * isn't in the catalog. One shared Audio instance — only one preview
- * plays at a time and it stops when the step unmounts.
+ * play button to preview before choosing. A collapsed "upload your own"
+ * section covers custom MP3s and opens automatically when the stored
+ * value isn't in the catalog. One shared Audio instance — only one
+ * preview plays at a time and it stops when the step unmounts.
  */
 export const MusicPicker = ({ value, onChange, wishId }: MusicPickerProps) => {
   const t = useBuilderText();
@@ -161,7 +161,7 @@ export const MusicPicker = ({ value, onChange, wishId }: MusicPickerProps) => {
         </button>
         <FieldHelp title={t("Upload your own music", "ကိုယ်ပိုင်တီးလုံးထည့်မယ်")}>
           {t(
-            "Upload your preferred background music track (must be an .mp3 file).",
+            "Upload your own background music track — .mp3 files only.",
             "သင်ဖွင့်ချင်တဲ့တီးလုံးရှိရင် ထည့်လိုက်ပါ (mp3 file ဖြစ်ရပါမယ်)",
           )}
         </FieldHelp>
