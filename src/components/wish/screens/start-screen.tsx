@@ -10,6 +10,7 @@ interface StartScreenProps {
   /** Casual name for sender-voice copy; falls back to recipientName. */
   recipientNickname?: string;
   startAction: StartAction;
+  customGreeting?: string;
   onNext: () => void;
   onBack: () => void;
   primaryColor?: string;
@@ -26,6 +27,7 @@ export const StartScreen = ({
   recipientName,
   recipientNickname = recipientName,
   startAction,
+  customGreeting,
   onNext,
   onBack,
   primaryColor = "#E91E63",
@@ -151,7 +153,9 @@ export const StartScreen = ({
 
               {/* Sender message */}
               <p className="text-sm leading-relaxed opacity-70">
-                {interpolate(copy.start.birthdayGreeting, { recipientNickname })}
+                {customGreeting
+                  ? interpolate(customGreeting, { recipientNickname })
+                  : interpolate(copy.start.birthdayGreeting, { recipientNickname })}
               </p>
             </div>
           </div>

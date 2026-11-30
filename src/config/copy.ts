@@ -512,11 +512,11 @@ export const copy = {
     gift: {
       intro: "Suprise!",
       introSub:
-        "ဒါကတော့ {recipientNickname}အတွက် {senderNickname}ပေမယ့်လက်ဆောင်လေးပါ။ ဘာလဲသိချင်ရင် အောက်က passcode လေးကို မှန်အောင်ဖြေနော် 😜",
+        "ဒါကတော့ {recipientNickname}အတွက် {senderNickname}ပေးမယ့် လက်ဆောင်လေးပါ။ ဘာလဲသိချင်ရင် အောက်က passcode လေးကို မှန်အောင်ဖြေနော် 😜",
       /** Lead-in shared by all gate instructions; challenge-specific tail
-       *  lives in challenges.instructions (PIN/legacy keep full introSub). */
+       *  lives in challenges.instructions. */
       introSubLead:
-        "ဒါကတော့ {recipientNickname}အတွက် {senderNickname}ပေမယ့်လက်ဆောင်လေးပါ။",
+        "ဒါကတော့ {recipientNickname}အတွက် {senderNickname}ပေးမယ့် လက်ဆောင်လေးပါ။",
       mainGiftHeading:
         "{recipientNickname}အတွက်လက်ဆောင်လေးကတော့ဒါလေးပါ။ {recipientNickname}သဘောကျမယ်လို့ မျှော်လင့်ပါတယ်နော်",
       hint: "အရိပ်အမြွက်",
@@ -603,8 +603,10 @@ export const copy = {
     /** Gate instruction tail after gift.introSubLead — differs per challenge.
      *  PIN and legacy gates use chapters.gift.introSub instead (unchanged). */
     instructions: {
-      multipleChoice: "ဘာလဲသိချင်ရင် အောက်ကအဖြေကိုမှန်အောင်ရွေးနော်။",
-      heartCatch: "ဘာလဲသိချင်ရင် အောက်ကဂိမ်းလေးကိုနိုင်အောင်ဆော့နော်။",
+      pin: "ဘာလဲသိချင်ရင် အောက်က passcode လေးကို မှန်အောင်ဖြေနော် 😜",
+      multipleChoice: "ဘာလဲသိချင်ရင် အောက်က အဖြေလေးကို မှန်အောင်ရွေးနော် 💡",
+      heartCatch: "ဘာလဲသိချင်ရင် အောက်က အသည်းလေးတွေကို ဖမ်းပေးနော် 💕",
+      tap: "ဘာလဲသိချင်ရင် အောက်က လက်ဆောင်လေးကို ဖွင့်ကြည့်လိုက်နော် 🎁",
     },
     networkError: "အင်တာနက် မအောင်မြင်ပါ — ထပ်ကြိုးစားပါ",
     checking: "စစ်ဆေးနေပါတယ်…",

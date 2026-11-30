@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { copy } from "@/config/copy";
-import type { MergedStage, GiftChapterConfig } from "@/types/wish";
+import type { MergedStage, GiftChapterConfig, WishCustomCopy } from "@/types/wish";
 import type { GiftSubScreen } from "@/types/experience";
 import { LetterChapter } from "../chapters/letter-chapter";
 import { PhotosChapter } from "../chapters/photos-chapter";
@@ -15,6 +15,7 @@ import { SCROLL_SECTIONS } from "./scroll-sections";
 interface ScrollModeProps {
   stages: MergedStage[];
   giftConfig?: GiftChapterConfig;
+  customCopy?: WishCustomCopy;
   recipientName?: string;
   senderName?: string;
   recipientNickname?: string;
@@ -37,6 +38,7 @@ interface ScrollModeProps {
 export const ScrollMode = ({
   stages,
   giftConfig,
+  customCopy,
   recipientName = "",
   senderName = "",
   recipientNickname,
@@ -72,6 +74,8 @@ export const ScrollMode = ({
           <PhotosChapter
             photos={photosStage?.content.photos ?? []}
             videoUrl={photosStage?.content.videoUrl}
+            customTitle={customCopy?.photosTitle}
+            customSubtitle={customCopy?.photosSubtitle}
             senderName={senderName}
             recipientName={recipientName}
             senderNickname={senderNickname}
@@ -101,6 +105,8 @@ export const ScrollMode = ({
         return (
           <TimelineChapter
             entries={timelineStage?.content.memoryTimeline ?? []}
+            customTitle={customCopy?.timelineTitle}
+            customSubtitle={customCopy?.timelineSubtitle}
             recipientName={recipientName}
             senderName={senderName}
             recipientNickname={recipientNickname}
@@ -113,6 +119,8 @@ export const ScrollMode = ({
           <GiftChapter
             giftSubScreen={giftSubScreen}
             config={giftConfig}
+            customIntro={customCopy?.giftChapterIntro}
+            customIntroSub={customCopy?.giftChapterIntroSub}
             recipientName={recipientName}
             senderName={senderName}
             recipientNickname={recipientNickname}

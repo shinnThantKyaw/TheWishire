@@ -21,6 +21,38 @@ export interface WishMedia {
 }
 
 
+/**
+ * Creator-editable overrides for recipient-facing strings.
+ * Every field is optional — the screens fall back to the default
+ * copy.ts value when unset.
+ */
+export interface WishCustomCopy {
+  /** Long paragraph on the introduction screen (below the subtitle). */
+  introDescription?: string;
+  /** Greeting/message on the start / cake screen (above interaction). */
+  startGreeting?: string;
+  /** Tagline shown above the gift box on the gift-opening screen. */
+  giftBoxIntro?: string;
+  /** Heading shown after the box pops open ("gifts for you"). */
+  giftsForYou?: string;
+  /** Title on photos chapter album (default: "{senderNickname}ရဲ့ အမှတ်တရလေးတွေ"). */
+  photosTitle?: string;
+  /** Subtitle on photos chapter album (default: "ဒါကတော့ {senderNickname}နဲ့ {recipientNickname}တို့ရဲ့ အမှတ်တရပုံလေးတွေ စုထားတဲ့ ဓာတ်ပုံအယ်လ်ဘမ်လေးပါ"). */
+  photosSubtitle?: string;
+  /** Eyebrow/heading on timeline chapter (default: "ကျွန်တော်တို့၏ ဇာတ်လမ်း"). */
+  timelineTitle?: string;
+  /** Subtitle on timeline chapter (default: "{recipientNickname}နဲ့အတူဖြတ်သန်းခဲ့ရတဲ့အချိန်တိုင်း..."). */
+  timelineSubtitle?: string;
+  /** First paragraph inside the gift chapter (above the gate). */
+  giftChapterIntro?: string;
+  /** Gate instruction text in the gift chapter (replaces the per-gate default). */
+  giftChapterIntroSub?: string;
+  /** Short thank-you paragraph on the closing / finale screen. */
+  closingThankYou?: string;
+  /** Headline on the closing screen (overrides the occasion-keyed default). */
+  closingHeadline?: string;
+}
+
 export interface WishConfig {
   stages: StageContent[];
   content: WishContent;
@@ -29,6 +61,8 @@ export interface WishConfig {
    *  DB-level recipientName/senderName when unset. */
   recipientNickname?: string;
   senderNickname?: string;
+  /** Per-wish copy overrides — creator-editable strings for recipient screens. */
+  customCopy?: WishCustomCopy;
 }
 
 

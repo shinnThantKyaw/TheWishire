@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { copy } from "@/config/copy";
-import type { MergedStage, GiftChapterConfig } from "@/types/wish";
+import type { MergedStage, GiftChapterConfig, WishCustomCopy } from "@/types/wish";
 import type { ChapterIndex, GiftSubScreen } from "@/types/experience";
 import { POEM_CHAPTER_INDEX } from "@/types/experience";
 import { LetterChapter } from "../chapters/letter-chapter";
@@ -24,6 +24,7 @@ import { isFinalGiftSubScreen } from "@/lib/experience-state";
 interface InteractiveModeProps {
   stages: MergedStage[];
   giftConfig?: GiftChapterConfig;
+  customCopy?: WishCustomCopy;
   recipientName?: string;
   senderName?: string;
   recipientNickname?: string;
@@ -49,6 +50,7 @@ interface InteractiveModeProps {
 export const InteractiveMode = ({
   stages,
   giftConfig,
+  customCopy,
   recipientName = "",
   senderName = "",
   recipientNickname,
@@ -153,6 +155,8 @@ export const InteractiveMode = ({
           <PhotosChapter
             photos={photosStage?.content.photos ?? []}
             videoUrl={photosStage?.content.videoUrl}
+            customTitle={customCopy?.photosTitle}
+            customSubtitle={customCopy?.photosSubtitle}
             senderName={senderName}
             recipientName={recipientName}
             senderNickname={senderNickname}
@@ -182,6 +186,8 @@ export const InteractiveMode = ({
         return (
           <TimelineChapter
             entries={timelineStage?.content.memoryTimeline ?? []}
+            customTitle={customCopy?.timelineTitle}
+            customSubtitle={customCopy?.timelineSubtitle}
             recipientName={recipientName}
             senderName={senderName}
             recipientNickname={recipientNickname}
@@ -194,6 +200,8 @@ export const InteractiveMode = ({
           <GiftChapter
             giftSubScreen={giftSubScreen}
             config={giftConfig}
+            customIntro={customCopy?.giftChapterIntro}
+            customIntroSub={customCopy?.giftChapterIntroSub}
             recipientName={recipientName}
             senderName={senderName}
             recipientNickname={recipientNickname}

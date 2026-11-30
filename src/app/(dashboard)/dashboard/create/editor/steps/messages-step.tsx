@@ -1,0 +1,465 @@
+"use client";
+
+import { useEffect } from "react";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { useBuilderText } from "@/lib/builder-text";
+import { copy, introductionOccasionCopy, interpolate } from "@/config/copy";
+import { FieldHelp } from "../field-help";
+import { StepHeader } from "../step-header";
+import type { StepProps } from "../types";
+import type { WishCustomCopy } from "@/types/wish";
+
+/**
+ * Step 8 — Messages & Text: creator-editable overrides for every static text
+ * the recipient sees throughout the surprise experience. All fields are
+ * optional — when left blank, the screens display their natural occasion-tailored
+ * default text.
+ */
+export const MessagesStep = ({
+  wish,
+  config,
+  updateConfig,
+  onValidityChange,
+}: StepProps) => {
+  const t = useBuilderText();
+  const cc = config.customCopy ?? {};
+
+  useEffect(() => {
+    onValidityChange(true);
+  }, [onValidityChange]);
+
+  const update = (patch: Partial<WishCustomCopy>) => {
+    updateConfig({ customCopy: { ...cc, ...patch } });
+  };
+
+  const clear = (key: keyof WishCustomCopy) => {
+    const next = { ...cc };
+    delete next[key];
+    updateConfig({ customCopy: next });
+  };
+
+  // Occasion & recipient names
+  const occasionCopy = introductionOccasionCopy(wish.occasion);
+  const giftOpenCopy =
+    copy.giftOpening.occasions[
+      wish.occasion as keyof typeof copy.giftOpening.occasions
+    ] ?? copy.giftOpening.occasions.fallback;
+
+  const rn = config.recipientNickname || wish.recipientName;
+  const sn = config.senderNickname || wish.senderName;
+
+  // Challenge type for gift gate
+  const challengeType = config.settings.giftChapter?.challenge?.type ?? "tap";
+
+  return (
+    <div className="space-y-6">
+      <StepHeader
+        title={t("Messages & Text", "စာသားများပြင်ဆင်ခြင်း")}
+        description={t(
+          "Personalize every greeting, subtitle, and prompt the recipient sees. Leave any field blank to use its natural default.",
+          "လက်ခံမယ့်သူ မြင်ရမည့် စာသားများကို ပြင်ဆင်ရန်ဖြစ်ပါသည်။ ဘာမှ မရေးဘဲ ချန်ထားပါက မူလ default စာသားများကို သုံးပါမည်။",
+        )}
+      />
+
+      {/* ── 1. Introduction Screen ───────────────────── */}
+      <section className="space-y-4 rounded-lg border p-4">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">
+            {t("1. Introduction Screen", "၁။ မိတ်ဆက်မျက်နှာပြင်")}
+          </h3>
+          <FieldHelp title={t("Introduction Screen", "မိတ်ဆက်မျက်နှာပြင်")}>
+            {t(
+              "The first screen the recipient sees after opening the link. Welcomes them before the surprise begins.",
+              "Link ဖွင့်လိုက်ပြီးနောက် အရင်ဆုံးမြင်ရမည့် မျက်နှာပြင်ဖြစ်ပါသည်။ Wish ကို စတင်ကြိုဆိုမည့် ကြေညာစာသားဖြစ်သည်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1">
+            <Label htmlFor="intro-desc" className="text-xs font-medium">
+              {t("Welcome paragraph (below the title)", "ကြိုဆိုစကား (ခေါင်းစဉ်အောက် စာပိုဒ်)")}
+            </Label>
+            <FieldHelp title={t("Welcome paragraph", "ကြိုဆိုစကား")}>
+              {t(
+                "The warm paragraph introducing the surprise. Defaults to the occasion's story.",
+                "အထိမ်းအမှတ်အလိုက် မူလပါရှိသော စာပိုဒ်အစား သင်ကိုယ်ပိုင် စာသား ရေးနိုင်ပါသည်။",
+              )}
+            </FieldHelp>
+          </div>
+          <Textarea
+            id="intro-desc"
+            rows={4}
+            value={cc.introDescription ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ introDescription: e.target.value })
+                : clear("introDescription")
+            }
+            placeholder={occasionCopy.description}
+            className="resize-y text-sm"
+            maxLength={600}
+          />
+          <p className="text-right text-xs text-muted-foreground">
+            {(cc.introDescription ?? "").length}/600
+          </p>
+        </div>
+      </section>
+
+      {/* ── 2. Start / Cake Screen ───────────────────── */}
+      <section className="space-y-4 rounded-lg border p-4">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">
+            {t("2. Cake & Start Screen", "၂။ ကိတ်မုန့်နှင့် အဖွင့်မျက်နှာပြင်")}
+          </h3>
+          <FieldHelp title={t("Cake & Start Screen", "ကိတ်မုန့်နှင့် အဖွင့်မျက်နှာပြင်")}>
+            {t(
+              "The screen with the celebration cake where candles are lit, or the start greeting before chapters begin.",
+              "ကိတ်မုန့်မီးညှိရမည့် အဆင့် သို့မဟုတ် အစပြုမျက်နှာပြင်ပေါ်တွင် ပြသမည့် မက်ဆေ့ခ်ျဖြစ်ပါသည်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1">
+            <Label htmlFor="start-greeting" className="text-xs font-medium">
+              {t("Greeting message (above the cake/interaction)", "နှုတ်ခွန်းဆက်စကား (ကိတ်မုန့်အပေါ်ရှိ စာသား)")}
+            </Label>
+            <FieldHelp title={t("Greeting message", "နှုတ်ခွန်းဆက်စကား")}>
+              {t(
+                "Defaults to: 'ဒါကတော့ {recipientNickname}အတွက် မွေးနေ့ကိတ်လေးပါ။ ကဲ မွေးနေ့ပွဲလေးစလိုက်ရအောင် ဖယောင်းတိုင်လေးတွေ မီးညှိလိုက်တော့နော်။'",
+                "မူလက 'ဒါကတော့ ညီမလေးအတွက် မွေးနေ့ကိတ်လေးပါ။ ကဲ မွေးနေ့ပွဲလေးစလိုက်ရအောင် ဖယောင်းတိုင်လေးတွေ မီးညှိလိုက်တော့နော်။' စသဖြင့် ပြသပါသည်။",
+              )}
+            </FieldHelp>
+          </div>
+          <Textarea
+            id="start-greeting"
+            rows={3}
+            value={cc.startGreeting ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ startGreeting: e.target.value })
+                : clear("startGreeting")
+            }
+            placeholder={interpolate(copy.start.birthdayGreeting, {
+              recipientNickname: rn,
+            })}
+            className="resize-y text-sm"
+            maxLength={300}
+          />
+        </div>
+      </section>
+
+      {/* ── 3. Gift Box Opening Screen ───────────────── */}
+      <section className="space-y-4 rounded-lg border p-4">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">
+            {t("3. Gift Box Screen", "၃။ လက်ဆောင်ပုံးမျက်နှာပြင်")}
+          </h3>
+          <FieldHelp title={t("Gift Box Screen", "လက်ဆောင်ပုံးမျက်နှာပြင်")}>
+            {t(
+              "The 3D gift box screen before the chapters start. Controls the tagline above the box and the heading when the box pops open.",
+              "Chapter များ မစတင်မီ လက်ဆောင်ပုံး ဖွင့်ဖောက်သည့် မျက်နှာပြင်ဖြစ်ပါသည်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="gift-box-intro" className="text-xs font-medium">
+            {t("Tagline above the gift box (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
+          </Label>
+          <Textarea
+            id="gift-box-intro"
+            rows={3}
+            value={cc.giftBoxIntro ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ giftBoxIntro: e.target.value })
+                : clear("giftBoxIntro")
+            }
+            placeholder={interpolate(copy.giftOpening.boxIntro, {
+              recipientNickname: rn,
+              senderNickname: sn,
+            })}
+            className="resize-y text-sm"
+            maxLength={300}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="gifts-for-you" className="text-xs font-medium">
+            {t("\"Gifts for you\" heading (after box pops open)", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
+          </Label>
+          <Input
+            id="gifts-for-you"
+            value={cc.giftsForYou ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ giftsForYou: e.target.value })
+                : clear("giftsForYou")
+            }
+            placeholder={interpolate(copy.giftOpening.giftsForYou, {
+              recipientNickname: rn,
+            })}
+            className="text-sm"
+            maxLength={120}
+          />
+        </div>
+      </section>
+
+      {/* ── 4. Photos Chapter ────────────────────────── */}
+      <section className="space-y-4 rounded-lg border p-4">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">
+            {t("4. Photos Chapter", "၄။ ဓာတ်ပုံအမှတ်တရ Chapter")}
+          </h3>
+          <FieldHelp title={t("Photos Chapter", "ဓာတ်ပုံအမှတ်တရ Chapter")}>
+            {t(
+              "The photo album cover title and subtitle shown before and during the flip-album experience.",
+              "ဓာတ်ပုံအယ်လ်ဘမ်ပေါ်တွင် ပြသပေးမည့် ခေါင်းစဉ်နှင့် စာသားဖြစ်ပါသည်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="photos-title" className="text-xs font-medium">
+            {t("Album title", "အယ်လ်ဘမ် ခေါင်းစဉ်")}
+          </Label>
+          <Input
+            id="photos-title"
+            value={cc.photosTitle ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ photosTitle: e.target.value })
+                : clear("photosTitle")
+            }
+            placeholder={interpolate(copy.chapters.photos.title, {
+              senderNickname: sn,
+            })}
+            className="text-sm"
+            maxLength={80}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="photos-subtitle" className="text-xs font-medium">
+            {t("Album subtitle", "အယ်လ်ဘမ် စာတန်းထိုး")}
+          </Label>
+          <Textarea
+            id="photos-subtitle"
+            rows={2}
+            value={cc.photosSubtitle ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ photosSubtitle: e.target.value })
+                : clear("photosSubtitle")
+            }
+            placeholder={interpolate(copy.chapters.photos.subtitle, {
+              senderNickname: sn,
+              recipientNickname: rn,
+            })}
+            className="resize-y text-sm"
+            maxLength={200}
+          />
+        </div>
+      </section>
+
+      {/* ── 5. Timeline Chapter ──────────────────────── */}
+      <section className="space-y-4 rounded-lg border p-4">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">
+            {t("5. Timeline Chapter", "၅။ အမှတ်တရနေ့စွဲများ Chapter")}
+          </h3>
+          <FieldHelp title={t("Timeline Chapter", "အမှတ်တရနေ့စွဲများ Chapter")}>
+            {t(
+              "The heading and subtitle introducing the memory timeline diary.",
+              "အမှတ်တရ နေ့စွဲများ မှတ်တမ်းအစတွင် ပြသမည့် ခေါင်းစဉ်နှင့် စာသားဖြစ်ပါသည်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="timeline-title" className="text-xs font-medium">
+            {t("Timeline header eyebrow", "Timeline ခေါင်းစဉ်ငယ်")}
+          </Label>
+          <Input
+            id="timeline-title"
+            value={cc.timelineTitle ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ timelineTitle: e.target.value })
+                : clear("timelineTitle")
+            }
+            placeholder={interpolate(copy.chapters.timeline.chapterLabel, {
+              senderNickname: sn,
+            })}
+            className="text-sm"
+            maxLength={80}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="timeline-subtitle" className="text-xs font-medium">
+            {t("Timeline subtitle", "Timeline စာတန်းထိုး")}
+          </Label>
+          <Textarea
+            id="timeline-subtitle"
+            rows={2}
+            value={cc.timelineSubtitle ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ timelineSubtitle: e.target.value })
+                : clear("timelineSubtitle")
+            }
+            placeholder={interpolate(copy.stages.timeline.subtitleMine, {
+              recipientNickname: rn,
+              senderNickname: sn,
+            })}
+            className="resize-y text-sm"
+            maxLength={250}
+          />
+        </div>
+      </section>
+
+      {/* ── 6. Gift Chapter Gate ─────────────────────── */}
+      <section className="space-y-4 rounded-lg border p-4">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">
+            {t("6. Gift & Challenge Chapter", "၆။ လက်ဆောင်နှင့် Challenge Chapter")}
+          </h3>
+          <FieldHelp title={t("Gift & Challenge Chapter", "လက်ဆောင်နှင့် Challenge Chapter")}>
+            {t(
+              "Text shown at the start of the gift reveal chapter — the title and the gate prompt guiding the recipient through unlocking their gift.",
+              "လက်ဆောင် chapter အစတွင် ဖော်ပြမည့် ကြိုဆိုစာသားနှင့် challenge လမ်းညွှန်ချက်ဖြစ်ပါသည်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="gift-intro" className="text-xs font-medium">
+            {t("Title above the gate", "Gate အပေါ်က ခေါင်းစဉ်")}
+          </Label>
+          <Input
+            id="gift-intro"
+            value={cc.giftChapterIntro ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ giftChapterIntro: e.target.value })
+                : clear("giftChapterIntro")
+            }
+            placeholder={copy.chapters.gift.intro}
+            className="text-sm"
+            maxLength={60}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1">
+            <Label htmlFor="gift-intro-sub" className="text-xs font-medium">
+              {t("Gate instruction text", "Gate လမ်းညွှန်စာသား")}
+            </Label>
+            <FieldHelp title={t("Gate instruction", "Gate လမ်းညွှန်စာသား")}>
+              {t(
+                "Tells the recipient how to unlock their gift. Adapts automatically to the challenge chosen in the Gift step (PIN, multiple choice, heart catch, or tap to open).",
+                "လက်ဆောင်ဖွင့်ရန် ဘာလုပ်ရမလဲ လမ်းညွှန်သော စာသားဖြစ်ပါသည်။ အကယ်၍ ချန်ထားပါက Gift step တွင် ရွေးထားသော challenge အမျိုးအစားအလိုက် သင့်လျော်သော default စာသားကို အလိုအလျောက် သုံးပေးပါမည်။",
+              )}
+            </FieldHelp>
+          </div>
+          <Textarea
+            id="gift-intro-sub"
+            rows={3}
+            value={cc.giftChapterIntroSub ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ giftChapterIntroSub: e.target.value })
+                : clear("giftChapterIntroSub")
+            }
+            placeholder={
+              challengeType === "pin"
+                ? interpolate(
+                    `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.pin}`,
+                    { recipientNickname: rn, senderNickname: sn },
+                  )
+                : challengeType === "multiple-choice"
+                  ? interpolate(
+                      `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.multipleChoice}`,
+                      { recipientNickname: rn, senderNickname: sn },
+                    )
+                  : challengeType === "heart-catch"
+                    ? interpolate(
+                        `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.heartCatch}`,
+                        { recipientNickname: rn, senderNickname: sn },
+                      )
+                    : interpolate(
+                        `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.tap}`,
+                        { recipientNickname: rn, senderNickname: sn },
+                      )
+            }
+            className="resize-y text-sm"
+            maxLength={300}
+          />
+        </div>
+      </section>
+
+      {/* ── 7. Closing / Finale Screen ───────────────── */}
+      <section className="space-y-4 rounded-lg border p-4">
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold">
+            {t("7. Closing & Finale Screen", "၇။ နိဂုံးမျက်နှာပြင်")}
+          </h3>
+          <FieldHelp title={t("Closing & Finale Screen", "နိဂုံးမျက်နှာပြင်")}>
+            {t(
+              "The final screen the recipient sees at the very end of the experience.",
+              "Experience ပြီးဆုံးချိန်တွင် အဆုံးသတ်အဖြစ် မြင်ရမည့် မျက်နှာပြင်ဖြစ်ပါသည်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="closing-headline" className="text-xs font-medium">
+            {t("Finale headline", "နိဂုံး ခေါင်းစဉ်ကြီး")}
+          </Label>
+          <Input
+            id="closing-headline"
+            value={cc.closingHeadline ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ closingHeadline: e.target.value })
+                : clear("closingHeadline")
+            }
+            placeholder={t(
+              `e.g. Happy Birthday, ${rn}! 🎉`,
+              `ဥပမာ — မွေးနေ့မင်္ဂလာ ရှိပါစေ ${rn}! 🎉`,
+            )}
+            className="text-sm"
+            maxLength={80}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="closing-thankyou" className="text-xs font-medium">
+            {t("Thank-you paragraph", "ကျေးဇူးတင်လွှာ စာပိုဒ်")}
+          </Label>
+          <Textarea
+            id="closing-thankyou"
+            rows={4}
+            value={cc.closingThankYou ?? ""}
+            onChange={(e) =>
+              e.target.value
+                ? update({ closingThankYou: e.target.value })
+                : clear("closingThankYou")
+            }
+            placeholder={copy.closing.thankYou}
+            className="resize-y text-sm"
+            maxLength={500}
+          />
+          <p className="text-right text-xs text-muted-foreground">
+            {(cc.closingThankYou ?? "").length}/500
+          </p>
+        </div>
+      </section>
+    </div>
+  );
+};

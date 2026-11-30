@@ -12,13 +12,14 @@ import { TimelineChapter } from "../chapters/timeline-chapter";
 import { GiftChapter } from "../chapters/gift-chapter";
 import { copy } from "@/config/copy";
 import type { MergedStage } from "@/types/wish";
-import type { GiftChapterConfig } from "@/types/wish";
+import type { GiftChapterConfig, WishCustomCopy } from "@/types/wish";
 
 interface ClickThroughProps {
   chapterIndex: ChapterIndex;
   giftSubScreen: GiftSubScreen;
   stages: MergedStage[];
   giftConfig?: GiftChapterConfig;
+  customCopy?: WishCustomCopy;
   recipientName?: string;
   senderName?: string;
   recipientNickname?: string;
@@ -43,6 +44,7 @@ export const ClickThrough = ({
   giftSubScreen,
   stages,
   giftConfig,
+  customCopy,
   recipientName = "",
   senderName = "",
   recipientNickname,
@@ -128,6 +130,8 @@ export const ClickThrough = ({
               <PhotosChapter
                 photos={photosStage?.content.photos ?? []}
                 videoUrl={photosStage?.content.videoUrl}
+                customTitle={customCopy?.photosTitle}
+                customSubtitle={customCopy?.photosSubtitle}
                 senderName={senderName}
                 recipientName={recipientName}
                 senderNickname={senderNickname}
@@ -154,6 +158,8 @@ export const ClickThrough = ({
             {chapterIndex === 4 && (
               <TimelineChapter
                 entries={timelineStage?.content.memoryTimeline ?? []}
+                customTitle={customCopy?.timelineTitle}
+                customSubtitle={customCopy?.timelineSubtitle}
                 recipientName={recipientName}
                 senderName={senderName}
                 recipientNickname={recipientNickname}
@@ -165,6 +171,8 @@ export const ClickThrough = ({
               <GiftChapter
                 giftSubScreen={giftSubScreen}
                 config={giftConfig}
+                customIntro={customCopy?.giftChapterIntro}
+                customIntroSub={customCopy?.giftChapterIntroSub}
                 recipientName={recipientName}
                 senderName={senderName}
                 recipientNickname={recipientNickname}

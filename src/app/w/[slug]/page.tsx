@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { getTemplate } from "@/templates/registry";
 import { mergeWishWithTemplate } from "@/lib/wish-merge";
 import { ExperienceOrchestrator } from "@/components/wish/experience-orchestrator";
+import { TemplateDemo, DEMO_PREFIX } from "@/components/wish/template-demo";
 import { copy, interpolate } from "@/config/copy";
 import type { WishConfig } from "@/types/wish";
 import type { Metadata } from "next";
@@ -15,6 +16,17 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+
+  // /w/demo-<templateId> — template gallery, never indexed.
+  if (slug.startsWith(DEMO_PREFIX)) {
+    const template = getTemplate(slug.slice(DEMO_PREFIX.length));
+    if (!template) return { title: copy.route.notFoundTitle };
+    return {
+      title: `Demo — ${template.name} | Wishire`,
+      robots: { index: false, follow: false },
+    };
+  }
+
   const wish = await prisma.wish.findUnique({
     where: { slug, published: true },
     select: { title: true, senderName: true, recipientName: true },
@@ -37,6 +49,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function WishPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { preview } = await searchParams;
+
+  // Template demo pages share this route — no DB row involved.
+  if (slug.startsWith(DEMO_PREFIX)) {
+    return <TemplateDemo templateId={slug.slice(DEMO_PREFIX.length)} />;
+  }
 
   const wish = await prisma.wish.findUnique({
     where: { slug },
@@ -95,6 +112,7 @@ export default async function WishPage({ params, searchParams }: Props) {
         startAction={config.settings.startAction}
         gateType={config.settings.gateType}
         giftConfig={config.settings.giftChapter}
+        customCopy={config.customCopy}
       />
     </>
   );

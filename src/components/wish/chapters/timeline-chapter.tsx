@@ -23,6 +23,8 @@ interface TimelineChapterProps {
   foregroundColor?: string;
   /** Eyebrow above the timeline title (defaults to the Burmese story label — no chapter numbers). */
   chapterLabel?: string;
+  customTitle?: string;
+  customSubtitle?: string;
 }
 
 /**
@@ -41,6 +43,8 @@ export const TimelineChapter = ({
   primaryColor = "#E91E63",
   foregroundColor = "#1A1A2E",
   chapterLabel = copy.chapters.timeline.chapterLabel,
+  customTitle,
+  customSubtitle,
 }: TimelineChapterProps) => {
   if (entries.length === 0) {
     return (
@@ -69,10 +73,10 @@ export const TimelineChapter = ({
         }}
       >
         <TimelineHeader
-          eyebrow={interpolate(chapterLabel, { senderNickname })}
+          eyebrow={customTitle ? interpolate(customTitle, { senderNickname, recipientNickname }) : interpolate(chapterLabel, { senderNickname })}
           titleLead={copy.stages.timeline.titleLead}
           titleAccent={copy.stages.timeline.titleAccent}
-          subtitle={interpolate(copy.stages.timeline.subtitleMine, {
+          subtitle={customSubtitle ? interpolate(customSubtitle, { recipientNickname, senderNickname }) : interpolate(copy.stages.timeline.subtitleMine, {
             recipientNickname,
             senderNickname,
           })}

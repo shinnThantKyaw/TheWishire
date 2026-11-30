@@ -14,6 +14,8 @@ interface GiftOpeningScreenProps {
   /** Casual names for sender-voice copy; fall back to the full names. */
   recipientNickname?: string;
   senderNickname?: string;
+  customBoxIntro?: string;
+  customGiftsForYou?: string;
   primaryColor?: string;
   secondaryColor?: string;
   backgroundColor?: string;
@@ -63,6 +65,8 @@ export const GiftOpeningScreen = ({
   senderName,
   recipientNickname = recipientName ?? "",
   senderNickname = senderName ?? "",
+  customBoxIntro,
+  customGiftsForYou,
   primaryColor = "#E91E63",
   secondaryColor = "#F48FB1",
   backgroundColor = "#FFF0F5",
@@ -218,9 +222,11 @@ export const GiftOpeningScreen = ({
                 WebkitTextFillColor: "transparent",
               }}
             >
-              {senderName && recipientName
-                ? interpolate(copy.giftOpening.boxIntro, { recipientNickname, senderNickname })
-                : copy.giftOpening.received}
+              {customBoxIntro
+                ? interpolate(customBoxIntro, { recipientNickname, senderNickname })
+                : senderName && recipientName
+                  ? interpolate(copy.giftOpening.boxIntro, { recipientNickname, senderNickname })
+                  : copy.giftOpening.received}
             </p>
           </div>
         </motion.div>
@@ -733,9 +739,9 @@ export const GiftOpeningScreen = ({
                 WebkitTextFillColor: "transparent",
               }}
             >
-              {interpolate(copy.giftOpening.giftsForYou, {
-                recipientNickname,
-              })}
+              {customGiftsForYou
+                ? interpolate(customGiftsForYou, { recipientNickname, senderNickname })
+                : interpolate(copy.giftOpening.giftsForYou, { recipientNickname })}
             </p>
 
             {/* Button */}

@@ -15,6 +15,8 @@ import { HeartCatchGame } from "../challenges/heart-catch-game";
 interface GiftChapterProps {
   giftSubScreen: GiftSubScreen;
   config?: GiftChapterConfig;
+  customIntro?: string;
+  customIntroSub?: string;
   recipientName?: string;
   senderName?: string;
   /** Casual names for sender-voice copy; fall back to the full names.
@@ -33,6 +35,8 @@ interface GiftChapterProps {
 export const GiftChapter = ({
   giftSubScreen,
   config,
+  customIntro,
+  customIntroSub,
   recipientName = "",
   senderName = "",
   recipientNickname = recipientName,
@@ -84,6 +88,8 @@ export const GiftChapter = ({
           <GiftGate
             key="challenge"
             config={config}
+            customIntro={customIntro}
+            customIntroSub={customIntroSub}
             recipientName={recipientName}
             senderName={senderName}
             recipientNickname={recipientNickname}
@@ -149,6 +155,8 @@ export const GiftChapter = ({
 
 const GiftGate = ({
   config,
+  customIntro,
+  customIntroSub,
   recipientName,
   senderName,
   recipientNickname,
@@ -158,6 +166,8 @@ const GiftGate = ({
   foregroundColor,
 }: {
   config?: GiftChapterConfig;
+  customIntro?: string;
+  customIntroSub?: string;
   recipientName?: string;
   senderName?: string;
   recipientNickname?: string;
@@ -169,13 +179,19 @@ const GiftGate = ({
   const gate = config?.gateAction ?? { type: "tap" as const, prompt: copy.gateDefaults.gift };
   const [done, setDone] = useState(false);
 
-  // Instruction tail varies by challenge type (PIN/legacy keep full introSub).
-  const challengeInstruction =
-    config?.challenge?.type === "multiple-choice"
+  // Challenge-specific instruction tail
+  const challengeType = config?.challenge?.type ?? "tap";
+  const defaultInstruction =
+    challengeType === "multiple-choice"
       ? copy.challenges.instructions.multipleChoice
-      : config?.challenge?.type === "heart-catch"
+      : challengeType === "heart-catch"
         ? copy.challenges.instructions.heartCatch
-        : undefined;
+        : challengeType === "pin"
+          ? copy.challenges.instructions.pin
+          : copy.challenges.instructions.tap;
+
+  const defaultGateText = `${copy.chapters.gift.introSubLead} ${defaultInstruction}`;
+  const gateText = customIntroSub || defaultGateText;
 
   const handleComplete = () => {
     setDone(true);
@@ -202,21 +218,18 @@ const GiftGate = ({
           color: foregroundColor,
         }}
       >
-        {copy.chapters.gift.intro}
+        {customIntro
+          ? interpolate(customIntro, { recipientNickname: recipientNickname ?? recipientName ?? "" })
+          : copy.chapters.gift.intro}
       </h3>
       <p
         className="mb-1 max-w-sm px-4 text-center text-sm leading-relaxed"
         style={{ color: foregroundColor, opacity: 0.65 }}
       >
-        {interpolate(
-          challengeInstruction
-            ? `${copy.chapters.gift.introSubLead} ${challengeInstruction}`
-            : copy.chapters.gift.introSub,
-          {
-            recipientNickname: recipientNickname ?? recipientName ?? "",
-            senderNickname: senderNickname ?? senderName ?? "",
-          },
-        )}
+        {interpolate(gateText, {
+          recipientNickname: recipientNickname ?? recipientName ?? "",
+          senderNickname: senderNickname ?? senderName ?? "",
+        })}
       </p>
 
       {/* Wave 2 challenge gate — takes precedence over legacy gateAction */}

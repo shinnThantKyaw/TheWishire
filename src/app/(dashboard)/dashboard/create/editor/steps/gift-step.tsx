@@ -11,6 +11,7 @@ import { useBuilderText } from "@/lib/builder-text";
 import { uploadFile } from "@/lib/supabase/storage";
 import { MAX_FILE_BYTES, formatBytes } from "@/lib/media-limits";
 import { removeOptionAt } from "@/lib/challenge-options";
+import { normalizeWeights, rebalanceWeights } from "@/lib/weight-distribution";
 import type { GiftChapterConfig, GiftChallengeConfig } from "@/types/wish";
 import type { MiniGameConfig, RewardItem } from "@/types/experience";
 import { StepHeader } from "../step-header";
@@ -57,6 +58,61 @@ const makeItem = (): RewardItem => ({
 });
 
 /**
+ * Percentage input for one prize weight. Keeps its own text so the field
+ * can be cleared and retyped — the previous `Number(value) || 1` snapped
+ * straight back to 1, making it impossible to replace a value cleanly.
+ * The value is committed (and the others rebalanced) on blur / Enter.
+ */
+const WeightInput = ({
+  value,
+  max,
+  ariaLabel,
+  className,
+  onCommit,
+}: {
+  value: number;
+  max: number;
+  ariaLabel: string;
+  className?: string;
+  onCommit: (next: number) => void;
+}) => {
+  const [text, setText] = useState(() => String(value));
+
+  // External changes (e.g. the others rebalanced) should update the field.
+  useEffect(() => {
+    setText(String(value));
+  }, [value]);
+
+  const commit = () => {
+    const parsed = Number.parseInt(text, 10);
+    const next = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 1), max) : 1;
+    setText(String(next));
+    onCommit(next);
+  };
+
+  return (
+    <Input
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      value={text}
+      onChange={(e) => setText(e.target.value.replace(/[^\d]/g, ""))}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+          (e.target as HTMLInputElement).blur();
+        }
+      }}
+      maxLength={3}
+      aria-label={ariaLabel}
+      className={className}
+    />
+  );
+};
+
+/**
  * Step 6 — Gift (4.9): challenge gate (all three types), main gift
  * message + photos, and the spin-wheel bonus config. Everything lands in
  * config.settings.giftChapter.
@@ -82,6 +138,13 @@ export const GiftStep = ({
         ...config.settings,
         giftChapter: { ...gift, ...patch },
       },
+    });
+  };
+
+  const customCopy = config.customCopy ?? {};
+  const updateCustomCopy = (patch: Partial<typeof customCopy>) => {
+    updateConfig({
+      customCopy: { ...customCopy, ...patch },
     });
   };
 
@@ -121,6 +184,46 @@ export const GiftStep = ({
     });
   };
 
+  // ── Weight editing ──────────────────────────────────
+  const weightTotal = miniGame
+    ? miniGame.items.reduce((sum, item) => sum + item.probability, 0)
+    : 100;
+  const weightsBalanced = weightTotal === 100;
+
+  /** Persist a full item list after scaling its weights back to 100%. */
+  const balanceItems = (items: RewardItem[]) => {
+    const values = normalizeWeights(items.map((item) => item.probability));
+    setMiniGame({
+      items: items.map((item, i) => ({ ...item, probability: values[i] })),
+    });
+  };
+
+  /** Apply one edited weight and redistribute the rest proportionally. */
+  const commitWeight = (index: number, nextValue: number) => {
+    if (!miniGame) return;
+    const values = rebalanceWeights(
+      miniGame.items.map((item) => item.probability),
+      index,
+      nextValue,
+    );
+    setMiniGame({
+      items: miniGame.items.map((item, i) => ({
+        ...item,
+        probability: values[i],
+      })),
+    });
+  };
+
+  const addPrize = () => {
+    if (!miniGame) return;
+    balanceItems([...miniGame.items, makeItem()]);
+  };
+
+  const removePrize = (index: number) => {
+    if (!miniGame) return;
+    balanceItems(miniGame.items.filter((_, i) => i !== index));
+  };
+
   // ── Validity ─────────────────────────────────────────
   let valid = true;
   if (challenge?.type === "pin") {
@@ -140,7 +243,8 @@ export const GiftStep = ({
       valid &&
       miniGame.attempts >= 1 &&
       miniGame.items.length >= 1 &&
-      miniGame.items.every((i) => i.label.trim().length > 0 && i.probability > 0);
+      weightsBalanced &&
+      miniGame.items.every((i) => i.label.trim().length > 0 && i.probability >= 1);
   }
 
   useEffect(() => {
@@ -463,6 +567,53 @@ export const GiftStep = ({
             </div>
           </div>
         )}
+
+        {/* Challenge instruction text shown to the recipient */}
+        <div className="space-y-1.5 rounded-lg border bg-muted/20 p-3">
+          <div className="flex items-center gap-1">
+            <Label htmlFor="gate-intro-sub" className="text-xs font-medium">
+              {t("Instruction text shown to recipient", "လက်ခံမယ့်သူထံ ပြသမည့် လမ်းညွှန်စာသား")}
+            </Label>
+            <FieldHelp title={t("Instruction text", "လမ်းညွှန်စာသား")}>
+              {t(
+                "Explains what the recipient must do to reveal their gift. Automatically adapts to the chosen challenge above, or you can write your own custom message.",
+                "လက်ဆောင်ကို ဖွင့်ကြည့်ဖို့ ဘာလုပ်ရမလဲဆိုတာ ရှင်းပြပေးတဲ့ စာသားဖြစ်ပါတယ်။ အပေါ်မှာ ရွေးထားတဲ့ challenge အလိုက် အလိုအလျောက် သင့်တော်တဲ့စာသား ပြပေးထားပြီး သင်စိတ်ကြိုက်လည်း ပြင်နိုင်ပါတယ်။",
+              )}
+            </FieldHelp>
+          </div>
+          <Input
+            id="gate-intro-sub"
+            value={customCopy.giftChapterIntroSub ?? ""}
+            onChange={(e) =>
+              updateCustomCopy({
+                giftChapterIntroSub: e.target.value || undefined,
+              })
+            }
+            placeholder={
+              challengeType === "pin"
+                ? t(
+                    "e.g. If you want to know what it is, solve the passcode below 😜",
+                    "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က passcode လေးကို မှန်အောင်ဖြေနော် 😜",
+                  )
+                : challengeType === "multiple-choice"
+                  ? t(
+                      "e.g. If you want to know what it is, pick the right answer below 💡",
+                      "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က အဖြေလေးကို မှန်အောင်ရွေးနော် 💡",
+                    )
+                  : challengeType === "heart-catch"
+                    ? t(
+                        "e.g. If you want to know what it is, catch all the hearts below 💕",
+                        "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က အသည်းလေးတွေကို ဖမ်းပေးနော် 💕",
+                      )
+                    : t(
+                        "e.g. If you want to know what it is, tap the gift below to open 🎁",
+                        "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က လက်ဆောင်လေးကို ဖွင့်ကြည့်လိုက်နော် 🎁",
+                      )
+            }
+            className="text-xs"
+            maxLength={200}
+          />
+        </div>
       </section>
 
       {/* ── Main gift ───────────────────────────────── */}
@@ -629,8 +780,8 @@ export const GiftStep = ({
                   {t("Prize items", "ဆုပစ္စည်းများ")}
                   <FieldHelp title={t("Prize items", "ဆုပစ္စည်းများ")}>
                     {t(
-                      "The prizes the recipient can land on. The weight decides how likely each one is — higher weight means more likely.",
-                      "လက်ခံသူ ကျရောက်နိုင်တဲ့ ဆုတွေ။ weight က တစ်ခုချင်းစီ ဘယ်လောက်ဖြစ်နိုင်တယ်ကို ဆုံးဖြတ်တယ် — weight များလေ ဖြစ်နိုင်လေ။",
+                      "The prizes the recipient can land on. Weights are percentages that always add up to 100% — higher means more likely.",
+                      "လက်ခံသူ ကျရောက်နိုင်တဲ့ ဆုတွေ။ weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — များလေ ဖြစ်နိုင်လေ။",
                     )}
                   </FieldHelp>
                 </span>
@@ -662,56 +813,76 @@ export const GiftStep = ({
                     maxLength={50}
                     aria-label={`Prize ${index + 1} label`}
                   />
-                  <Input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={item.probability}
-                    onChange={(e) => {
-                      const items = [...miniGame.items];
-                      items[index] = {
-                        ...item,
-                        probability: Number(e.target.value) || 1,
-                      };
-                      setMiniGame({ items });
-                    }}
-                    aria-label={`Prize ${index + 1} weight`}
-                    title={t("Weight (relative chance)", "weight (အခွင့်အလမ်း)")}
-                  />
+                  <div className="relative">
+                    <WeightInput
+                      value={item.probability}
+                      max={100 - (miniGame.items.length - 1)}
+                      ariaLabel={`Prize ${index + 1} weight`}
+                      className="pr-7 text-center"
+                      onCommit={(next) => commitWeight(index, next)}
+                    />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
+                    >
+                      %
+                    </span>
+                  </div>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     aria-label={`Remove prize ${index + 1}`}
                     disabled={miniGame.items.length <= 1}
-                    onClick={() =>
-                      setMiniGame({
-                        items: miniGame.items.filter((_, i) => i !== index),
-                      })
-                    }
+                    onClick={() => removePrize(index)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               ))}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setMiniGame({ items: [...miniGame.items, makeItem()] })}
+                  onClick={addPrize}
                   disabled={miniGame.items.length >= 8}
                 >
                   <Plus className="mr-1.5 h-3.5 w-3.5" />
                   {t("Add prize", "ဆုထည့်မယ်")}
                 </Button>
-                <span className="text-xs text-muted-foreground">
-                  {t(
-                    "Weight = relative chance (e.g. 30 vs 10 = 3× more likely)",
-                    "weight = အခွင့်အလမ်း (ဥပမာ 30 vs 10 = 3 ဆ ပိုဖြစ်နိုင်)",
+                <div className="flex items-center gap-2">
+                  <span
+                    role="status"
+                    className={`text-xs font-medium ${
+                      weightsBalanced
+                        ? "text-green-600 dark:text-green-400"
+                        : "text-amber-600 dark:text-amber-400"
+                    }`}
+                  >
+                    {t(
+                      `Weights total ${weightTotal}% of 100%`,
+                      `Weight စုစုပေါင်း ${weightTotal}% / 100%`,
+                    )}
+                  </span>
+                  {!weightsBalanced && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => balanceItems(miniGame.items)}
+                    >
+                      {t("Balance to 100", "100% ဖြစ်အောင်ညှိမယ်")}
+                    </Button>
                   )}
-                </span>
+                </div>
               </div>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  "Weights are percentages and always add up to 100% — higher means more likely.",
+                  "Weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — များလေ ပိုဖြစ်နိုင်လေ။",
+                )}
+              </p>
             </fieldset>
           </div>
         )}

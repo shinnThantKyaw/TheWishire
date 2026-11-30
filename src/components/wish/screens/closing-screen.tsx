@@ -9,6 +9,8 @@ interface ClosingScreenProps {
   senderName: string;
   recipientName?: string;
   occasion?: string;
+  customHeadline?: string;
+  customThankYou?: string;
   onRestart: () => void;
   primaryColor?: string;
   secondaryColor?: string;
@@ -36,6 +38,8 @@ export const ClosingScreen = ({
   senderName,
   recipientName,
   occasion = "",
+  customHeadline,
+  customThankYou,
   onRestart,
   primaryColor = "#E91E63",
   secondaryColor = "#F48FB1",
@@ -185,7 +189,9 @@ export const ClosingScreen = ({
             color: foregroundColor,
           }}
         >
-          {finaleHeadline(occasion, recipientName)}
+          {customHeadline
+            ? interpolate(customHeadline, { name: recipientName ?? "", recipientNickname: recipientName ?? "" })
+            : finaleHeadline(occasion, recipientName)}
         </h2>
 
         {/* Decorative divider */}
@@ -202,7 +208,12 @@ export const ClosingScreen = ({
           className="mb-5 max-w-sm text-sm leading-relaxed sm:text-base"
           style={{ color: foregroundColor, opacity: 0.7 }}
         >
-          {copy.closing.thankYou}
+          {customThankYou
+            ? interpolate(customThankYou, {
+                recipientNickname: recipientName ?? "",
+                senderNickname: senderName,
+              })
+            : copy.closing.thankYou}
         </p>
 
         {/* THE END cinema card */}

@@ -7,7 +7,7 @@ import { useExperienceState } from "@/lib/experience-state";
 import { normalizeFlowMode, POEM_CHAPTER_INDEX } from "@/types/experience";
 import type { ChapterIndex, FlowMode, GateType, StartAction } from "@/types/experience";
 import type { ThemeConfig } from "@/types/template";
-import type { MergedStage, GiftChapterConfig, CharacterGifConfig, DecorationConfig } from "@/types/wish";
+import type { MergedStage, GiftChapterConfig, CharacterGifConfig, DecorationConfig, WishCustomCopy } from "@/types/wish";
 
 // ── Screens ──
 import { IntroductionScreen } from "./screens/introduction-screen";
@@ -56,6 +56,8 @@ interface ExperienceOrchestratorProps {
   gateType?: GateType;
   /** Gift chapter configuration for Screen 10. */
   giftConfig?: GiftChapterConfig;
+  /** Per-wish custom copy overrides. */
+  customCopy?: WishCustomCopy;
 }
 
 // ─── Theme Helpers ──────────────────────────────────────
@@ -109,6 +111,7 @@ export const ExperienceOrchestrator = ({
   startAction,
   gateType,
   giftConfig,
+  customCopy,
 }: ExperienceOrchestratorProps) => {
   // Normalize legacy flowMode values ("buttons" → "click-through", "tap-to-reveal" → "interactive")
   const normalizedFlowMode = normalizeFlowMode(flowMode);
@@ -155,6 +158,7 @@ export const ExperienceOrchestrator = ({
             senderName={senderName}
             occasion={occasion}
             gateType={gateType}
+            customDescription={customCopy?.introDescription}
             onNext={actions.next}
             primaryColor={theme.colors.primary}
             secondaryColor={theme.colors.secondary}
@@ -169,6 +173,7 @@ export const ExperienceOrchestrator = ({
             recipientName={recipientName}
             recipientNickname={recipientNickname}
             startAction={resolvedStartAction}
+            customGreeting={customCopy?.startGreeting}
             onNext={actions.next}
             onBack={actions.back}
             primaryColor={theme.colors.primary}
@@ -188,6 +193,8 @@ export const ExperienceOrchestrator = ({
             occasion={occasion}
             senderName={senderName}
             senderNickname={senderNickname}
+            customBoxIntro={customCopy?.giftBoxIntro}
+            customGiftsForYou={customCopy?.giftsForYou}
             primaryColor={theme.colors.primary}
             secondaryColor={theme.colors.secondary}
             backgroundColor={theme.colors.background}
@@ -205,6 +212,7 @@ export const ExperienceOrchestrator = ({
                 giftSubScreen={state.giftSubScreen}
                 stages={stages}
                 giftConfig={giftConfig}
+                customCopy={customCopy}
                 recipientName={recipientName}
                 senderName={senderName}
                 recipientNickname={recipientNickname}
@@ -220,6 +228,7 @@ export const ExperienceOrchestrator = ({
               <ScrollMode
                 stages={stages}
                 giftConfig={giftConfig}
+                customCopy={customCopy}
                 recipientName={recipientName}
                 senderName={senderName}
                 recipientNickname={recipientNickname}
@@ -236,6 +245,7 @@ export const ExperienceOrchestrator = ({
               <InteractiveMode
                 stages={stages}
                 giftConfig={giftConfig}
+                customCopy={customCopy}
                 recipientName={recipientName}
                 senderName={senderName}
                 recipientNickname={recipientNickname}
@@ -258,6 +268,8 @@ export const ExperienceOrchestrator = ({
             senderName={senderName}
             recipientName={recipientName}
             occasion={occasion}
+            customHeadline={customCopy?.closingHeadline}
+            customThankYou={customCopy?.closingThankYou}
             onRestart={actions.restart}
             primaryColor={theme.colors.primary}
             secondaryColor={theme.colors.secondary}

@@ -13,6 +13,8 @@ interface IntroductionScreenProps {
     occasion: string;
     /** Entry-gate interaction from settings.gateType (default ribbon). */
     gateType?: GateType;
+    /** Optional custom description paragraph to override occasion default. */
+    customDescription?: string;
     onNext: () => void;
     primaryColor?: string;
     secondaryColor?: string;
@@ -38,6 +40,7 @@ export const IntroductionScreen = ({
     senderName,
     occasion,
     gateType = "ribbon",
+    customDescription,
     onNext,
     primaryColor = "#f43f5e",
     secondaryColor = "#fb7185",
@@ -382,7 +385,7 @@ export const IntroductionScreen = ({
 
                             {/* Emotional description */}
                             <p className="text-[13px] leading-relaxed opacity-55">
-                                {currentOccasion.description}
+                                {customDescription || currentOccasion.description}
                             </p>
                         </div>
                     </div>

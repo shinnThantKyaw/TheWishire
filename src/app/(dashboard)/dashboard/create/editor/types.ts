@@ -37,6 +37,7 @@ export type StepId =
   | "timeline"
   | "gift"
   | "experience"
+  | "messages"
   | "publish";
 
 export interface StepMeta {
@@ -53,6 +54,7 @@ export const STEPS: StepMeta[] = [
   { id: "timeline", label: "Timeline" },
   { id: "gift", label: "Gift" },
   { id: "experience", label: "Experience" },
+  { id: "messages", label: "Messages" },
   { id: "publish", label: "Publish" },
 ];
 
