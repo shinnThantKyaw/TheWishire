@@ -17,114 +17,119 @@ const en = {
     closeMenu: "Close menu",
     switchToLight: "Switch to light mode",
     switchToDark: "Switch to dark mode",
-    mobileNav: "Mobile",
+    mobileNav: "Mobile menu",
     signIn: "Sign In",
     signOut: "Sign Out",
     newWish: "New Wish",
-    openProfile: "Open account menu",
+    openProfile: "Account menu",
   },
   hero: {
-    badge: "Interactive wish websites, wrapped in a link",
-    headlineBefore: "Create",
-    headlineAccent: "surprise",
-    headlineAfter: "experiences that feel like gifts",
-    sub: "Wishire turns your words, photos, and memories into an animated wish website — a personal, interactive gift your loved one opens with a single link.",
+    badge: "Warm & beautiful, creative & modern, wonderfully simple",
+    headlineBefore: "Create digital gift websites on Wishire and share",
+    headlineAccent: "your heartfelt love and warmth",
+    headlineAfter: "with the ones you cherish",
+    sub: "Wishire transforms your words, heartfelt wishes, keepsake photos, and cherished moments into a modern, creative digital gift website.",
     startCreating: "Start Creating",
     goToDashboard: "Go to Dashboard",
-    trust: ["No sign-up to start", "No app download", "Preview before you share"],
+    trust: [
+      "Try it without signing up",
+      "No app download needed",
+      "Preview and edit before sharing",
+    ],
   },
   about: {
     eyebrow: "What is Wishire",
-    title: "A gift that lives in a link",
-    p1: "Wishire is a platform for creating personalized, interactive wish websites for birthdays, anniversaries, and every celebration in between. Instead of a plain message, you send an experience: animated chapters, photos, memories, music, and little challenges — all wrapped into one beautiful page made just for them.",
-    p2: "Built for anyone who wants to say something meaningful — and make opening it feel as special as the words inside.",
+    title: "Where beautiful, warm, and love-filled memories are born",
+    p1: "Wishire is a platform where you can create your own digital gift websites to send as unforgettable surprises to your loved ones. On birthdays, anniversaries, or Valentine's Day, we often share wishes and messages with those we love. But instead of sending a plain text message, what if you could send a captivating, beautifully crafted digital gift website? Wishire brings your heartfelt words, wishes, cherished photos, memorable milestones, poems, and special songs together into one stunning digital gift website.",
+    p2: "Just like the serene and enchanting Shire from The Lord of the Rings, Wishire is designed to be a warm haven where love and beautiful memories are born and embraced.",
   },
   audiences: {
-    eyebrow: "Who it's for",
-    title: "Made for the people you care about",
+    eyebrow: "Who is Wishire for?",
+    title: "Made for you and the people you love",
     items: [
       {
         title: "For partners",
         description:
-          "Anniversaries, birthdays, Valentine's Day — make the moment feel handmade, not bought.",
+          "Create a beautiful, heartwarming keepsake between the two of you for birthdays, anniversaries, or Valentine's Day.",
       },
       {
         title: "For friends",
         description:
-          "Birthdays, farewells, shared memories — turn your inside jokes into a journey they can open.",
+          "Relive shared memories, jokes, and funny mishaps together on your friends' birthdays — or tease them in a fun, brand-new way! :3",
       },
       {
         title: "For family",
         description:
-          "Parents, siblings, kids — celebrate from anywhere in the world as if you were there.",
+          "Send warm and affectionate love across the distance to family members and siblings, celebrating from anywhere in the world.",
       },
     ],
   },
   steps: {
     eyebrow: "How it works",
-    title: "From idea to link in four steps",
+    title: "How Wishire works",
     items: [
       {
         title: "Start creating",
         description:
-          "Hit the button — no account needed. Your draft is ready in seconds.",
+          "Get started easily with no account or sign-up required. With a single click, your draft is ready instantly.",
       },
       {
-        title: "Tell your story",
+        title: "Add your details & memories",
         description:
-          "Write a letter, add photos, a timeline of memories, and their favorite song.",
+          "Enter names, nicknames, heartfelt messages, wishes, keepsake photos, timeline moments, poems, and your favorite songs.",
       },
       {
-        title: "Add a surprise gate",
+        title: "Set up the surprise gift",
         description:
-          "Lock the gift behind a passcode, a quiz, or a little game they have to win.",
+          "Add photos of the surprise gift, and set up playful gate challenges like passcodes, quiz questions, or mini-games before they can reveal it.",
       },
       {
         title: "Publish & share",
         description:
-          "Get a unique link and QR code. They open it on any device — no app to install.",
+          "Publish to get your unique link and QR code, then share it with them. They can easily open and enjoy it on any device.",
       },
     ],
   },
   features: {
-    eyebrow: "Features",
-    title: "Everything a good surprise needs",
+    eyebrow: "What features are included?",
+    title: "Everything a perfect surprise gift needs",
     items: [
       {
         title: "Easy to create",
         description:
-          "Anyone can build one in minutes — no sign-up, no account, just click and start.",
+          "Anyone can create simply and quickly — start building right away without signing up or registering an account.",
       },
       {
-        title: "Emotional experiences",
+        title: "Feel the warmth of true love",
         description:
-          "Not just a card — an interactive journey with animations and surprises at every step.",
+          "Far beyond an ordinary wish or plain greeting — experience the beauty and warmth of genuine love in an interactive, animated surprise website.",
       },
       {
-        title: "Unwrap moments",
+        title: "Thrilling and fun anticipation",
         description:
-          "Gift boxes, challenges, and spin wheels — every stage builds anticipation before the reveal.",
+          "In the Gift chapter, they can beat playful challenges, mini-games, and spin the wheel for bonus rewards before revealing their surprise gift.",
       },
       {
-        title: "Shareable links",
+        title: "Easy to share",
         description:
-          "Publish and share via a unique link with a QR code. Works on any device, instantly.",
+          "Share with a unique link and QR code. Opens seamlessly on any device, anywhere, instantly.",
       },
     ],
   },
   cta: {
-    title: "Ready to make someone's day?",
-    subtitle: "Start building now — your first surprise is only minutes away.",
+    title: "Ready to share your love with the people you care about?",
+    subtitle:
+      "Give it a try now — create your very first surprise gift website in just minutes.",
     button: "Start Creating",
   },
   footer: {
     tagline:
-      "Personalized, interactive surprise websites for the people you love.",
+      "Where beautiful, warm, and love-filled memories are born.",
     product: "Product",
     account: "Account",
     about: "What is Wishire?",
-    how: "How it works",
-    features: "Features",
+    how: "How it works?",
+    features: "What features are included?",
     dashboard: "Dashboard",
     signIn: "Sign in",
     createAccount: "Create account",
@@ -141,7 +146,7 @@ const my: LandingCopy = {
     features: "လုပ်ဆောင်ချက်များ",
     dashboard: "ဒက်ရှ်ဘုတ်",
     startCreating: "စတင်ဖန်တီးမယ်",
-    startCreatingShort: "စတ်မယ်",
+    startCreatingShort: "စတင်မယ်",
     openMenu: "မီနူးဖွင့်ရန်",
     closeMenu: "မီနူးပိတ်ရန်",
     switchToLight: "အသွင်အပြင်အလင်းပြောင်းရန်",
