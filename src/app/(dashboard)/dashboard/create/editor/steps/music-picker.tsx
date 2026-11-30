@@ -157,11 +157,11 @@ export const MusicPicker = ({ value, onChange, wishId }: MusicPickerProps) => {
             className={cn("h-3.5 w-3.5 transition-transform", customVisible && "rotate-180")}
             aria-hidden
           />
-          {t("Use your own link", "ကိုယ်ပိုင်တီးလုံးထည့်မယ်")}
+          {t("Upload your own music", "ကိုယ်ပိုင်တီးလုံးထည့်မယ်")}
         </button>
-        <FieldHelp title={t("Custom music file", "ကိုယ်ပိုင်တီးလုံးထည့်မယ်")}>
+        <FieldHelp title={t("Upload your own music", "ကိုယ်ပိုင်တီးလုံးထည့်မယ်")}>
           {t(
-            "Upload an MP3 audio file to use as the wish's background music.",
+            "Upload your preferred background music track (must be an .mp3 file).",
             "သင်ဖွင့်ချင်တဲ့တီးလုံးရှိရင် ထည့်လိုက်ပါ (mp3 file ဖြစ်ရပါမယ်)",
           )}
         </FieldHelp>
@@ -232,7 +232,7 @@ export const MusicPicker = ({ value, onChange, wishId }: MusicPickerProps) => {
                   : t("Choose MP3 file", "MP3 ဖိုင်ရွေးပါ")}
               </Button>
               <span className="text-xs text-muted-foreground">
-                {t("Accepts .mp3 audio files", ".mp3 ဖိုင်သာ ထည့်သွင်းနိုင်ပါသည်")}
+                {t("Only .mp3 audio files are supported", ".mp3 ဖိုင်သာ ထည့်သွင်းနိုင်ပါသည်")}
               </span>
             </div>
           )}

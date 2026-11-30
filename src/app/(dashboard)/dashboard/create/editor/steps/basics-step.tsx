@@ -110,7 +110,7 @@ export const BasicsStep = ({
       <StepHeader
         title={t("Basics", "အခြေခံအချက်များ")}
         description={t(
-          "Who is this wish for, and what's the occasion?",
+          "Who is this wish for, and what occasion does it celebrate (birthday, anniversary, etc.)?",
           "ဒီ wish က ဘယ်သူ့အတွက်လဲ။ ဘာအထိမ်းအမှတ်အတွက်လဲ(မွေးနေ့လား၊ anniversary လား စသဖြင့်)။",
         )}
       />
@@ -120,7 +120,7 @@ export const BasicsStep = ({
           <Label htmlFor="wish-title">{t("Wish title", "Wish ခေါင်းစဉ်")}</Label>
           <FieldHelp title={t("Wish title", "Wish ခေါင်းစဉ်")}>
             {t(
-              "Shows in your dashboard list and as the browser-tab title when someone opens your shared link — the first thing they see before the experience starts. Make it personal.",
+              "You can easily find and manage the wishes you created on your dashboard by their titles. See the preview in the image.",
               "သင်ဖန်တီးထားတဲ့ wish တွေကို dashboard မှာ သူတို့ရဲ့ခေါင်းစဉ်တွေနဲ့ပြန်ရှာကြည့်လို့ရမှာဖြစ်ပါတယ်။ ပုံထဲမှာကြည့်ပါ။",
             )}
           </FieldHelp>
@@ -130,7 +130,7 @@ export const BasicsStep = ({
           value={title}
           onChange={(e) => handleTitle(e.target.value)}
           placeholder={t(
-            "e.g. Birthday Wish For ...",
+            "e.g. Birthday gift for my love",
             "ဥပမာ- ကလေးအတွက် မွေးနေ့လက်ဆောင်",
           )}
           maxLength={100}
@@ -146,7 +146,7 @@ export const BasicsStep = ({
             </Label>
             <FieldHelp title={t("Occasion", "ဘာအတွက်လဲ")}>
               {t(
-                "What the wish celebrates (birthday, anniversary, graduation…). It sets the default template and styling mood.",
+                "Select the occasion for this wish (birthday, anniversary, etc.).",
                 "ဒီ Wishက ဘာအတွက်လဲဆိုတာရွေးပေးပါ။မွေးနေ့လား၊ anniversary လား စသဖြင့်",
               )}
             </FieldHelp>
@@ -166,10 +166,10 @@ export const BasicsStep = ({
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-1">
-            <Label htmlFor="wish-template">Template</Label>
-            <FieldHelp title="Template">
+            <Label htmlFor="wish-template">{t("Template", "Template (ဒီဇိုင်းပုံစံ)")}</Label>
+            <FieldHelp title={t("Template", "Template (ဒီဇိုင်းပုံစံ)")}>
               {t(
-                "The visual layout and animation sequence for this occasion. Pick the one that best fits the recipient's taste.",
+                "The visual layout and animation theme for this occasion. Pick the one that best matches the recipient's taste.",
                 "ဒီအခြေအနေအတွက် မြင်ကွင်းဖွဲ့စည်းပုံနဲ့ animation လှည့်ကွက်ဖြစ်ပါတယ်။ လက်ခံမယ့်သူရဲ့အကြိုက်နဲ့အကိုက်ညီဆုံးတစ်ခုကိုရွေးပါ။",
               )}
             </FieldHelp>
@@ -196,7 +196,7 @@ export const BasicsStep = ({
             </Label>
             <FieldHelp title={t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}>
               {t(
-                "The person receiving the wish. Used in greetings like \"Happy birthday, …!\" and on the share page.",
+                "Enter the name of the person who will receive this wish. They will see it when opening the wish, just like in the preview image.",
                 "ဒီ Wish ကို လက်ခံရရှိမယ့်သူရဲ့ နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -217,7 +217,7 @@ export const BasicsStep = ({
             </Label>
             <FieldHelp title={t("Your name", "သင့်ရဲ့နာမည်")}>
               {t(
-                "How you sign the wish — appears as the sender in the experience and on the share card.",
+                "Enter your name. It will be shown to the recipient when opening the wish, just like in the preview image.",
                 "သင့်ရဲ့နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -238,7 +238,7 @@ export const BasicsStep = ({
           <div className="flex items-center gap-1">
             <Label htmlFor="recipient-nickname">
               {t(
-                "Recipient's nickname (casual copy)",
+                "Recipient's nickname",
                 "လက်ခံမယ့်သူရဲ့ nickname ကိုထည့်ပါ။",
               )}
             </Label>
@@ -249,7 +249,7 @@ export const BasicsStep = ({
               )}
             >
               {t(
-                "The casual name you call them. Used in story text and copy where the full name would feel too formal. Optional.",
+                "Enter the affectionate nickname you call them. They will see it when opening the wish, just like in the preview image.",
                 "သင်ကသူ့ကို ခေါ်တဲ့ nickname ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -290,13 +290,13 @@ export const BasicsStep = ({
         <div className="space-y-2">
           <div className="flex items-center gap-1">
             <Label htmlFor="sender-nickname">
-              {t("Your nickname (casual copy)", "သင့်ရဲ့ nickname ကိုထည့်ပါ")}
+              {t("Your nickname", "သင့်ရဲ့ nickname ကိုထည့်ပါ")}
             </Label>
             <FieldHelp
               title={t("Your nickname", "သင့်ရဲ့ nickname ကိုထည့်ပါ")}
             >
               {t(
-                "What they call you — used for your casual signature inside the wish. Optional.",
+                "Enter the nickname they call you. They will see it when opening the wish, just like in the preview image.",
                 "သူကသင့်ကို ခေါ်တဲ့ nickname ကိုထည့်ပါ။Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -345,7 +345,7 @@ export const BasicsStep = ({
             title={t("Recipient's birth date", "လက်ခံမယ့်သူရဲ့ မွေးနေ့")}
           >
             {t(
-              "Optional. Powers age-related details in the facts chapter. Leave empty to skip it.",
+              "Optional. If filled in, it will show fun facts and milestones based on their birthdate. See the preview in the image.",
               "ဒါကမထည့်လည်းရပါတယ်။ ထည့်ပေးလိုက်မယ်ဆိုရင် မွေးနေ့အပေါ်မူတည်ပြီး သူနဲ့ပတ်သက်တဲ့ fun facts လေးတွေကို ပြပေးပါလိမ့်မယ်။ ပုံထဲမှာကြည့်ပါ။",
             )}
           </FieldHelp>

@@ -135,7 +135,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
       <StepHeader
         title={t("Preview & Publish", "အစမ်းကြည့်မယ်၊ မျှဝေမယ်")}
         description={t(
-          "See it as the recipient will, then make it shareable.",
+          "Preview how it looks before sharing. Once you are completely satisfied, publish and share it.",
           "မမျှဝေခင် အစမ်းကြည့်လို့ရပါတယ်။ စိတ်တိုင်းကျပြီဆိုရင် မျှဝေလိုက်ပါ။",
         )}
       />
@@ -148,7 +148,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
           </h3>
           <p className="text-xs text-muted-foreground">
             {t(
-              "Full experience with a private banner — only you can open it.",
+              "Preview the full experience before sharing — this private link can only be viewed by you.",
               "မမျှဝေခင်အစမ်းကြည့်လို့ရပါတယ်။ ဒီlinkကိုသင်တစ်ယောက်ပဲကြည့်လို့ရပါတယ်။",
             )}
           </p>
@@ -174,7 +174,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
             </h3>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Validates everything, then makes the link live for anyone you share it with.",
+                "Once you are completely happy with everything, share the surprise with your loved one!",
                 "အားလုံးစိတ်တိုင်းကျပြီဆိုရင် သင်ချစ်ရသူဆီကိုမျှဝေလိုက်ပါ။",
               )}
             </p>
@@ -197,7 +197,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
               </h3>
               <p className="text-xs text-green-700/80 dark:text-green-400/80">
                 {t(
-                  "Share the link — anyone with it can experience the wish.",
+                  "Send the link or QR code to the recipient — you can also print out the QR code to gift it in person!",
                   "လက်ခံမယ့်သူဆီ Link လေးကိုပို့လိုက်ပါ။ ဒါမှမဟုတ် QR code လေးကို ပို့လိုက်ပါ။ Print ထုတ်ပြီးပေးလည်းရပါတယ်။",
                 )}
               </p>

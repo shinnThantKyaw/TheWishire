@@ -115,7 +115,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
             {photos.length}/{MAX_PHOTOS} photos · {videos.length}/{MAX_VIDEOS}{" "}
             video ·{" "}
             {t(
-              `max ${formatBytes(MAX_FILE_BYTES)} each`,
+              `Max ${formatBytes(MAX_FILE_BYTES)} each`,
               "တစ်ခုကိုအများဆုံး 5mb ထိပဲရှိရပါမယ်",
             )}
           </>
@@ -138,7 +138,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
           </Button>
           <FieldHelp title={t("Add photos", "ပုံထည့်မယ်")}>
             {t(
-              "Photos appear in the gallery chapter the recipient scrolls through. Up to 10 photos, 5 MB each.",
+              "Add your cherished keepsake photos. It will feel just like flipping through a real photo album. See the preview in the image.",
               "သင်တို့ရဲ့ အမှတ်တရဓာတ်ပုံလေးတွေကိုထည့်ပါ။ ဓာတ်ပုံအယ်လ်ဘမ်လေူတစ်ခုကို ဖွင့်ကြည့်နေရသလို မြင်ရပါလိမ့်မယ်။ ပုံထဲမှာကြည့်ပါ။",
             )}
           </FieldHelp>
@@ -158,7 +158,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
           </Button>
           <FieldHelp title={t("Add video", "ဗီဒီယိုထည့်မယ်")}>
             {t(
-              "One optional video the recipient can play in the gallery chapter. Up to 5 MB.",
+              "Add a special memory video of you two.",
               "သင်တို့ရဲ့ အမှတ်တရဗီဒီယိုလေးတစ်ခုထည့်ပါ။",
             )}
           </FieldHelp>
@@ -197,7 +197,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
       {media.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           {t(
-            "No media yet — the gallery chapter shows these photos (and an optional video).",
+            "No photos or video yet. The Gallery chapter will display these photos like a photo album, and you can also include a video.",
             "ပုံ၊ ဗီဒီယိုမရှိသေးပါ။ Gallery chapter မှာ ဒီပုံတွေကို ဓာတ်ပုံအယ်လ်ဘမ်လေးတစ်ခုလိုပြပေးပါလိမ့်မယ်။ ဗီဒီယိုလည်းထည့်လို့ရပါတယ်။",
           )}
         </div>
@@ -225,13 +225,14 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
                 type="button"
                 onClick={() => void handleDelete(item.id)}
                 disabled={deletingId === item.id}
-                aria-label={`Delete ${item.filename ?? item.type}`}
-                className="absolute right-1.5 top-1.5 rounded-md bg-black/60 p-1.5 text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+                aria-label={`Remove ${item.filename ?? item.type}`}
+                title={`Remove ${item.filename ?? item.type}`}
+                className="absolute right-1.5 top-1.5 rounded-md bg-black/70 p-2 text-white shadow-sm transition-colors hover:bg-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 disabled:opacity-60"
               >
                 {deletingId === item.id ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
                 ) : (
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                  <Trash2 className="h-4 w-4" aria-hidden />
                 )}
               </button>
             </div>

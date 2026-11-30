@@ -125,7 +125,7 @@ export const MessagesStep = ({
       <StepHeader
         title={t("Messages & Text", "စာသားများပြင်ဆင်ခြင်း")}
         description={t(
-          "Personalize every greeting, subtitle, and prompt the recipient sees. The default texts are prefilled so you can edit any words directly.",
+          "Customize all the messages and texts the recipient will see throughout the surprise experience. The natural default texts are pre-filled so you can edit any words directly.",
           "လက်ခံမယ့်သူ မြင်ရမည့် စာသားများကို ပြင်ဆင်ရန်ဖြစ်ပါသည်။ မူလ default စာသားများကို ကြိုတင်ဖြည့်သွင်းပေးထားပြီး သင်စိတ်ကြိုက် စကားလုံးများကို တိုက်ရိုက် ပြင်ဆင်နိုင်ပါသည်။",
         )}
       />
@@ -138,7 +138,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Introduction Screen", "မိတ်ဆက်မျက်နှာပြင်")}>
             {t(
-              "The first screen the recipient sees after opening the link. Welcomes them before the surprise begins.",
+              "The very first screen the recipient sees after opening the link — welcoming them before the surprise begins.",
               "Link ဖွင့်လိုက်ပြီးနောက် အရင်ဆုံးမြင်ရမည့် မျက်နှာပြင်ဖြစ်ပါသည်။ Wish ကို စတင်ကြိုဆိုမည့် ကြေညာစာသားဖြစ်သည်။",
             )}
           </FieldHelp>
@@ -152,7 +152,7 @@ export const MessagesStep = ({
               </Label>
               <FieldHelp title={t("Welcome paragraph", "ကြိုဆိုစကား")}>
                 {t(
-                  "The warm paragraph introducing the surprise. Defaults to the occasion's story.",
+                  "You can write your own personal message here to replace the default occasion story.",
                   "အထိမ်းအမှတ်အလိုက် မူလပါရှိသော စာပိုဒ်အစား သင်ကိုယ်ပိုင် စာသား ရေးနိုင်ပါသည်။",
                 )}
               </FieldHelp>
@@ -190,7 +190,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Cake & Start Screen", "ကိတ်မုန့်နှင့် အဖွင့်မျက်နှာပြင်")}>
             {t(
-              "The screen with the celebration cake where candles are lit, or the start greeting before chapters begin.",
+              "The message shown on the opening screen or when lighting the celebration cake.",
               "ကိတ်မုန့်မီးညှိရမည့် အဆင့် သို့မဟုတ် အစပြုမျက်နှာပြင်ပေါ်တွင် ပြသမည့် မက်ဆေ့ခ်ျဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -204,7 +204,7 @@ export const MessagesStep = ({
               </Label>
               <FieldHelp title={t("Greeting message", "နှုတ်ခွန်းဆက်စကား")}>
                 {t(
-                  "Greeting shown above the cake. Default: 'ဒါကတော့ {recipientNickname}အတွက် မွေးနေ့ကိတ်လေးပါ။ ကဲ မွေးနေ့ပွဲလေးစလိုက်ရအောင် ဖယောင်းတိုင်လေးတွေ မီးညှိလိုက်တော့နော်။'",
+                  "The greeting message shown above the cake. You can customize it to your liking.",
                   "ကိတ်မုန့်အပေါ်ရှိ နှုတ်ခွန်းဆက်စကား။ သင်စိတ်ကြိုက် ပြင်နိုင်ပါသည်။",
                 )}
               </FieldHelp>
@@ -239,7 +239,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Gift Box Screen", "လက်ဆောင်ပုံးမျက်နှာပြင်")}>
             {t(
-              "The 3D gift box screen before the chapters start. Controls the tagline above the box and the heading when the box pops open.",
+              "The gift box reveal screen shown before chapters begin.",
               "Chapter များ မစတင်မီ လက်ဆောင်ပုံး ဖွင့်ဖောက်သည့် မျက်နှာပြင်ဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -248,7 +248,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="gift-box-intro" className="text-xs font-medium">
-              {t("Tagline above the gift box (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
+              {t("Text above the gift box (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
             </Label>
             {cc.giftBoxIntro !== undefined && getFieldValue("giftBoxIntro", defaultGiftBoxIntro) !== defaultGiftBoxIntro && (
               <button
@@ -274,7 +274,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="gifts-for-you" className="text-xs font-medium">
-              {t("\"Gifts for you\" heading (after box pops open)", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
+              {t("Heading shown when gift box opens", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
             </Label>
             {cc.giftsForYou !== undefined && getFieldValue("giftsForYou", defaultGiftsForYou) !== defaultGiftsForYou && (
               <button
@@ -305,7 +305,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Photos Chapter", "ဓာတ်ပုံအမှတ်တရ Chapter")}>
             {t(
-              "The photo album cover title and subtitle shown before and during the flip-album experience.",
+              "The title and subtitle displayed on the photo album.",
               "ဓာတ်ပုံအယ်လ်ဘမ်ပေါ်တွင် ပြသပေးမည့် ခေါင်းစဉ်နှင့် စာသားဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -371,7 +371,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Timeline Chapter", "အမှတ်တရနေ့စွဲများ Chapter")}>
             {t(
-              "The heading and subtitle introducing the memory timeline diary.",
+              "The title and subtitle introducing your memory timeline.",
               "အမှတ်တရ နေ့စွဲများ မှတ်တမ်းအစတွင် ပြသမည့် ခေါင်းစဉ်နှင့် စာသားဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -380,7 +380,7 @@ export const MessagesStep = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="timeline-title" className="text-xs font-medium">
-              {t("Timeline header eyebrow", "Timeline ခေါင်းစဉ်ငယ်")}
+              {t("Timeline header title", "Timeline ခေါင်းစဉ်ငယ်")}
             </Label>
             {cc.timelineTitle !== undefined && getFieldValue("timelineTitle", defaultTimelineTitle) !== defaultTimelineTitle && (
               <button
@@ -437,7 +437,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Gift & Challenge Chapter", "လက်ဆောင်နှင့် Challenge Chapter")}>
             {t(
-              "Text shown at the start of the gift reveal chapter — the title and the gate prompt guiding the recipient through unlocking their gift.",
+              "The welcome title and challenge instructions shown at the start of the Gift chapter.",
               "လက်ဆောင် chapter အစတွင် ဖော်ပြမည့် ကြိုဆိုစာသားနှင့် challenge လမ်းညွှန်ချက်ဖြစ်ပါသည်။",
             )}
           </FieldHelp>
@@ -476,7 +476,7 @@ export const MessagesStep = ({
               </Label>
               <FieldHelp title={t("Gate instruction", "Gate လမ်းညွှန်စာသား")}>
                 {t(
-                  "Tells the recipient how to unlock their gift. Adapts automatically to the challenge chosen in the Gift step (PIN, multiple choice, heart catch, or tap to open).",
+                  "Instructions guiding the recipient on how to unlock their gift. If left blank, a suitable default text matching the chosen challenge type will automatically be used.",
                   "လက်ဆောင်ဖွင့်ရန် ဘာလုပ်ရမလဲ လမ်းညွှန်သော စာသားဖြစ်ပါသည်။ အကယ်၍ ချန်ထားပါက Gift step တွင် ရွေးထားသော challenge အမျိုးအစားအလိုက် သင့်လျော်သော default စာသားကို အလိုအလျောက် သုံးပေးပါမည်။",
                 )}
               </FieldHelp>
@@ -510,7 +510,7 @@ export const MessagesStep = ({
               </Label>
               <FieldHelp title={t("\"Do you like it?\" question", "\"သဘောကျရဲ့လား\" မေးခွန်း")}>
                 {t(
-                  "The playful question asked above the response buttons once the gift is revealed.",
+                  "The playful teasing question asked above the response buttons after the gift is revealed.",
                   "လက်ဆောင်ဖွင့်ပြီးသည့်နောက် အဖြေခလုတ်များအပေါ်တွင် စနောက်မေးမြန်းမည့် မေးခွန်းစာသားဖြစ်ပါသည်။",
                 )}
               </FieldHelp>
@@ -544,7 +544,7 @@ export const MessagesStep = ({
           </h3>
           <FieldHelp title={t("Closing & Finale Screen", "နိဂုံးမျက်နှာပြင်")}>
             {t(
-              "The final screen the recipient sees at the very end of the experience.",
+              "The finale screen the recipient sees at the very end of the experience.",
               "Experience ပြီးဆုံးချိန်တွင် အဆုံးသတ်အဖြစ် မြင်ရမည့် မျက်နှာပြင်ဖြစ်ပါသည်။",
             )}
           </FieldHelp>

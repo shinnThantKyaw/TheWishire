@@ -25,22 +25,22 @@ type ChallengeType = "none" | GiftChallengeConfig["type"];
 const CHALLENGE_OPTIONS: { value: ChallengeType; label: string; my: string }[] = [
   {
     value: "none",
-    label: "No challenge (tap to open)",
+    label: "No challenge (just tap the screen to reveal the gift)",
     my: "Challenge မထားတော့ဘူး။ screen ကိုထိလိုက်ရုံနဲ့ လက်ဆောင်ကိုမြင်ရမယ်။",
   },
   {
     value: "pin",
-    label: "Number PIN with hint",
+    label: "Lock with a PIN passcode and provide a hint",
     my: "နံပါတ် PIN လေး ခံထားမယ်။ hint(အရိပ်အမြွက်) ပေးထားမယ်။",
   },
   {
     value: "multiple-choice",
-    label: "Multiple choice question",
+    label: "Ask a question with multiple-choice options",
     my: "မေးခွန်းတစ်ခုမေးပြီး ရွေးစရာအဖြေတွေပေးထားမယ်။",
   },
   {
     value: "heart-catch",
-    label: "Heart catch game",
+    label: "Play a mini-game catching flying hearts",
     my: "အသည်းလေးတွေ လိုက်ဖမ်းရတဲ့ ဂိမ်းလေးကစားခိုင်းမယ်။",
   },
 ];
@@ -321,13 +321,13 @@ export const GiftStep = ({
       <StepHeader
         title={t("Gift", "လက်ဆောင်")}
         description={t(
-          "The gate before the main gift, the gift itself, and bonus rewards.",
+          "The main gift you want to give them, plus bonus rewards (skip if you don't plan to include a gift).",
           "သင်သူ့ကိုပေးမယ့်လက်ဆောင်ရယ် တခြား ဘောနပ်စ်လက်ဆောင်လေးတွေရယ်။( လက်ဆောင်ပေးဖို့အစီအစဉ်မရှိရင် ကျော်ခဲ့ပါ)",
         )}
         help={
           <FieldHelp title={t("Gift", "လက်ဆောင်")}>
             {t(
-              "Add photos of the gift here, then pick a challenge — they must beat it before they can see the gift, like a password lock. You can also add spin wheel bonus rewards.",
+              "Add photos of the gift you're giving them here, then pick a challenge. They must pass this challenge before they can reveal the gift — like a passcode lock (see image). You can also add spin-wheel bonus gifts for them to try their luck.",
               "သင်သူ့ကို ပေးမယ့်လက်ဆောင်ရဲ့ ပုံလေးတွေကို ဒီမှာထည့်ပါ။ ပြီးရင် challenge လေးတစ်ခုရွေးပါ။ သူက အဲ့ဒီ challenge ကိုအောင်မှ လက်ဆောင်ကိုကြည့်ခွင့်ရပါမယ်။ ဥပမာ password ခံထားတာမျိုး။ ပုံမှာကြည့်ပါ။ ပြီးရင် Spin wheel လှည့်ပြီး ကံစမ်းရမယ့် ဘောနပ်စ်လက်ဆောင် လေးတွေလည်းထည့်လို့ရပါတယ်။",
             )}
           </FieldHelp>
@@ -337,10 +337,10 @@ export const GiftStep = ({
       {/* ── Challenge ──────────────────────────────── */}
       <section className="space-y-3">
         <div className="flex items-center gap-1">
-          <h3 className="text-sm font-semibold">Challenge gate</h3>
-          <FieldHelp title="Challenge gate">
+          <h3 className="text-sm font-semibold">{t("Challenge gate", "လက်ဆောင်ဖွင့်ရန် Challenge")}</h3>
+          <FieldHelp title={t("Challenge gate", "လက်ဆောင်ဖွင့်ရန် Challenge")}>
             {t(
-              "The recipient must pass this before the gift opens. Pick no challenge for a simple tap, or add a PIN, a question, or a heart-catching game.",
+              "Choose the challenge the recipient must pass before they are allowed to see the gift.",
               "လက်ဆောင်ကို ကြည့်ခွင့်မရင်ခင် ဖြတ်ကျော်ရမယ့် challenge ကိုရွေးပါ",
             )}
           </FieldHelp>
@@ -372,10 +372,10 @@ export const GiftStep = ({
           <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
             <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <Label htmlFor="pin-code">PIN (4+ digits/characters)</Label>
-                <FieldHelp title="PIN (4+ digits/characters)">
+                <Label htmlFor="pin-code">{t("PIN (4+ digits/characters)", "PIN ကုဒ် (အနည်းဆုံး ၄ လုံး)")}</Label>
+                <FieldHelp title={t("PIN (4+ digits/characters)", "PIN ကုဒ် (အနည်းဆုံး ၄ လုံး)")}>
                   {t(
-                    "The exact code the recipient must type to unlock the gift. They see this PIN field with your hint below it.",
+                    "The exact code the recipient must enter to open the gift. They will see the PIN pad with the hint below it.",
                     "လက်ဆောင်ဖွင့်ဖို့ လက်ခံမယ့်သူ ရိုက်ရမယ့်ကုဒ်အတိအကျ။ PIN ဇယားကို အောက်က hint နဲ့အတူ မြင်ရပါမယ်။",
                   )}
                 </FieldHelp>
@@ -385,7 +385,7 @@ export const GiftStep = ({
                 value={challenge.pin}
                 onChange={(e) => updateChallenge({ pin: e.target.value })}
                 placeholder={t(
-                  "Set the code the recipient must enter",
+                  "Set the passcode the recipient must enter",
                   "လက်ခံမယ့်သူထည့်ရမယ့်ကုဒ်ကိုသတ်မှတ်ပါ",
                 )}
                 maxLength={12}
@@ -393,17 +393,17 @@ export const GiftStep = ({
               />
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "The gate stays locked until they type this exact code.",
+                  "The gate stays locked until they enter this exact code.",
                   "ဒီကုဒ်အတိအကျထည့်မှသာတံခါးဖွင့်ပါမယ်။",
                 )}
               </p>
             </div>
             <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <Label htmlFor="pin-hint">Hint shown to the recipient</Label>
-                <FieldHelp title="Hint shown to the recipient">
+                <Label htmlFor="pin-hint">{t("Hint shown to the recipient", "လက်ခံမယ့်သူထံ ပြသမည့် Hint (အရိပ်အမြွက်)")}</Label>
+                <FieldHelp title={t("Hint shown to the recipient", "လက်ခံမယ့်သူထံ ပြသမည့် Hint (အရိပ်အမြွက်)")}>
                   {t(
-                    "A clue shown under the PIN prompt so they can guess the code — guide them without giving it away.",
+                    "A clue shown under the PIN prompt to help them guess — guide them gently without giving the code away.",
                     "သူတို့ ကုဒ်ခန့်မှန်းနိုင်အောင် PIN prompt အောက်မှာပြသမယ့်အရိပ် — လမ်းပြပေးရင်း ကုဒ်မပေးပါနဲ့။",
                   )}
                 </FieldHelp>
@@ -420,7 +420,7 @@ export const GiftStep = ({
               />
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "Shown under the PIN prompt — guide them without giving the code away.",
+                  "Shown under the PIN prompt — guide them gently without giving the code away.",
                   "PIN အောက်မှာပြပါမယ် — ကုဒ်မပေးဘဲလမ်းပြပေးပါ။",
                 )}
               </p>
@@ -432,7 +432,7 @@ export const GiftStep = ({
           <div className="space-y-3 rounded-lg border p-4">
             <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <Label htmlFor="mc-question">Question</Label>
+                <Label htmlFor="mc-question">{t("Question", "မေးခွန်း")}</Label>
                 <FieldHelp title={t("Question", "မေးခွန်း")}>
                   {t(
                     "The multiple-choice question the recipient must answer correctly before the gift opens.",
@@ -445,7 +445,7 @@ export const GiftStep = ({
                 value={challenge.question}
                 onChange={(e) => updateChallenge({ question: e.target.value })}
                 placeholder={t(
-                  "Which month was the day we first met?",
+                  "In which month did we first meet?",
                   "ကျွန်တော်တို့ တွေ့ခဲ့တဲ့နေ့က ဘယ်နှစ်လလဲ?",
                 )}
                 maxLength={300}
@@ -457,7 +457,7 @@ export const GiftStep = ({
                   {t("Options — pick the correct one", "ရွေးစရာအဖြေတွေ — မှန်တာကိုရွေးပါ")}
                   <FieldHelp title={t("Options — pick the correct one", "ရွေးစရာအဖြေတွေ — မှန်တာကိုရွေးပါ")}>
                     {t(
-                      "The answer choices the recipient picks from. Mark the correct one with the green radio — only that answer unlocks the gift.",
+                      "Answer choices for the recipient to pick from. Mark the correct answer with the green radio button — only that choice will unlock the gift.",
                       "လက်ခံသူ ရွေးချယ်ရမယ့် အဖြေတွေ။ မှန်တဲ့အဖြေကို အစိမ်းရောင် radio နဲ့ ရွေးပါ — အဲ့ဒီအဖြေတစ်ခုတည်းကပဲ လက်ဆောင်ကိုဖွင့်ပေးမယ်။",
                     )}
                   </FieldHelp>
@@ -516,7 +516,7 @@ export const GiftStep = ({
               )}
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "The correct answer is only stored server-side — recipients never see it in the page source.",
+                  "The correct answer is stored securely on the server — recipients can never see it in the page source.",
                   "မှန်တဲ့အဖြေကို server ဘက်မှာပဲ သိမ်းထားပါတယ် — လက်ခံသူတွေ page source ထဲမှာ မမြင်ရပါဘူး။",
                 )}
               </p>
@@ -533,7 +533,7 @@ export const GiftStep = ({
                 </Label>
                 <FieldHelp title={t("Hearts to catch", "ဖမ်းရမယ့်အသည်းလေးတွေ")}>
                   {t(
-                    "How many hearts the recipient must catch in the game before the gift unlocks.",
+                    "How many hearts the recipient must catch in the game before unlocking the gift.",
                     "လက်ဆောင်မဖွင့်ခင် ဂိမ်းထဲမှာ အသည်းလေး ဘယ်နှစ်လုံး ဖမ်းရမလဲ။",
                   )}
                 </FieldHelp>
@@ -556,7 +556,7 @@ export const GiftStep = ({
                 </Label>
                 <FieldHelp title={t("Time limit (seconds)", "အချိန်ကန့်သတ်ချက် (စက္ကန့်)")}>
                   {t(
-                    "How long the recipient has to catch the hearts — the gift stays locked if time runs out.",
+                    "How much time they have to catch the hearts — the gift remains locked if time runs out.",
                     "အသည်းလေးတွေ ဖမ်းဖို့ ဘယ်လောက်ကြာအချိန်ရမလဲ — အချိန်ကုန်ရင် လက်ဆောင်က ပိတ်ထားနေမယ်။",
                   )}
                 </FieldHelp>
@@ -579,7 +579,7 @@ export const GiftStep = ({
                 </Label>
                 <FieldHelp title={t("Spawn interval (ms)", "အသည်းအသစ်ထွက်ချိန် (ms)")}>
                   {t(
-                    "How often a new heart appears, in milliseconds. Lower numbers make the game faster and harder.",
+                    "How often a new heart appears (in milliseconds). The lower the number, the faster and more challenging the game.",
                     "အသည်းအသစ် ဘယ်လောက်ကြာတိုင်း ထွက်မလဲ (မီလီစက္ကန့်)။ နည်းလေ ဂိမ်းက မြန်လေ၊ ခက်လေ။",
                   )}
                 </FieldHelp>
@@ -608,7 +608,7 @@ export const GiftStep = ({
               </Label>
               <FieldHelp title={t("Instruction text", "လမ်းညွှန်စာသား")}>
                 {t(
-                  "Explains what the recipient must do to reveal their gift. Pre-filled with the default text so you can edit words directly.",
+                  "Explains to the recipient what they need to do to reveal their gift. Pre-filled with the default text so you can edit it directly.",
                   "လက်ဆောင်ကို ဖွင့်ကြည့်ဖို့ ဘာလုပ်ရမလဲဆိုတာ ရှင်းပြပေးတဲ့ စာသားဖြစ်ပါတယ်။ မူလ default စာသားကို ကြိုတင်ထည့်သွင်းပေးထားပြီး စိတ်ကြိုက် ပြင်ဆင်နိုင်ပါသည်။",
                 )}
               </FieldHelp>
@@ -656,13 +656,13 @@ export const GiftStep = ({
           <div className="flex items-center gap-1">
             <Label htmlFor="gift-message">
               {t(
-                "Message (optional personal note)",
+                "Message (what you want to say about the gift)",
                 "Message ( လက်ဆောင်နဲ့ပတ်သက်ပြီးသင်ပြောချင်တာ)",
               )}
             </Label>
             <FieldHelp title={t("Message", "Message")}>
               {t(
-                "A personal note shown with the gift once the recipient opens it. Leave it blank to skip the note.",
+                "Write what you want to tell them about the gift. It will appear just as shown in the preview image.",
                 "လက်ဆောင်နဲ့ပတ်သက်ပြီး သင်ပြောချင်တာလေးကို ရေးပါ။ ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
               )}
             </FieldHelp>
@@ -674,7 +674,7 @@ export const GiftStep = ({
             rows={3}
             maxLength={1000}
             placeholder={t(
-              "I hope this makes you smile…",
+              "I hope this brings a smile to your face…",
               "ဒါလေးက မင်းကိုပြုံးစေပါစေ…",
             )}
           />
@@ -682,10 +682,10 @@ export const GiftStep = ({
 
         <div className="space-y-2">
           <div className="flex items-center gap-1">
-            <Label>{t("Gift photos (up to 3)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}</Label>
-            <FieldHelp title={t("Gift photos (up to 3)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}>
+            <Label>{t("Gift photos (up to 3 photos)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}</Label>
+            <FieldHelp title={t("Gift photos (up to 3 photos)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}>
               {t(
-                "Up to three photos shown with the gift message after the recipient opens the gift.",
+                "Up to 3 photos displayed alongside the message after the gift is opened.",
                 "လက်ဆောင်ဖွင့်ပြီးတဲ့အခါ မက်ဆောင့်နဲ့အတူ ပြသမယ့် ဓာတ်ပုံ ၃ပုံအထိ။",
               )}
             </FieldHelp>
@@ -758,14 +758,14 @@ export const GiftStep = ({
                   </Label>
                   <FieldHelp title={t("\"Do you like it?\" question", "\"သဘောကျရဲ့လား\" မေးခွန်း")}>
                     {t(
-                      "When enabled, the recipient is playfully asked if they like their gift with interactive response buttons. If they tap 'Dislike', it shrinks and teases them until they tap 'I love it!'",
+                      "When enabled, the recipient is playfully asked if they like their gift with interactive tease buttons (tapping 'Dislike' shrinks the button until they choose 'I love it!').",
                       "ဖွင့်ထားပါက လက်ခံမယ့်သူထံ လက်ဆောင်ကို သဘောကျရဲ့လားဟု စနောက်ကျီစယ်သည့် အမေးအဖြေ (သဘောမကျဘူး နှိပ်လေ ခလုတ်သေးသွားလေ စနောက်မည့် interaction) ပြသပေးပါမည်။",
                     )}
                   </FieldHelp>
                 </div>
                 <p className="text-[11px] text-muted-foreground">
                   {t(
-                    "Interactive tease exchange after revealing the gift.",
+                    "Playful tease interaction shown after opening the gift.",
                     "လက်ဆောင်ဖွင့်ကြည့်ပြီးချိန်တွင် ပြသမည့် အပြန်အလှန် စနောက် interaction ဖြစ်ပါသည်။",
                   )}
                 </p>
@@ -815,11 +815,11 @@ export const GiftStep = ({
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold">
-              Spin wheel bonus
+              {t("Spin wheel bonus rewards", "Spin Wheel ဘောနပ်စ်လက်ဆောင်များ")}
             </h3>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Optional bonus round after the main gift — server-decides the winner.",
+                "Bonus gifts that follow the main gift — they get to spin the wheel to try their luck.",
                 "အဓိကလက်ဆောင်ပြီးရင်လာမယ့် ဘောနပ်စ်လက်ဆောင်လေးတွေ။ Spin Wheel လှည့်ပြီး ကံစမ်းရမယ်။",
               )}
             </p>
@@ -850,7 +850,7 @@ export const GiftStep = ({
                   </Label>
                   <FieldHelp title={t("Attempts per recipient", "လက်ခံသူတစ်ဦးချင်းစီ ကြိုးစားခွင့်")}>
                     {t(
-                      "How many times each recipient can spin the wheel before it settles on their prize.",
+                      "How many times they are allowed to spin before winning a prize.",
                       "ဆုရမခင် သူတို့ ဘယ်နှစ်ကြိမ် လှည့်ခွင့်ရမလဲ။",
                     )}
                   </FieldHelp>
@@ -874,7 +874,7 @@ export const GiftStep = ({
                   {t("Prize items", "ဆုပစ္စည်းများ")}
                   <FieldHelp title={t("Prize items", "ဆုပစ္စည်းများ")}>
                     {t(
-                      "The prizes the recipient can land on. Weights are percentages that always add up to 100% — higher means more likely.",
+                      "Prizes the recipient can win. Weights are percentages that must sum to 100% — the higher the number, the higher the chance.",
                       "လက်ခံသူ ကျရောက်နိုင်တဲ့ ဆုတွေ။ weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — များလေ ဖြစ်နိုင်လေ။",
                     )}
                   </FieldHelp>
@@ -973,7 +973,7 @@ export const GiftStep = ({
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "Weights are percentages and always add up to 100% — higher means more likely.",
+                  "Weights are percentages that must add up to 100% — higher means more likely to win.",
                   "Weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — များလေ ပိုဖြစ်နိုင်လေ။",
                 )}
               </p>

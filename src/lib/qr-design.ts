@@ -65,13 +65,15 @@ interface QrPalette {
 const PALETTES: Record<QrDesignId, QrPalette> = {
   hearts: {
     isHeartShape: true,
-    backgroundFrom: "#FFF5F8",
-    backgroundTo: "#FFE4EE",
-    borderColorFrom: "#FF4081",
-    borderColorTo: "#E91E63",
-    inkFrom: "#FF4081",
-    inkTo: "#C2185B",
-    emblemBg: "#FFF5F8",
+    backgroundFrom: "#FFFFFF",
+    backgroundTo: "#FCE7F3",
+    borderColorFrom: "#F472B6",
+    borderColorTo: "#BE185D",
+    // Deep rose → wine: romantic, and noticeably better scan contrast
+    // than the old bright-pink-on-blush pairing.
+    inkFrom: "#DB2777",
+    inkTo: "#831843",
+    emblemBg: "#FFFFFF",
     emblem: true,
     shape: "heart",
     roundedEyes: true,
@@ -106,11 +108,20 @@ const PALETTES: Record<QrDesignId, QrPalette> = {
 
 const num = (value: number): number => Math.round(value * 1000) / 1000;
 
-/** Unit heart in a 0..1 box, tip pointing down. */
+/** Unit heart in a 0..1 box, tip pointing down — domed lobes and a
+ *  pronounced cleft so it still reads as a heart at module size. */
 const HEART_PATH =
-  "M0.5 0.99C0.21 0.8 0.01 0.55 0.02 0.33C0.03 0.11 0.23 0 0.38 0" +
-  "C0.44 0 0.48 0.02 0.5 0.06C0.52 0.02 0.56 0 0.62 0" +
-  "C0.77 0 0.97 0.11 0.98 0.33C0.99 0.55 0.79 0.8 0.5 0.99Z";
+  "M0.5 0.96C0.42 0.86 0.07 0.6 0.05 0.34" +
+  "C0.04 0.15 0.18 0.03 0.34 0.05" +
+  "C0.42 0.06 0.47 0.11 0.5 0.17" +
+  "C0.53 0.11 0.58 0.06 0.66 0.05" +
+  "C0.82 0.03 0.96 0.15 0.95 0.34" +
+  "C0.93 0.6 0.58 0.86 0.5 0.96Z";
+
+/** Four-point twinkle star (concave diamond) in a −1..1 box. */
+const SPARKLE_PATH =
+  "M0 -1C0.08 -0.35 0.35 -0.08 1 0C0.35 0.08 0.08 0.35 0 1" +
+  "C-0.08 0.35 -0.35 0.08 -1 0C-0.35 -0.08 -0.08 -0.35 0 -1Z";
 
 /** Centres the unit heart (0..1 box) on an arbitrary point. */
 const heartAt = (cx: number, cy: number, scale = 1): string =>
@@ -127,16 +138,18 @@ const heartTransform = (x: number, y: number, scale = 1): string =>
  */
 const getHeartPath = (w: number, h: number, scale = 1): string => {
   const cx = w * 0.5;
-  const cy = h * 0.52;
+  const cy = h * 0.51;
   const s = scale;
   const p = (x: number, y: number) => `${num(cx + x * w * s)} ${num(cy + y * h * s)}`;
 
+  // Fuller shoulders (±0.50 held high), graceful cleft at −0.36, and a
+  // soft-tapered tip — a rounder, more balanced heart than a plain V.
   return [
-    `M ${p(0, -0.34)}`,
-    `C ${p(-0.18, -0.49)}, ${p(-0.48, -0.41)}, ${p(-0.48, -0.10)}`,
-    `C ${p(-0.47, 0.20)}, ${p(-0.34, 0.36)}, ${p(0, 0.47)}`,
-    `C ${p(0.34, 0.36)}, ${p(0.47, 0.20)}, ${p(0.48, -0.10)}`,
-    `C ${p(0.48, -0.41)}, ${p(0.18, -0.49)}, ${p(0, -0.34)}`,
+    `M ${p(0, -0.36)}`,
+    `C ${p(-0.14, -0.5)}, ${p(-0.5, -0.46)}, ${p(-0.5, -0.14)}`,
+    `C ${p(-0.5, 0.14)}, ${p(-0.3, 0.38)}, ${p(0, 0.5)}`,
+    `C ${p(0.3, 0.38)}, ${p(0.5, 0.14)}, ${p(0.5, -0.14)}`,
+    `C ${p(0.5, -0.46)}, ${p(0.14, -0.5)}, ${p(0, -0.36)}`,
     "Z",
   ].join(" ");
 };
@@ -239,7 +252,7 @@ export const buildQrSvg = (
         if (isFinderCell(row, col, moduleCount) || clearsEmblem(row, col)) continue;
         if (isAlignmentCell(row, col, alignments)) continue;
         hearts.push(
-          `<path d="${HEART_PATH}" transform="${heartTransform(col, row, 1.06)}"/>`,
+          `<path d="${HEART_PATH}" transform="${heartTransform(col, row, 1.1)}"/>`,
         );
       }
     }
@@ -252,7 +265,7 @@ export const buildQrSvg = (
         if (isFinderCell(row, col, moduleCount) || clearsEmblem(row, col)) continue;
         if (isAlignmentCell(row, col, alignments)) continue;
         dots.push(
-          `<circle cx="${num(col + 0.5)}" cy="${num(row + 0.5)}" r="0.6"/>`,
+          `<circle cx="${num(col + 0.5)}" cy="${num(row + 0.5)}" r="0.55"/>`,
         );
       }
     }
@@ -288,21 +301,27 @@ export const buildQrSvg = (
   }
 
   if (palette.emblem) {
-    const badgeX = badgeStart;
-    const badgeY = badgeStart;
-    const scale = badge * 0.56;
-    const centerX = badgeX + badge / 2;
-    const centerY = badgeY + badge / 2;
+    const centerX = badgeStart + badge / 2;
+    const centerY = badgeStart + badge / 2;
+    const r = badge / 2 - 0.1;
+    const scale = badge * 0.58;
     parts.push(
-      `<rect x="${num(badgeX + 0.15)}" y="${num(badgeY + 0.15)}" ` +
-        `width="${num(badge - 0.3)}" height="${num(badge - 0.3)}" ` +
-        `rx="${num(badge * 0.3)}" fill="${palette.emblemBg}" ` +
-        `stroke="url(#qr-ink)" stroke-width="0.22"/>`,
+      // Circular badge — a true ring reads cleaner than the old rounded square
+      `<circle cx="${num(centerX)}" cy="${num(centerY)}" r="${num(r)}" ` +
+        `fill="${palette.emblemBg}" stroke="url(#qr-border-grad)" stroke-width="0.24"/>`,
+      `<circle cx="${num(centerX)}" cy="${num(centerY)}" r="${num(r - 0.32)}" ` +
+        `fill="none" stroke="url(#qr-border-grad)" stroke-width="0.07" opacity="0.45"/>`,
       `<path d="${HEART_PATH}" fill="url(#qr-ink)" ` +
-        `transform="${heartAt(centerX, centerY, scale)}"/>`,
-      `<ellipse cx="${num(centerX - scale * 0.17)}" cy="${num(centerY - scale * 0.2)}" ` +
-        `rx="${num(scale * 0.07)}" ry="${num(scale * 0.05)}" ` +
-        `fill="#ffffff" opacity="0.55"/>`,
+        `transform="${heartAt(centerX, centerY + scale * 0.02, scale)}"/>`,
+      // Gloss dab on the upper-left lobe
+      `<ellipse cx="${num(centerX - scale * 0.16)}" cy="${num(centerY - scale * 0.18)}" ` +
+        `rx="${num(scale * 0.08)}" ry="${num(scale * 0.055)}" ` +
+        `fill="#ffffff" opacity="0.6" transform="rotate(-20 ${num(centerX - scale * 0.16)} ${num(centerY - scale * 0.18)})"/>`,
+      // Two twinkles flanking the heart
+      `<path d="${SPARKLE_PATH}" fill="url(#qr-border-grad)" opacity="0.9" ` +
+        `transform="translate(${num(centerX - r * 0.52)} ${num(centerY - r * 0.5)}) scale(${num(r * 0.17)})"/>`,
+      `<path d="${SPARKLE_PATH}" fill="url(#qr-border-grad)" opacity="0.7" ` +
+        `transform="translate(${num(centerX + r * 0.55)} ${num(centerY + r * 0.42)}) scale(${num(r * 0.12)})"/>`,
     );
   }
 
@@ -333,15 +352,28 @@ export const buildQrSvg = (
       `<filter id="qr-heart-shadow" x="-10%" y="-10%" width="120%" height="120%">` +
       `<feDropShadow dx="0" dy="${num(W * 0.015)}" stdDeviation="${num(W * 0.02)}" flood-color="${palette.borderColorTo}" flood-opacity="0.22"/>` +
       `</filter>` +
+      `<clipPath id="qr-heart-clip">` +
+      `<path d="${getHeartPath(W, H, 1)}"/>` +
+      `</clipPath>` +
       `</defs>` +
       // Outer Heart Card
       `<path d="${getHeartPath(W, H, 1)}" fill="url(#qr-bg-grad)" stroke="url(#qr-border-grad)" stroke-width="${num(W * 0.016)}" filter="url(#qr-heart-shadow)"/>` +
       // Inner delicate contour
       `<path d="${getHeartPath(W, H, 0.94)}" fill="none" stroke="url(#qr-border-grad)" stroke-width="${num(W * 0.005)}" opacity="0.4"/>` +
-      // Decorative accents in the lobes and tip
-      `<path d="${HEART_PATH}" fill="url(#qr-border-grad)" opacity="0.35" transform="${heartAt(W * 0.22, H * 0.12, W * 0.045)}"/>` +
-      `<path d="${HEART_PATH}" fill="url(#qr-border-grad)" opacity="0.35" transform="${heartAt(W * 0.78, H * 0.12, W * 0.045)}"/>` +
-      `<path d="${HEART_PATH}" fill="url(#qr-border-grad)" opacity="0.45" transform="${heartAt(W * 0.5, H * 0.89, W * 0.038)}"/>` +
+      // Soft glossy sheen across the upper-left lobe (clipped to the heart)
+      `<g clip-path="url(#qr-heart-clip)">` +
+      `<ellipse cx="${num(W * 0.33)}" cy="${num(H * 0.24)}" rx="${num(W * 0.3)}" ry="${num(H * 0.15)}" ` +
+      `fill="#ffffff" opacity="0.4" transform="rotate(-18 ${num(W * 0.33)} ${num(H * 0.24)})"/>` +
+      `</g>` +
+      // Decorative accents: heart on the left lobe, twinkle on the right, heart at the tip
+      `<path d="${HEART_PATH}" fill="url(#qr-border-grad)" opacity="0.55" ` +
+      `transform="rotate(-12 ${num(W * 0.24)} ${num(H * 0.14)}) ${heartAt(W * 0.24, H * 0.14, W * 0.05)}"/>` +
+      `<path d="${SPARKLE_PATH}" fill="url(#qr-border-grad)" opacity="0.85" ` +
+      `transform="translate(${num(W * 0.77)} ${num(H * 0.15)}) scale(${num(W * 0.045)})"/>` +
+      `<path d="${SPARKLE_PATH}" fill="url(#qr-border-grad)" opacity="0.55" ` +
+      `transform="translate(${num(W * 0.68)} ${num(H * 0.09)}) scale(${num(W * 0.024)})"/>` +
+      `<path d="${HEART_PATH}" fill="url(#qr-border-grad)" opacity="0.5" ` +
+      `transform="${heartAt(W * 0.5, H * 0.9, W * 0.036)}"/>` +
       // QR Code Content
       `<g transform="${transform}">${parts.join("")}</g>` +
       `</svg>`

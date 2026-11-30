@@ -498,10 +498,10 @@ export const WishEditor = ({ id }: { id: string }) => {
             </>
           ) : (
             <>
-              <span className="font-semibold">Not sure about a field?</span>{" "}
+              <span className="font-semibold">Not sure what to enter for any field?</span>{" "}
               Click the{" "}
               <CircleHelp className="inline size-4 align-[-2px] text-rose-600 dark:text-rose-400 mx-0.5" aria-hidden />{" "}
-              next to it — a short explanation will pop up.
+              icon next to it — a helpful explanation will appear.
             </>
           )}
         </p>
@@ -613,7 +613,7 @@ export const WishEditor = ({ id }: { id: string }) => {
         />
         <div className="p-4 pt-5 sm:p-6 sm:pt-7">
           <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-            Step {stepIndex + 1} of {STEPS.length}
+            {t(`Step ${stepIndex + 1} of ${STEPS.length}`, `အဆင့် ${stepIndex + 1} / ${STEPS.length}`)}
           </p>
           {renderStep()}
         </div>
@@ -623,22 +623,28 @@ export const WishEditor = ({ id }: { id: string }) => {
       <div className="sticky bottom-0 z-30 -mx-4 flex items-center justify-between gap-3 border-t border-border/60 bg-background/85 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
         <Button variant="outline" onClick={goPrev} disabled={stepIndex === 0}>
           <ChevronLeft className="mr-1 h-4 w-4" />
-          Back
+          {t("Back", "နောက်သို့")}
         </Button>
         <p
           className="hidden text-xs text-muted-foreground sm:block"
           role="status"
         >
           {!stepValid
-            ? "Complete the required fields to continue"
-            : `Step ${stepIndex + 1} of ${STEPS.length}`}
+            ? t(
+                "Complete the required fields to continue",
+                "ရှေ့ဆက်ရန် လိုအပ်သည့်အချက်များ ဖြည့်ပေးပါ",
+              )
+            : t(
+                `Step ${stepIndex + 1} of ${STEPS.length}`,
+                `အဆင့် ${stepIndex + 1} / ${STEPS.length}`,
+              )}
         </p>
         <Button
           onClick={goNext}
           disabled={stepIndex === STEPS.length - 1 || !stepValid}
           className="bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25 hover:from-rose-600 hover:to-pink-700 hover:shadow-lg hover:shadow-rose-500/30"
         >
-          Next
+          {t("Next", "ရှေ့သို့")}
           <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
       </div>

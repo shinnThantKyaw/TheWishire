@@ -49,7 +49,7 @@ export const SongStep = ({
       <StepHeader
         title={t("Song", "သီချင်း")}
         description={t(
-          "A YouTube video the recipient can play in the song chapter. Optional.",
+          "Add a YouTube link for your chosen song. Optional.",
           "သီချင်းရဲ့ YouTube link ကိုထည့်ပါ။ မထည့်လည်းရပါတယ်။",
         )}
       />
@@ -59,7 +59,7 @@ export const SongStep = ({
           <Label htmlFor="song-url">YouTube URL</Label>
           <FieldHelp title="YouTube URL">
             {t(
-              "The song the recipient can play in the song chapter. Paste a watch, youtu.be, or shorts link — leave empty to skip this chapter.",
+              "Choose a memorable song that is special between you two, and paste its YouTube link. They can listen to it in the Song Chapter, just as shown in the preview image.",
               "သင်တို့ကြားမှာ အမှတ်တရဖြစ်စေမယ့် သီချင်းလေးတစ်ပုဒ်ရွေးလိုက်ပါ။ သူရဲ့ YouTube link ကိုထည့်လိုက်ပါ။ Song Chapter မှာနားထောင်လို့ရပါလိမ့်မယ်။ ပုံထဲကလို မြင်ရပါလိမ့်မယ်။",
             )}
           </FieldHelp>
@@ -92,7 +92,7 @@ export const SongStep = ({
         {touched && !valid && (
           <p className="text-sm text-destructive" role="alert">
             {t(
-              "That doesn't look like a YouTube link — paste a watch, youtu.be, or shorts URL.",
+              "Not a valid YouTube link — please paste a watch, youtu.be, or shorts URL.",
               "YouTube link မဟုတ်သေးပါ — watch, youtu.be, သို့မဟုတ် shorts URL ထည့်ပါ။",
             )}
           </p>

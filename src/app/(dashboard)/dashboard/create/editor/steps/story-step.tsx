@@ -53,7 +53,7 @@ export const StoryStep = ({
       <StepHeader
         title={t("Wish", "ဆုတောင်းစကား")}
         description={t(
-          "The letter the recipient opens first, and an optional poem.",
+          "The heartfelt message and wishes you want to share with the recipient, plus an optional poem.",
           "လက်ခံရရှိမယ့်သူ ဖတ်ရမယ့် သင့်ရဲ့ ဆုတောင်းစကား၊ သင်သူ့ကိုပြောချင်တဲ့စကားလုံးများ။ ပြီးတော့ ကဗျာလေးလည်း ထည့်လို့ရပါတယ်။",
         )}
       />
@@ -65,7 +65,7 @@ export const StoryStep = ({
             <Label htmlFor="letter-body">{t("Letter", "စာရေးပါ")}</Label>
             <FieldHelp title={t("Letter", "စာရေးပါ")}>
               {t(
-                "The main message the recipient reads first — write it like you would say it. Shows on the letter chapter of the wish.",
+                "Write the heartfelt words and wishes you want to tell them. They will open and read it just like a personal letter. See the preview in the image.",
                 "သင်သူ့ကို ပြောချင်တဲ့စကားလုံးတွေ၊ ဆုတောင်းစကားလေးတွေကို ရေးပါ။ စာတစ်စောင်လိုမျိုး သူက ဖွင့်ဖတ်ပါလိမ့်မယ်။ ပုံထဲမှာကြည့်လို့ပါတယ်။",
               )}
             </FieldHelp>
@@ -81,14 +81,14 @@ export const StoryStep = ({
           id="letter-body"
           value={letter}
           onChange={(e) => updateLetter(e.target.value)}
-          placeholder={t("Dear Julia, …", "မင်္ဂလာပါ …")}
+          placeholder={t("Dear …, ", "မင်္ဂလာပါ …")}
           rows={10}
           maxLength={LETTER_MAX + 500}
           aria-invalid={letter.length > LETTER_MAX}
         />
         <p className="text-xs text-muted-foreground">
           {t(
-            "Shows on the letter chapter — first thing they read.",
+            "The first message shown and read in the Letter chapter.",
             "Letter chapter မှာ ပြသမယ့် ပထမဆုံး ဖတ်ရမယ့်စာသား။",
           )}
         </p>
@@ -102,14 +102,14 @@ export const StoryStep = ({
               <h3 className="text-sm font-semibold">{t("Poem", "ကဗျာ")}</h3>
               <FieldHelp title={t("Poem", "ကဗျာ")}>
                 {t(
-                  "Pick a poem or write your own for them to read.",
+                  "Choose a lovely poem you want them to read. It will be presented just like in the preview image.",
                   "သင်သူ့ကို ဖတ်စေချင်တဲ့ကဗျာလေးတစ်ပုဒ်ရွေးပေးလိုက်ပါ။ ပုံထဲမှာလို ပြပေးပါလိမ့်မယ်။",
                 )}
               </FieldHelp>
             </div>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Optional — leave closed to skip the poem chapter.",
+                "Choose a poem for them, or write your own.",
                 "ကဗျာလေးတစ်ပုဒ်ရွေးပေးလိုက်ပါ။ ဒါမှမဟုတ်ကိုယ်တိုင်းရေးပေးပါ။",
               )}
             </p>
@@ -146,7 +146,7 @@ export const StoryStep = ({
                   </Label>
                   <FieldHelp title={t("Poem title", "ကဗျာခေါင်းစဉ်")}>
                     {t(
-                      "The title shown above the poem. Optional — leave empty if the poem speaks for itself.",
+                      "Title shown above the poem. Optional — you can leave it blank.",
                       "ကဗျာအပေါ်မှာ ပြသမယ့်ခေါင်းစဉ်။ မဖြည့်လည်းရပါသည်။",
                     )}
                   </FieldHelp>
@@ -165,7 +165,7 @@ export const StoryStep = ({
                   </Label>
                   <FieldHelp title={t("Author", "စာရေးသူ")}>
                     {t(
-                      "Who wrote the poem — put your own name, a famous poet, or leave it as Anonymous.",
+                      "Poem author — enter your own name, a famous poet, or leave as Anonymous.",
                       "ကဗျာရေးသူ — ကိုယ်တိုင်နာမည်၊ နာမည်ကြီးကဗျာဆရာ၊ သို့မဟုတ် အမည်မသိ ထားခဲ့နိုင်ပါသည်။",
                     )}
                   </FieldHelp>
@@ -186,7 +186,7 @@ export const StoryStep = ({
                 </Label>
                 <FieldHelp title={t("Poem text", "ကဗျာစာသား")}>
                   {t(
-                    "Paste or type the poem exactly as it should appear — keep line breaks as they are.",
+                    "Type or paste the poem text here exactly as you want it displayed.",
                     "ကဗျာစာသားကို အတိအကျရိုက်ထည့်ပါ သို့မဟုတ် ကူးထည့်ပါ။",
                   )}
                 </FieldHelp>
@@ -198,7 +198,7 @@ export const StoryStep = ({
                 rows={6}
                 maxLength={2000}
                 placeholder={t(
-                  "write down the poem here",
+                  "Write your poem here…",
                   "ကဗျာစာသားကို ဒီမှာရေးပါ",
                 )}
               />

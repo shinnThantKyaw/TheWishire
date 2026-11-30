@@ -77,7 +77,7 @@ export const TimelineStep = ({
             description={
               <>
                 {t(
-                  "Milestones in your story —",
+                  "Memorable milestones between the two of you —",
                   "သင်တို့နှစ်ယောက်ရဲ့ အမှတ်တရနေ့ရက်တွေ",
                 )}{" "}
                 {entries.length}/{MAX_ENTRIES}
@@ -86,7 +86,7 @@ export const TimelineStep = ({
           />
           <FieldHelp title={t("Timeline", "အမှတ်တရနေ့စွဲများ")}>
             {t(
-              "Add the special moments you want to remember — each one has a date, a title, and a short description. The recipient sees them appear in order as a scrolling story timeline.",
+              "Add dates that hold special memories between you two — the day you first met, trips you took together, and more. The recipient will see them just as shown in the preview image.",
               "သင်တို့နှစ်ယောက်ကြားမှာ အမှတ်တရဖြစ်နေမယ့် နေ့စွဲတွေကို ထည့်ပါ။ သင်တို့ပထမဆုံး စတွေ့တဲ့ရက်၊ ခရီးတူတူထွက်ခဲ့တဲ့ရက် စသဖြင့်။ လက်ခံရရှိသူဟာ ပုံထဲကလို မြင်ရပါလိမ့်မယ်။",
             )}
           </FieldHelp>
@@ -106,7 +106,7 @@ export const TimelineStep = ({
       {entries.length === 0 ? (
         <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
           {t(
-            "No memories yet — the timeline chapter stays empty until you add some.",
+            "No memories added yet. If left blank, the Timeline Chapter will remain empty.",
             "အမှတ်တရနေ့စွဲတွေ မထည့်ရသေးပါ။ ဘာမှထည့်မထားရင် Timeline Chapter ဟာ ဗလာဖြစ်နေပါလိမ့်မယ်။",
           )}
         </div>

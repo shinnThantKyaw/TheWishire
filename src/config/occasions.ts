@@ -41,6 +41,7 @@ export const occasions: OccasionMetadata[] = [
   {
     id: "girlfriend-day",
     name: "National Girlfriend Day",
+    myanmar: "ချစ်သူမိန်းကလေးများနေ့",
     description: "Celebrate the girl who makes days brighter",
     icon: "💗",
     available: true,
@@ -48,6 +49,7 @@ export const occasions: OccasionMetadata[] = [
   {
     id: "boyfriend-day",
     name: "National Boyfriend Day",
+    myanmar: "ချစ်သူကောင်လေးများနေ့",
     description: "Celebrate the one on your mind",
     icon: "💙",
     available: true,
