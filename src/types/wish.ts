@@ -47,6 +47,8 @@ export interface WishCustomCopy {
   giftChapterIntro?: string;
   /** Gate instruction text in the gift chapter (replaces the per-gate default). */
   giftChapterIntroSub?: string;
+  /** Playful "Do you like it?" question for the main gift. */
+  mainGiftLikeQuestion?: string;
   /** Short thank-you paragraph on the closing / finale screen. */
   closingThankYou?: string;
   /** Headline on the closing screen (overrides the occasion-keyed default). */
@@ -213,6 +215,10 @@ export interface GiftChapterConfig {
   mainGiftPhotoIds?: string[];
   /** Mini-game configuration. */
   miniGame?: MiniGameConfig;
+  /** Whether to show the playful "Do you like it?" question exchange (defaults to true). */
+  askDoYouLikeIt?: boolean;
+  /** Custom "Do you like it?" question text. */
+  doYouLikeItQuestion?: string;
 }
 
 export interface SurpriseLock {

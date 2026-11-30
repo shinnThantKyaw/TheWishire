@@ -7,6 +7,7 @@ const authMock = {
   getUser: vi.fn(),
   updateUser: vi.fn(),
   linkIdentity: vi.fn(),
+  signInWithOAuth: vi.fn(),
 };
 
 vi.mock("@/lib/supabase/client", () => ({

@@ -158,6 +158,11 @@ export const GiftStep = ({
               { recipientNickname: rn, senderNickname: sn },
             );
 
+  const defaultLikeQuestion = interpolate(
+    copy.chapters.gift.doYouLikeItQuestion ?? "{recipientNickname} လက်ဆောင်လေးကို သဘောကျရဲ့လားဟင်? ❤️",
+    { recipientNickname: rn, senderNickname: sn },
+  );
+
   const setGift = (patch: Partial<GiftChapterConfig>) => {
     updateConfig({
       settings: {
@@ -739,6 +744,69 @@ export const GiftStep = ({
               {giftError}
             </p>
           )}
+
+          {/* Playful "Do you like it?" question option */}
+          <div className="space-y-3 rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="ask-like-question" className="text-xs font-medium cursor-pointer">
+                    {t(
+                      "Ask \"Do you like it?\" playful question",
+                      "\"သဘောကျရဲ့လား\" စနောက်မည့် မေးခွန်းထည့်မည်",
+                    )}
+                  </Label>
+                  <FieldHelp title={t("\"Do you like it?\" question", "\"သဘောကျရဲ့လား\" မေးခွန်း")}>
+                    {t(
+                      "When enabled, the recipient is playfully asked if they like their gift with interactive response buttons. If they tap 'Dislike', it shrinks and teases them until they tap 'I love it!'",
+                      "ဖွင့်ထားပါက လက်ခံမယ့်သူထံ လက်ဆောင်ကို သဘောကျရဲ့လားဟု စနောက်ကျီစယ်သည့် အမေးအဖြေ (သဘောမကျဘူး နှိပ်လေ ခလုတ်သေးသွားလေ စနောက်မည့် interaction) ပြသပေးပါမည်။",
+                    )}
+                  </FieldHelp>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {t(
+                    "Interactive tease exchange after revealing the gift.",
+                    "လက်ဆောင်ဖွင့်ကြည့်ပြီးချိန်တွင် ပြသမည့် အပြန်အလှန် စနောက် interaction ဖြစ်ပါသည်။",
+                  )}
+                </p>
+              </div>
+              <input
+                id="ask-like-question"
+                type="checkbox"
+                checked={gift.askDoYouLikeIt ?? true}
+                onChange={(e) =>
+                  setGift({
+                    askDoYouLikeIt: e.target.checked,
+                  })
+                }
+                className="mt-1 h-4 w-4 rounded border-gray-300 text-pink-600 focus:ring-pink-500"
+              />
+            </div>
+
+            {(gift.askDoYouLikeIt ?? true) && (
+              <div className="space-y-1.5 pt-1 border-t">
+                <Label htmlFor="like-question-text" className="text-xs font-medium">
+                  {t("Question text shown to recipient", "လက်ခံမယ့်သူထံ မေးမည့် စာသား")}
+                </Label>
+                <Input
+                  id="like-question-text"
+                  value={
+                    gift.doYouLikeItQuestion !== undefined
+                      ? injectNicknamesIntoText(gift.doYouLikeItQuestion, rn, sn)
+                      : defaultLikeQuestion
+                  }
+                  onChange={(e) =>
+                    setGift({
+                      doYouLikeItQuestion: e.target.value,
+                    })
+                  }
+                  placeholder={defaultLikeQuestion}
+                  className="text-xs"
+                  maxLength={150}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

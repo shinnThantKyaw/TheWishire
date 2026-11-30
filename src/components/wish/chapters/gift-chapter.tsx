@@ -18,6 +18,7 @@ interface GiftChapterProps {
   config?: GiftChapterConfig;
   customIntro?: string;
   customIntroSub?: string;
+  customLikeQuestion?: string;
   recipientName?: string;
   senderName?: string;
   /** Casual names for sender-voice copy; fall back to the full names.
@@ -38,6 +39,7 @@ export const GiftChapter = ({
   config,
   customIntro,
   customIntroSub,
+  customLikeQuestion,
   recipientName = "",
   senderName = "",
   recipientNickname = recipientName,
@@ -104,6 +106,7 @@ export const GiftChapter = ({
           <MainGiftReveal
             key="main-gift"
             config={config}
+            customLikeQuestion={customLikeQuestion}
             recipientName={recipientName}
             senderName={senderName}
             recipientNickname={recipientNickname}
@@ -1094,6 +1097,7 @@ const CONFETTI_SPINS = Array.from({ length: 64 }, () => Math.random());
 
 const MainGiftReveal = ({
   config,
+  customLikeQuestion,
   recipientName,
   senderName,
   recipientNickname = recipientName,
@@ -1103,6 +1107,7 @@ const MainGiftReveal = ({
   foregroundColor,
 }: {
   config?: GiftChapterConfig;
+  customLikeQuestion?: string;
   recipientName: string;
   senderName: string;
   recipientNickname?: string;
@@ -1114,6 +1119,17 @@ const MainGiftReveal = ({
   const giftPhoto = config?.mainGiftPhotoIds?.[0] ?? "/Gift.jpg";
   const message = config?.mainGiftMessage;
   const [continuing, setContinuing] = useState(false);
+
+  const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
+  const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
+
+  const askDoYouLikeIt = config?.askDoYouLikeIt ?? true;
+  const rawQuestion =
+    config?.doYouLikeItQuestion?.trim() ||
+    customLikeQuestion?.trim() ||
+    copy.chapters.gift.doYouLikeItQuestion;
+  const likeQuestion = injectNicknamesIntoText(rawQuestion, rn, sn);
+
   // Playful "do you like it?" exchange — one click = one step:
   // dislike shrinks a notch, like grows a notch, next tease line appears.
   // The final step removes the dislike button and reveals the last line.
@@ -1519,84 +1535,117 @@ const MainGiftReveal = ({
         </motion.p>
       )}
 
-      {/* Tease line — one slot: the current line replaces the previous one */}
-      <div className="mt-2 flex min-h-[3rem] w-full max-w-xs flex-col items-center justify-center">
-        <AnimatePresence mode="wait">
-          {teaseCount > 0 && (
-            <motion.p
-              key={teaseCount}
-              className="text-center text-sm leading-relaxed"
-              style={{ color: foregroundColor }}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 0.75, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
-            >
-              {teaseLines[teaseCount - 1]}
-            </motion.p>
-          )}
-        </AnimatePresence>
-      </div>
+      {/* Question & Tease line */}
+      {askDoYouLikeIt && (
+        <div className="mt-2 flex min-h-[3rem] w-full max-w-xs flex-col items-center justify-center">
+          <AnimatePresence mode="wait">
+            {teaseCount === 0 ? (
+              <motion.p
+                key="question"
+                className="text-center text-sm font-medium leading-relaxed"
+                style={{ color: foregroundColor }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 0.9, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+              >
+                {likeQuestion}
+              </motion.p>
+            ) : (
+              <motion.p
+                key={teaseCount}
+                className="text-center text-sm leading-relaxed"
+                style={{ color: foregroundColor }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 0.75, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+              >
+                {teaseLines[teaseCount - 1]}
+              </motion.p>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
 
       {/* Playful response buttons */}
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-        <AnimatePresence>
-          {!denyGone && (
-            <motion.button
-              onClick={handleDislike}
-              className="rounded-full border px-6 py-3 text-sm font-medium"
-              style={{
-                borderColor: `${foregroundColor}25`,
-                color: foregroundColor,
-                background: `${foregroundColor}08`,
-              }}
-              animate={{ scale: prefersReducedMotion ? 1 : denyScale }}
-              exit={
-                prefersReducedMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }
-              }
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { type: "spring", stiffness: 260, damping: 18 }
-              }
-              whileHover={!prefersReducedMotion ? { scale: denyScale * 1.05 } : {}}
-              whileTap={!prefersReducedMotion ? { scale: denyScale * 0.95 } : {}}
-            >
-              {copy.chapters.gift.dislike}
-            </motion.button>
-          )}
-        </AnimatePresence>
+        {askDoYouLikeIt ? (
+          <>
+            <AnimatePresence>
+              {!denyGone && (
+                <motion.button
+                  onClick={handleDislike}
+                  className="rounded-full border px-6 py-3 text-sm font-medium"
+                  style={{
+                    borderColor: `${foregroundColor}25`,
+                    color: foregroundColor,
+                    background: `${foregroundColor}08`,
+                  }}
+                  animate={{ scale: prefersReducedMotion ? 1 : denyScale }}
+                  exit={
+                    prefersReducedMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }
+                  }
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: "spring", stiffness: 260, damping: 18 }
+                  }
+                  whileHover={!prefersReducedMotion ? { scale: denyScale * 1.05 } : {}}
+                  whileTap={!prefersReducedMotion ? { scale: denyScale * 0.95 } : {}}
+                >
+                  {copy.chapters.gift.dislike}
+                </motion.button>
+              )}
+            </AnimatePresence>
 
-        <motion.button
-          onClick={handleContinue}
-          disabled={continuing}
-          className="rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg disabled:opacity-70"
-          style={{
-            background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
-            boxShadow: `0 6px 20px ${primaryColor}40`,
-          }}
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            scale: prefersReducedMotion ? 1 : agreeScale,
-          }}
-          transition={{
-            opacity: { delay: 0.8, duration: 0.4 },
-            y: { delay: 0.8, duration: 0.4 },
-            scale: prefersReducedMotion
-              ? { duration: 0 }
-              : { type: "spring", stiffness: 240, damping: 16 },
-          }}
-          whileHover={!prefersReducedMotion && !continuing ? { scale: agreeScale * 1.05, boxShadow: `0 8px 28px ${primaryColor}50` } : {}}
-          whileTap={!prefersReducedMotion && !continuing ? { scale: agreeScale * 0.95 } : {}}
-        >
-          {continuing
-            ? copy.chapters.gift.opening
-            : teaseCount === 0
-              ? copy.chapters.gift.like
-              : copy.chapters.gift.likeKidding}
-        </motion.button>
+            <motion.button
+              onClick={handleContinue}
+              disabled={continuing}
+              className="rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg disabled:opacity-70"
+              style={{
+                background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
+                boxShadow: `0 6px 20px ${primaryColor}40`,
+              }}
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: prefersReducedMotion ? 1 : agreeScale,
+              }}
+              transition={{
+                opacity: { delay: 0.8, duration: 0.4 },
+                y: { delay: 0.8, duration: 0.4 },
+                scale: prefersReducedMotion
+                  ? { duration: 0 }
+                  : { type: "spring", stiffness: 240, damping: 16 },
+              }}
+              whileHover={!prefersReducedMotion && !continuing ? { scale: agreeScale * 1.05, boxShadow: `0 8px 28px ${primaryColor}50` } : {}}
+              whileTap={!prefersReducedMotion && !continuing ? { scale: agreeScale * 0.95 } : {}}
+            >
+              {continuing
+                ? copy.chapters.gift.opening
+                : teaseCount === 0
+                  ? copy.chapters.gift.like
+                  : copy.chapters.gift.likeKidding}
+            </motion.button>
+          </>
+        ) : (
+          <motion.button
+            onClick={handleContinue}
+            disabled={continuing}
+            className="rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg disabled:opacity-70"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
+              boxShadow: `0 6px 20px ${primaryColor}40`,
+            }}
+            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8, duration: 0.4 }}
+          >
+            {continuing ? copy.chapters.gift.opening : copy.chapters.gift.continue}
+          </motion.button>
+        )}
       </div>
     </motion.div>
   );

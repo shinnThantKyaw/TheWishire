@@ -202,6 +202,7 @@ export const InteractiveMode = ({
             config={giftConfig}
             customIntro={customCopy?.giftChapterIntro}
             customIntroSub={customCopy?.giftChapterIntroSub}
+            customLikeQuestion={customCopy?.mainGiftLikeQuestion}
             recipientName={recipientName}
             senderName={senderName}
             recipientNickname={recipientNickname}

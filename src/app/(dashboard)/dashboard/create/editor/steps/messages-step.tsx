@@ -106,6 +106,11 @@ export const MessagesStep = ({
               { recipientNickname: rn, senderNickname: sn },
             );
 
+  const defaultMainGiftLikeQuestion = interpolate(
+    copy.chapters.gift.doYouLikeItQuestion ?? "{recipientNickname} လက်ဆောင်လေးကို သဘောကျရဲ့လားဟင်? ❤️",
+    { recipientNickname: rn, senderNickname: sn },
+  );
+
   const headlineConfig =
     copy.closing.headlines[
       wish.occasion.toLowerCase() as keyof typeof copy.closing.headlines
@@ -494,6 +499,39 @@ export const MessagesStep = ({
             onChange={(e) => update({ giftChapterIntroSub: e.target.value })}
             className="resize-y text-sm"
             maxLength={300}
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="main-gift-like-q" className="text-xs font-medium">
+                {t("\"Do you like it?\" question for main gift", "လက်ဆောင်အတွက် \"သဘောကျရဲ့လား\" မေးခွန်း")}
+              </Label>
+              <FieldHelp title={t("\"Do you like it?\" question", "\"သဘောကျရဲ့လား\" မေးခွန်း")}>
+                {t(
+                  "The playful question asked above the response buttons once the gift is revealed.",
+                  "လက်ဆောင်ဖွင့်ပြီးသည့်နောက် အဖြေခလုတ်များအပေါ်တွင် စနောက်မေးမြန်းမည့် မေးခွန်းစာသားဖြစ်ပါသည်။",
+                )}
+              </FieldHelp>
+            </div>
+            {cc.mainGiftLikeQuestion !== undefined && getFieldValue("mainGiftLikeQuestion", defaultMainGiftLikeQuestion) !== defaultMainGiftLikeQuestion && (
+              <button
+                type="button"
+                onClick={() => clear("mainGiftLikeQuestion")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
+          <Input
+            id="main-gift-like-q"
+            value={getFieldValue("mainGiftLikeQuestion", defaultMainGiftLikeQuestion)}
+            onChange={(e) => update({ mainGiftLikeQuestion: e.target.value })}
+            className="text-sm"
+            maxLength={150}
           />
         </div>
       </section>

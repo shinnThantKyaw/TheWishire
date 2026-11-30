@@ -9,7 +9,14 @@ import {
 } from "@/components/ui/card";
 import { MagicLinkForm } from "@/components/auth/magic-link-form";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ error?: string }>;
+}) {
+  const params = await searchParams;
+  const error = params?.error;
+
   return (
     <div className="flex flex-1 items-center justify-center bg-gradient-to-b from-pink-50 to-white px-4 py-12 dark:from-pink-950/20 dark:to-background">
       <Card className="w-full max-w-md">
@@ -21,6 +28,13 @@ export default function LoginPage() {
           <CardDescription>Sign in to create your next surprise</CardDescription>
         </CardHeader>
         <CardContent>
+          {error && (
+            <div className="mb-4 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-center text-xs text-destructive">
+              {error === "auth_failed"
+                ? "Sign-in could not be completed. Please try again."
+                : error}
+            </div>
+          )}
           <MagicLinkForm mode="login" />
           <div className="mt-4 text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}

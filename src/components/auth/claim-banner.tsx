@@ -85,18 +85,37 @@ export const ClaimBanner = () => {
     setLinkError(null);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.linkIdentity({
+      const { data, error } = await supabase.auth.linkIdentity({
         provider: "google",
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
         },
       });
-      if (error) throw error;
-      // Redirects away on success; reset if it returns
+
+      if (!error && data?.url) {
+        window.location.assign(data.url);
+        return;
+      }
+
+      if (error) {
+        console.warn("linkIdentity returned error, attempting signInWithOAuth fallback:", error);
+        const oauthRes = await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: {
+            redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          },
+        });
+        if (oauthRes.error) throw oauthRes.error;
+        if (oauthRes.data?.url) {
+          window.location.assign(oauthRes.data.url);
+          return;
+        }
+      }
       setStatus("idle");
-    } catch (err) {
+    } catch (err: unknown) {
       console.error("Google link failed:", err);
-      setLinkError("Couldn't start Google sign-in. Try again.");
+      const message = err instanceof Error ? err.message : "Couldn't start Google sign-in. Try again.";
+      setLinkError(message);
       setStatus("idle");
     }
   };

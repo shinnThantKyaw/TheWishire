@@ -530,6 +530,8 @@ export const copy = {
       no: "မဟုတ်ဘူး...",
       justForYou: "{recipientNickname}အတွက်",
       opening: "ဖွင့်နေပြီ...",
+      continue: "ဆက်သွားမယ် →",
+      doYouLikeItQuestion: "{recipientNickname} လက်ဆောင်လေးကို သဘောကျရဲ့လားဟင်? ❤️",
       dislike: "သဘောမကျဘူး",
       like: "အရမ်းသဘောကျတယ်",
       likeKidding: "စတာပါ သဘောကျတယ်နော်",
