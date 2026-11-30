@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import QRCode from "qrcode";
+import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Download, ExternalLink, Loader2, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useBuilderText } from "@/lib/builder-text";
+import {
+  buildQrSvg,
+  buildQrPngDataUrl,
+  svgToDataUrl,
+  qrFileName,
+  QR_DESIGNS,
+  DEFAULT_QR_DESIGN,
+  type QrDesignId,
+} from "@/lib/qr-design";
+import { cn } from "@/lib/utils";
 import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
 
@@ -20,7 +29,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [qrDesign, setQrDesign] = useState<QrDesignId>(DEFAULT_QR_DESIGN);
 
   const shareUrl =
     typeof window !== "undefined" && wish.slug
@@ -31,14 +40,11 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
     onValidityChange(true);
   }, [onValidityChange]);
 
-  // QR for the share link once published
-  useEffect(() => {
-    if (wish.published && shareUrl) {
-      QRCode.toDataURL(shareUrl, { width: 240, margin: 1 })
-        .then(setQrDataUrl)
-        .catch((err) => console.error("QR failed:", err));
-    }
-  }, [wish.published, shareUrl]);
+  // Synchronous SVG-based QR — no async effect needed.
+  const qrSvgDataUrl = useMemo(() => {
+    if (!wish.published || !shareUrl) return null;
+    return svgToDataUrl(buildQrSvg(shareUrl, qrDesign));
+  }, [wish.published, shareUrl, qrDesign]);
 
   const handlePublish = async () => {
     if (publishing) return;
@@ -97,10 +103,10 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
   const downloadQr = async () => {
     if (!shareUrl) return;
     try {
-      const dataUrl = await QRCode.toDataURL(shareUrl, { width: 1024, margin: 1 });
+      const pngDataUrl = await buildQrPngDataUrl(shareUrl, qrDesign, 1024);
       const link = document.createElement("a");
-      link.href = dataUrl;
-      link.download = `wishire-${wish.slug ?? "share"}-qr.png`;
+      link.href = pngDataUrl;
+      link.download = qrFileName(wish.slug, qrDesign);
       link.click();
     } catch (err) {
       console.error("QR download failed:", err);
@@ -201,15 +207,37 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
             </Button>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {qrDataUrl && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            {qrSvgDataUrl && (
               <div className="flex shrink-0 flex-col items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={qrDataUrl}
+                  src={qrSvgDataUrl}
                   alt="Share link QR code"
-                  className="h-32 w-32 rounded-md border bg-white p-1.5"
+                  className="h-36 w-36 rounded-xl border bg-white p-1.5 shadow-sm"
                 />
+
+                {/* Design picker */}
+                <div className="flex gap-1.5">
+                  {QR_DESIGNS.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setQrDesign(d.id)}
+                      aria-label={d.hint}
+                      title={d.hint}
+                      className={cn(
+                        "rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
+                        qrDesign === d.id
+                          ? "border-pink-500 bg-pink-50 text-pink-700 dark:bg-pink-950/40 dark:text-pink-300"
+                          : "border-muted text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+                      )}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+
                 <Button
                   type="button"
                   variant="outline"
@@ -217,7 +245,7 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
                   onClick={() => void downloadQr()}
                 >
                   <Download className="mr-1.5 h-4 w-4" />
-                  Download QR
+                  {t("Download QR", "QR ဒေါင်းလုဒ်")}
                 </Button>
               </div>
             )}
