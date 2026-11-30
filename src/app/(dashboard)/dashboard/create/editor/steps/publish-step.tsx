@@ -214,7 +214,12 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
                 <img
                   src={qrSvgDataUrl}
                   alt="Share link QR code"
-                  className="h-36 w-36 rounded-xl border bg-white p-1.5 shadow-sm"
+                  className={cn(
+                    "h-44 w-44 object-contain transition-transform duration-200 hover:scale-105",
+                    qrDesign === "classic"
+                      ? "rounded-xl border bg-white p-2 shadow-sm"
+                      : "drop-shadow-[0_8px_24px_rgba(233,30,99,0.22)]",
+                  )}
                 />
 
                 {/* Design picker */}
