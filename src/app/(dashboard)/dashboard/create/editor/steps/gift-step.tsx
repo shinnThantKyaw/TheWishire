@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Trash2, Upload, Loader2 } from "lucide-react";
+import { Plus, Trash2, Upload, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { copy, interpolate } from "@/config/copy";
 import { useBuilderText } from "@/lib/builder-text";
 import { uploadFile } from "@/lib/supabase/storage";
 import { MAX_FILE_BYTES, formatBytes } from "@/lib/media-limits";
@@ -118,6 +119,7 @@ const WeightInput = ({
  * config.settings.giftChapter.
  */
 export const GiftStep = ({
+  wish,
   config,
   updateConfig,
   onValidityChange,
@@ -131,6 +133,30 @@ export const GiftStep = ({
   const [giftError, setGiftError] = useState<string | null>(null);
 
   const challengeType: ChallengeType = challenge?.type ?? "none";
+
+  const rn = config.recipientNickname || wish.recipientName;
+  const sn = config.senderNickname || wish.senderName;
+
+  const defaultGateIntroSub =
+    challengeType === "pin"
+      ? interpolate(
+          `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.pin}`,
+          { recipientNickname: rn, senderNickname: sn },
+        )
+      : challengeType === "multiple-choice"
+        ? interpolate(
+            `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.multipleChoice}`,
+            { recipientNickname: rn, senderNickname: sn },
+          )
+        : challengeType === "heart-catch"
+          ? interpolate(
+              `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.heartCatch}`,
+              { recipientNickname: rn, senderNickname: sn },
+            )
+          : interpolate(
+              `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.tap}`,
+              { recipientNickname: rn, senderNickname: sn },
+            );
 
   const setGift = (patch: Partial<GiftChapterConfig>) => {
     updateConfig({
@@ -570,45 +596,40 @@ export const GiftStep = ({
 
         {/* Challenge instruction text shown to the recipient */}
         <div className="space-y-1.5 rounded-lg border bg-muted/20 p-3">
-          <div className="flex items-center gap-1">
-            <Label htmlFor="gate-intro-sub" className="text-xs font-medium">
-              {t("Instruction text shown to recipient", "လက်ခံမယ့်သူထံ ပြသမည့် လမ်းညွှန်စာသား")}
-            </Label>
-            <FieldHelp title={t("Instruction text", "လမ်းညွှန်စာသား")}>
-              {t(
-                "Explains what the recipient must do to reveal their gift. Automatically adapts to the chosen challenge above, or you can write your own custom message.",
-                "လက်ဆောင်ကို ဖွင့်ကြည့်ဖို့ ဘာလုပ်ရမလဲဆိုတာ ရှင်းပြပေးတဲ့ စာသားဖြစ်ပါတယ်။ အပေါ်မှာ ရွေးထားတဲ့ challenge အလိုက် အလိုအလျောက် သင့်တော်တဲ့စာသား ပြပေးထားပြီး သင်စိတ်ကြိုက်လည်း ပြင်နိုင်ပါတယ်။",
-              )}
-            </FieldHelp>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="gate-intro-sub" className="text-xs font-medium">
+                {t("Instruction text shown to recipient", "လက်ခံမယ့်သူထံ ပြသမည့် လမ်းညွှန်စာသား")}
+              </Label>
+              <FieldHelp title={t("Instruction text", "လမ်းညွှန်စာသား")}>
+                {t(
+                  "Explains what the recipient must do to reveal their gift. Pre-filled with the default text so you can edit words directly.",
+                  "လက်ဆောင်ကို ဖွင့်ကြည့်ဖို့ ဘာလုပ်ရမလဲဆိုတာ ရှင်းပြပေးတဲ့ စာသားဖြစ်ပါတယ်။ မူလ default စာသားကို ကြိုတင်ထည့်သွင်းပေးထားပြီး စိတ်ကြိုက် ပြင်ဆင်နိုင်ပါသည်။",
+                )}
+              </FieldHelp>
+            </div>
+            {customCopy.giftChapterIntroSub !== undefined && customCopy.giftChapterIntroSub !== defaultGateIntroSub && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = { ...customCopy };
+                  delete next.giftChapterIntroSub;
+                  updateConfig({ customCopy: next });
+                }}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
           </div>
           <Input
             id="gate-intro-sub"
-            value={customCopy.giftChapterIntroSub ?? ""}
+            value={customCopy.giftChapterIntroSub ?? defaultGateIntroSub}
             onChange={(e) =>
               updateCustomCopy({
-                giftChapterIntroSub: e.target.value || undefined,
+                giftChapterIntroSub: e.target.value,
               })
-            }
-            placeholder={
-              challengeType === "pin"
-                ? t(
-                    "e.g. If you want to know what it is, solve the passcode below 😜",
-                    "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က passcode လေးကို မှန်အောင်ဖြေနော် 😜",
-                  )
-                : challengeType === "multiple-choice"
-                  ? t(
-                      "e.g. If you want to know what it is, pick the right answer below 💡",
-                      "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က အဖြေလေးကို မှန်အောင်ရွေးနော် 💡",
-                    )
-                  : challengeType === "heart-catch"
-                    ? t(
-                        "e.g. If you want to know what it is, catch all the hearts below 💕",
-                        "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က အသည်းလေးတွေကို ဖမ်းပေးနော် 💕",
-                      )
-                    : t(
-                        "e.g. If you want to know what it is, tap the gift below to open 🎁",
-                        "ဥပမာ — ဘာလဲသိချင်ရင် အောက်က လက်ဆောင်လေးကို ဖွင့်ကြည့်လိုက်နော် 🎁",
-                      )
             }
             className="text-xs"
             maxLength={200}

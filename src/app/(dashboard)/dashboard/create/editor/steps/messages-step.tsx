@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { RotateCcw } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -12,10 +13,11 @@ import type { StepProps } from "../types";
 import type { WishCustomCopy } from "@/types/wish";
 
 /**
- * Step 8 — Messages & Text: creator-editable overrides for every static text
- * the recipient sees throughout the surprise experience. All fields are
- * optional — when left blank, the screens display their natural occasion-tailored
- * default text.
+ * Step 8 — Messages & Text: creator-editable copy for every text
+ * the recipient sees throughout the surprise experience.
+ *
+ * All fields are pre-filled with their natural default texts so creators
+ * can easily edit, tweak, or replace any part without losing the original text.
  */
 export const MessagesStep = ({
   wish,
@@ -42,10 +44,6 @@ export const MessagesStep = ({
 
   // Occasion & recipient names
   const occasionCopy = introductionOccasionCopy(wish.occasion);
-  const giftOpenCopy =
-    copy.giftOpening.occasions[
-      wish.occasion as keyof typeof copy.giftOpening.occasions
-    ] ?? copy.giftOpening.occasions.fallback;
 
   const rn = config.recipientNickname || wish.recipientName;
   const sn = config.senderNickname || wish.senderName;
@@ -53,13 +51,70 @@ export const MessagesStep = ({
   // Challenge type for gift gate
   const challengeType = config.settings.giftChapter?.challenge?.type ?? "tap";
 
+  // Natural defaults for each field
+  const defaultIntroDesc = occasionCopy.description;
+  const defaultStartGreeting = interpolate(copy.start.birthdayGreeting, {
+    recipientNickname: rn,
+  });
+  const defaultGiftBoxIntro = interpolate(copy.giftOpening.boxIntro, {
+    recipientNickname: rn,
+    senderNickname: sn,
+  });
+  const defaultGiftsForYou = interpolate(copy.giftOpening.giftsForYou, {
+    recipientNickname: rn,
+  });
+  const defaultPhotosTitle = interpolate(copy.chapters.photos.title, {
+    senderNickname: sn,
+  });
+  const defaultPhotosSubtitle = interpolate(copy.chapters.photos.subtitle, {
+    senderNickname: sn,
+    recipientNickname: rn,
+  });
+  const defaultTimelineTitle = interpolate(copy.chapters.timeline.chapterLabel, {
+    senderNickname: sn,
+  });
+  const defaultTimelineSubtitle = interpolate(copy.stages.timeline.subtitleMine, {
+    recipientNickname: rn,
+    senderNickname: sn,
+  });
+  const defaultGiftChapterIntro = copy.chapters.gift.intro;
+  const defaultGiftChapterIntroSub =
+    challengeType === "pin"
+      ? interpolate(
+          `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.pin}`,
+          { recipientNickname: rn, senderNickname: sn },
+        )
+      : challengeType === "multiple-choice"
+        ? interpolate(
+            `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.multipleChoice}`,
+            { recipientNickname: rn, senderNickname: sn },
+          )
+        : challengeType === "heart-catch"
+          ? interpolate(
+              `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.heartCatch}`,
+              { recipientNickname: rn, senderNickname: sn },
+            )
+          : interpolate(
+              `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.tap}`,
+              { recipientNickname: rn, senderNickname: sn },
+            );
+
+  const headlineConfig =
+    copy.closing.headlines[
+      wish.occasion.toLowerCase() as keyof typeof copy.closing.headlines
+    ] ?? copy.closing.headlines.fallback;
+  const defaultClosingHeadline = rn
+    ? interpolate(headlineConfig.withName, { name: rn })
+    : headlineConfig.plain;
+  const defaultClosingThankYou = copy.closing.thankYou;
+
   return (
     <div className="space-y-6">
       <StepHeader
         title={t("Messages & Text", "စာသားများပြင်ဆင်ခြင်း")}
         description={t(
-          "Personalize every greeting, subtitle, and prompt the recipient sees. Leave any field blank to use its natural default.",
-          "လက်ခံမယ့်သူ မြင်ရမည့် စာသားများကို ပြင်ဆင်ရန်ဖြစ်ပါသည်။ ဘာမှ မရေးဘဲ ချန်ထားပါက မူလ default စာသားများကို သုံးပါမည်။",
+          "Personalize every greeting, subtitle, and prompt the recipient sees. The default texts are prefilled so you can edit any words directly.",
+          "လက်ခံမယ့်သူ မြင်ရမည့် စာသားများကို ပြင်ဆင်ရန်ဖြစ်ပါသည်။ မူလ default စာသားများကို ကြိုတင်ဖြည့်သွင်းပေးထားပြီး သင်စိတ်ကြိုက် စကားလုံးများကို တိုက်ရိုက် ပြင်ဆင်နိုင်ပါသည်။",
         )}
       />
 
@@ -78,32 +133,39 @@ export const MessagesStep = ({
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center gap-1">
-            <Label htmlFor="intro-desc" className="text-xs font-medium">
-              {t("Welcome paragraph (below the title)", "ကြိုဆိုစကား (ခေါင်းစဉ်အောက် စာပိုဒ်)")}
-            </Label>
-            <FieldHelp title={t("Welcome paragraph", "ကြိုဆိုစကား")}>
-              {t(
-                "The warm paragraph introducing the surprise. Defaults to the occasion's story.",
-                "အထိမ်းအမှတ်အလိုက် မူလပါရှိသော စာပိုဒ်အစား သင်ကိုယ်ပိုင် စာသား ရေးနိုင်ပါသည်။",
-              )}
-            </FieldHelp>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="intro-desc" className="text-xs font-medium">
+                {t("Welcome paragraph (below the title)", "ကြိုဆိုစကား (ခေါင်းစဉ်အောက် စာပိုဒ်)")}
+              </Label>
+              <FieldHelp title={t("Welcome paragraph", "ကြိုဆိုစကား")}>
+                {t(
+                  "The warm paragraph introducing the surprise. Defaults to the occasion's story.",
+                  "အထိမ်းအမှတ်အလိုက် မူလပါရှိသော စာပိုဒ်အစား သင်ကိုယ်ပိုင် စာသား ရေးနိုင်ပါသည်။",
+                )}
+              </FieldHelp>
+            </div>
+            {cc.introDescription !== undefined && cc.introDescription !== defaultIntroDesc && (
+              <button
+                type="button"
+                onClick={() => clear("introDescription")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
           </div>
           <Textarea
             id="intro-desc"
             rows={4}
-            value={cc.introDescription ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ introDescription: e.target.value })
-                : clear("introDescription")
-            }
-            placeholder={occasionCopy.description}
+            value={cc.introDescription ?? defaultIntroDesc}
+            onChange={(e) => update({ introDescription: e.target.value })}
             className="resize-y text-sm"
             maxLength={600}
           />
           <p className="text-right text-xs text-muted-foreground">
-            {(cc.introDescription ?? "").length}/600
+            {(cc.introDescription ?? defaultIntroDesc).length}/600
           </p>
         </div>
       </section>
@@ -123,29 +185,34 @@ export const MessagesStep = ({
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center gap-1">
-            <Label htmlFor="start-greeting" className="text-xs font-medium">
-              {t("Greeting message (above the cake/interaction)", "နှုတ်ခွန်းဆက်စကား (ကိတ်မုန့်အပေါ်ရှိ စာသား)")}
-            </Label>
-            <FieldHelp title={t("Greeting message", "နှုတ်ခွန်းဆက်စကား")}>
-              {t(
-                "Defaults to: 'ဒါကတော့ {recipientNickname}အတွက် မွေးနေ့ကိတ်လေးပါ။ ကဲ မွေးနေ့ပွဲလေးစလိုက်ရအောင် ဖယောင်းတိုင်လေးတွေ မီးညှိလိုက်တော့နော်။'",
-                "မူလက 'ဒါကတော့ ညီမလေးအတွက် မွေးနေ့ကိတ်လေးပါ။ ကဲ မွေးနေ့ပွဲလေးစလိုက်ရအောင် ဖယောင်းတိုင်လေးတွေ မီးညှိလိုက်တော့နော်။' စသဖြင့် ပြသပါသည်။",
-              )}
-            </FieldHelp>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="start-greeting" className="text-xs font-medium">
+                {t("Greeting message (above the cake/interaction)", "နှုတ်ခွန်းဆက်စကား (ကိတ်မုန့်အပေါ်ရှိ စာသား)")}
+              </Label>
+              <FieldHelp title={t("Greeting message", "နှုတ်ခွန်းဆက်စကား")}>
+                {t(
+                  "Greeting shown above the cake. Default: 'ဒါကတော့ {recipientNickname}အတွက် မွေးနေ့ကိတ်လေးပါ။ ကဲ မွေးနေ့ပွဲလေးစလိုက်ရအောင် ဖယောင်းတိုင်လေးတွေ မီးညှိလိုက်တော့နော်။'",
+                  "ကိတ်မုန့်အပေါ်ရှိ နှုတ်ခွန်းဆက်စကား။ သင်စိတ်ကြိုက် ပြင်နိုင်ပါသည်။",
+                )}
+              </FieldHelp>
+            </div>
+            {cc.startGreeting !== undefined && cc.startGreeting !== defaultStartGreeting && (
+              <button
+                type="button"
+                onClick={() => clear("startGreeting")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
           </div>
           <Textarea
             id="start-greeting"
             rows={3}
-            value={cc.startGreeting ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ startGreeting: e.target.value })
-                : clear("startGreeting")
-            }
-            placeholder={interpolate(copy.start.birthdayGreeting, {
-              recipientNickname: rn,
-            })}
+            value={cc.startGreeting ?? defaultStartGreeting}
+            onChange={(e) => update({ startGreeting: e.target.value })}
             className="resize-y text-sm"
             maxLength={300}
           />
@@ -167,42 +234,51 @@ export const MessagesStep = ({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="gift-box-intro" className="text-xs font-medium">
-            {t("Tagline above the gift box (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="gift-box-intro" className="text-xs font-medium">
+              {t("Tagline above the gift box (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
+            </Label>
+            {cc.giftBoxIntro !== undefined && cc.giftBoxIntro !== defaultGiftBoxIntro && (
+              <button
+                type="button"
+                onClick={() => clear("giftBoxIntro")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Textarea
             id="gift-box-intro"
             rows={3}
-            value={cc.giftBoxIntro ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ giftBoxIntro: e.target.value })
-                : clear("giftBoxIntro")
-            }
-            placeholder={interpolate(copy.giftOpening.boxIntro, {
-              recipientNickname: rn,
-              senderNickname: sn,
-            })}
+            value={cc.giftBoxIntro ?? defaultGiftBoxIntro}
+            onChange={(e) => update({ giftBoxIntro: e.target.value })}
             className="resize-y text-sm"
             maxLength={300}
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="gifts-for-you" className="text-xs font-medium">
-            {t("\"Gifts for you\" heading (after box pops open)", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="gifts-for-you" className="text-xs font-medium">
+              {t("\"Gifts for you\" heading (after box pops open)", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
+            </Label>
+            {cc.giftsForYou !== undefined && cc.giftsForYou !== defaultGiftsForYou && (
+              <button
+                type="button"
+                onClick={() => clear("giftsForYou")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Input
             id="gifts-for-you"
-            value={cc.giftsForYou ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ giftsForYou: e.target.value })
-                : clear("giftsForYou")
-            }
-            placeholder={interpolate(copy.giftOpening.giftsForYou, {
-              recipientNickname: rn,
-            })}
+            value={cc.giftsForYou ?? defaultGiftsForYou}
+            onChange={(e) => update({ giftsForYou: e.target.value })}
             className="text-sm"
             maxLength={120}
           />
@@ -224,42 +300,51 @@ export const MessagesStep = ({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="photos-title" className="text-xs font-medium">
-            {t("Album title", "အယ်လ်ဘမ် ခေါင်းစဉ်")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="photos-title" className="text-xs font-medium">
+              {t("Album title", "အယ်လ်ဘမ် ခေါင်းစဉ်")}
+            </Label>
+            {cc.photosTitle !== undefined && cc.photosTitle !== defaultPhotosTitle && (
+              <button
+                type="button"
+                onClick={() => clear("photosTitle")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Input
             id="photos-title"
-            value={cc.photosTitle ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ photosTitle: e.target.value })
-                : clear("photosTitle")
-            }
-            placeholder={interpolate(copy.chapters.photos.title, {
-              senderNickname: sn,
-            })}
+            value={cc.photosTitle ?? defaultPhotosTitle}
+            onChange={(e) => update({ photosTitle: e.target.value })}
             className="text-sm"
             maxLength={80}
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="photos-subtitle" className="text-xs font-medium">
-            {t("Album subtitle", "အယ်လ်ဘမ် စာတန်းထိုး")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="photos-subtitle" className="text-xs font-medium">
+              {t("Album subtitle", "အယ်လ်ဘမ် စာတန်းထိုး")}
+            </Label>
+            {cc.photosSubtitle !== undefined && cc.photosSubtitle !== defaultPhotosSubtitle && (
+              <button
+                type="button"
+                onClick={() => clear("photosSubtitle")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Textarea
             id="photos-subtitle"
             rows={2}
-            value={cc.photosSubtitle ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ photosSubtitle: e.target.value })
-                : clear("photosSubtitle")
-            }
-            placeholder={interpolate(copy.chapters.photos.subtitle, {
-              senderNickname: sn,
-              recipientNickname: rn,
-            })}
+            value={cc.photosSubtitle ?? defaultPhotosSubtitle}
+            onChange={(e) => update({ photosSubtitle: e.target.value })}
             className="resize-y text-sm"
             maxLength={200}
           />
@@ -281,42 +366,51 @@ export const MessagesStep = ({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="timeline-title" className="text-xs font-medium">
-            {t("Timeline header eyebrow", "Timeline ခေါင်းစဉ်ငယ်")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="timeline-title" className="text-xs font-medium">
+              {t("Timeline header eyebrow", "Timeline ခေါင်းစဉ်ငယ်")}
+            </Label>
+            {cc.timelineTitle !== undefined && cc.timelineTitle !== defaultTimelineTitle && (
+              <button
+                type="button"
+                onClick={() => clear("timelineTitle")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Input
             id="timeline-title"
-            value={cc.timelineTitle ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ timelineTitle: e.target.value })
-                : clear("timelineTitle")
-            }
-            placeholder={interpolate(copy.chapters.timeline.chapterLabel, {
-              senderNickname: sn,
-            })}
+            value={cc.timelineTitle ?? defaultTimelineTitle}
+            onChange={(e) => update({ timelineTitle: e.target.value })}
             className="text-sm"
             maxLength={80}
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="timeline-subtitle" className="text-xs font-medium">
-            {t("Timeline subtitle", "Timeline စာတန်းထိုး")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="timeline-subtitle" className="text-xs font-medium">
+              {t("Timeline subtitle", "Timeline စာတန်းထိုး")}
+            </Label>
+            {cc.timelineSubtitle !== undefined && cc.timelineSubtitle !== defaultTimelineSubtitle && (
+              <button
+                type="button"
+                onClick={() => clear("timelineSubtitle")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Textarea
             id="timeline-subtitle"
             rows={2}
-            value={cc.timelineSubtitle ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ timelineSubtitle: e.target.value })
-                : clear("timelineSubtitle")
-            }
-            placeholder={interpolate(copy.stages.timeline.subtitleMine, {
-              recipientNickname: rn,
-              senderNickname: sn,
-            })}
+            value={cc.timelineSubtitle ?? defaultTimelineSubtitle}
+            onChange={(e) => update({ timelineSubtitle: e.target.value })}
             className="resize-y text-sm"
             maxLength={250}
           />
@@ -338,65 +432,59 @@ export const MessagesStep = ({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="gift-intro" className="text-xs font-medium">
-            {t("Title above the gate", "Gate အပေါ်က ခေါင်းစဉ်")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="gift-intro" className="text-xs font-medium">
+              {t("Title above the gate", "Gate အပေါ်က ခေါင်းစဉ်")}
+            </Label>
+            {cc.giftChapterIntro !== undefined && cc.giftChapterIntro !== defaultGiftChapterIntro && (
+              <button
+                type="button"
+                onClick={() => clear("giftChapterIntro")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Input
             id="gift-intro"
-            value={cc.giftChapterIntro ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ giftChapterIntro: e.target.value })
-                : clear("giftChapterIntro")
-            }
-            placeholder={copy.chapters.gift.intro}
+            value={cc.giftChapterIntro ?? defaultGiftChapterIntro}
+            onChange={(e) => update({ giftChapterIntro: e.target.value })}
             className="text-sm"
             maxLength={60}
           />
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center gap-1">
-            <Label htmlFor="gift-intro-sub" className="text-xs font-medium">
-              {t("Gate instruction text", "Gate လမ်းညွှန်စာသား")}
-            </Label>
-            <FieldHelp title={t("Gate instruction", "Gate လမ်းညွှန်စာသား")}>
-              {t(
-                "Tells the recipient how to unlock their gift. Adapts automatically to the challenge chosen in the Gift step (PIN, multiple choice, heart catch, or tap to open).",
-                "လက်ဆောင်ဖွင့်ရန် ဘာလုပ်ရမလဲ လမ်းညွှန်သော စာသားဖြစ်ပါသည်။ အကယ်၍ ချန်ထားပါက Gift step တွင် ရွေးထားသော challenge အမျိုးအစားအလိုက် သင့်လျော်သော default စာသားကို အလိုအလျောက် သုံးပေးပါမည်။",
-              )}
-            </FieldHelp>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="gift-intro-sub" className="text-xs font-medium">
+                {t("Gate instruction text", "Gate လမ်းညွှန်စာသား")}
+              </Label>
+              <FieldHelp title={t("Gate instruction", "Gate လမ်းညွှန်စာသား")}>
+                {t(
+                  "Tells the recipient how to unlock their gift. Adapts automatically to the challenge chosen in the Gift step (PIN, multiple choice, heart catch, or tap to open).",
+                  "လက်ဆောင်ဖွင့်ရန် ဘာလုပ်ရမလဲ လမ်းညွှန်သော စာသားဖြစ်ပါသည်။ အကယ်၍ ချန်ထားပါက Gift step တွင် ရွေးထားသော challenge အမျိုးအစားအလိုက် သင့်လျော်သော default စာသားကို အလိုအလျောက် သုံးပေးပါမည်။",
+                )}
+              </FieldHelp>
+            </div>
+            {cc.giftChapterIntroSub !== undefined && cc.giftChapterIntroSub !== defaultGiftChapterIntroSub && (
+              <button
+                type="button"
+                onClick={() => clear("giftChapterIntroSub")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
           </div>
           <Textarea
             id="gift-intro-sub"
             rows={3}
-            value={cc.giftChapterIntroSub ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ giftChapterIntroSub: e.target.value })
-                : clear("giftChapterIntroSub")
-            }
-            placeholder={
-              challengeType === "pin"
-                ? interpolate(
-                    `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.pin}`,
-                    { recipientNickname: rn, senderNickname: sn },
-                  )
-                : challengeType === "multiple-choice"
-                  ? interpolate(
-                      `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.multipleChoice}`,
-                      { recipientNickname: rn, senderNickname: sn },
-                    )
-                  : challengeType === "heart-catch"
-                    ? interpolate(
-                        `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.heartCatch}`,
-                        { recipientNickname: rn, senderNickname: sn },
-                      )
-                    : interpolate(
-                        `${copy.chapters.gift.introSubLead} ${copy.challenges.instructions.tap}`,
-                        { recipientNickname: rn, senderNickname: sn },
-                      )
-            }
+            value={cc.giftChapterIntroSub ?? defaultGiftChapterIntroSub}
+            onChange={(e) => update({ giftChapterIntroSub: e.target.value })}
             className="resize-y text-sm"
             maxLength={300}
           />
@@ -418,45 +506,56 @@ export const MessagesStep = ({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="closing-headline" className="text-xs font-medium">
-            {t("Finale headline", "နိဂုံး ခေါင်းစဉ်ကြီး")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="closing-headline" className="text-xs font-medium">
+              {t("Finale headline", "နိဂုံး ခေါင်းစဉ်ကြီး")}
+            </Label>
+            {cc.closingHeadline !== undefined && cc.closingHeadline !== defaultClosingHeadline && (
+              <button
+                type="button"
+                onClick={() => clear("closingHeadline")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Input
             id="closing-headline"
-            value={cc.closingHeadline ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ closingHeadline: e.target.value })
-                : clear("closingHeadline")
-            }
-            placeholder={t(
-              `e.g. Happy Birthday, ${rn}! 🎉`,
-              `ဥပမာ — မွေးနေ့မင်္ဂလာ ရှိပါစေ ${rn}! 🎉`,
-            )}
+            value={cc.closingHeadline ?? defaultClosingHeadline}
+            onChange={(e) => update({ closingHeadline: e.target.value })}
             className="text-sm"
             maxLength={80}
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="closing-thankyou" className="text-xs font-medium">
-            {t("Thank-you paragraph", "ကျေးဇူးတင်လွှာ စာပိုဒ်")}
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="closing-thankyou" className="text-xs font-medium">
+              {t("Thank-you paragraph", "ကျေးဇူးတင်လွှာ စာပိုဒ်")}
+            </Label>
+            {cc.closingThankYou !== undefined && cc.closingThankYou !== defaultClosingThankYou && (
+              <button
+                type="button"
+                onClick={() => clear("closingThankYou")}
+                className="inline-flex items-center gap-1 text-[11px] text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset to default", "မူလအတိုင်းထားမယ်")}
+              </button>
+            )}
+          </div>
           <Textarea
             id="closing-thankyou"
             rows={4}
-            value={cc.closingThankYou ?? ""}
-            onChange={(e) =>
-              e.target.value
-                ? update({ closingThankYou: e.target.value })
-                : clear("closingThankYou")
-            }
-            placeholder={copy.closing.thankYou}
+            value={cc.closingThankYou ?? defaultClosingThankYou}
+            onChange={(e) => update({ closingThankYou: e.target.value })}
             className="resize-y text-sm"
             maxLength={500}
           />
           <p className="text-right text-xs text-muted-foreground">
-            {(cc.closingThankYou ?? "").length}/500
+            {(cc.closingThankYou ?? defaultClosingThankYou).length}/500
           </p>
         </div>
       </section>

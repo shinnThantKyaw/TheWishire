@@ -78,11 +78,6 @@ export const ExperienceStep = ({
     settings.enableCake !== false && settings.startAction?.type !== "none";
   const candleCount =
     settings.startAction?.type === "candles" ? settings.startAction.count : 3;
-  const cakeText =
-    settings.startAction?.type === "candles"
-      ? (settings.startAction.text ?? "")
-      : "";
-
   const defaultCakePlaceholder =
     wish.occasion === "anniversary"
       ? t("Happy Anniversary", "နှစ်ပတ်လည်နေ့မှာ ပျော်ရွှင်ပါစေ")
@@ -91,6 +86,11 @@ export const ExperienceStep = ({
         : wish.recipientName
           ? t(`Happy Birthday, ${wish.recipientName}`, `မွေးနေ့မှာ ပျော်ရွှင်ပါစေ ${wish.recipientName}`)
           : t("Happy Birthday", "မွေးနေ့မှာ ပျော်ရွှင်ပါစေ");
+
+  const cakeText =
+    settings.startAction?.type === "candles"
+      ? (settings.startAction.text ?? defaultCakePlaceholder)
+      : defaultCakePlaceholder;
 
   const toggleCake = (enabled: boolean) => {
     if (enabled) {
