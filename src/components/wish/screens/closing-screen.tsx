@@ -4,10 +4,13 @@ import { useMemo } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 import { copy, interpolate } from "@/config/copy";
+import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 
 interface ClosingScreenProps {
   senderName: string;
   recipientName?: string;
+  recipientNickname?: string;
+  senderNickname?: string;
   occasion?: string;
   customHeadline?: string;
   customThankYou?: string;
@@ -37,6 +40,8 @@ const finaleHeadline = (occasion: string, name?: string): string => {
 export const ClosingScreen = ({
   senderName,
   recipientName,
+  recipientNickname,
+  senderNickname,
   occasion = "",
   customHeadline,
   customThankYou,
@@ -47,6 +52,9 @@ export const ClosingScreen = ({
   foregroundColor = "#1A1A2E",
 }: ClosingScreenProps) => {
   const reduceMotion = useReducedMotion();
+
+  const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
+  const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
 
   // Floating emoji particles
   const particles = useMemo(
@@ -190,8 +198,8 @@ export const ClosingScreen = ({
           }}
         >
           {customHeadline
-            ? interpolate(customHeadline, { name: recipientName ?? "", recipientNickname: recipientName ?? "" })
-            : finaleHeadline(occasion, recipientName)}
+            ? injectNicknamesIntoText(customHeadline, rn, sn)
+            : finaleHeadline(occasion, rn)}
         </h2>
 
         {/* Decorative divider */}
@@ -209,10 +217,7 @@ export const ClosingScreen = ({
           style={{ color: foregroundColor, opacity: 0.7 }}
         >
           {customThankYou
-            ? interpolate(customThankYou, {
-                recipientNickname: recipientName ?? "",
-                senderNickname: senderName,
-              })
+            ? injectNicknamesIntoText(customThankYou, rn, sn)
             : copy.closing.thankYou}
         </p>
 

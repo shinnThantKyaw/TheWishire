@@ -4,6 +4,7 @@ import { useRef, useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 import { copy, giftOpeningOccasionCopy, interpolate } from "@/config/copy";
+import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 
 interface GiftOpeningScreenProps {
   onNext: () => void;
@@ -74,6 +75,9 @@ export const GiftOpeningScreen = ({
   const [opening, setOpening] = useState(false);
   const hasConfetti = useRef(false);
   const openingRef = useRef(false);
+
+  const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
+  const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
 
   const copyForOccasion = giftOpeningOccasionCopy(occasion?.toLowerCase() ?? "");
 
@@ -223,10 +227,8 @@ export const GiftOpeningScreen = ({
               }}
             >
               {customBoxIntro
-                ? interpolate(customBoxIntro, { recipientNickname, senderNickname })
-                : senderName && recipientName
-                  ? interpolate(copy.giftOpening.boxIntro, { recipientNickname, senderNickname })
-                  : copy.giftOpening.received}
+                ? injectNicknamesIntoText(customBoxIntro, rn, sn)
+                : interpolate(copy.giftOpening.boxIntro, { recipientNickname: rn, senderNickname: sn })}
             </p>
           </div>
         </motion.div>
@@ -740,8 +742,8 @@ export const GiftOpeningScreen = ({
               }}
             >
               {customGiftsForYou
-                ? interpolate(customGiftsForYou, { recipientNickname, senderNickname })
-                : interpolate(copy.giftOpening.giftsForYou, { recipientNickname })}
+                ? injectNicknamesIntoText(customGiftsForYou, rn, sn)
+                : interpolate(copy.giftOpening.giftsForYou, { recipientNickname: rn })}
             </p>
 
             {/* Button */}

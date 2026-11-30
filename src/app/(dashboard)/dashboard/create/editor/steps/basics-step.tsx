@@ -9,6 +9,7 @@ import { getAllTemplates, getTemplatesByOccasion } from "@/templates/registry";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
 import { useBuilderText } from "@/lib/builder-text";
+import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 import type { StepProps } from "../types";
 
 /**
@@ -52,11 +53,49 @@ export const BasicsStep = ({
   };
   const handleRecipient = (value: string) => {
     setRecipientName(value);
-    if (value.trim()) updateBasics({ recipientName: value });
+    if (value.trim()) {
+      updateBasics({ recipientName: value });
+      if (!config.recipientNickname?.trim() && config.customCopy) {
+        const oldName = wish.recipientName?.trim();
+        const nextCopy: Record<string, string> = { ...config.customCopy };
+        for (const key of Object.keys(nextCopy)) {
+          if (typeof nextCopy[key] === "string") {
+            if (oldName && oldName !== value.trim()) {
+              nextCopy[key] = nextCopy[key].split(oldName).join(value.trim());
+            }
+            nextCopy[key] = injectNicknamesIntoText(
+              nextCopy[key],
+              value.trim(),
+              config.senderNickname?.trim() || wish.senderName?.trim() || "ကိုကို",
+            );
+          }
+        }
+        updateConfig({ customCopy: nextCopy as typeof config.customCopy });
+      }
+    }
   };
   const handleSender = (value: string) => {
     setSenderName(value);
-    if (value.trim()) updateBasics({ senderName: value });
+    if (value.trim()) {
+      updateBasics({ senderName: value });
+      if (!config.senderNickname?.trim() && config.customCopy) {
+        const oldName = wish.senderName?.trim();
+        const nextCopy: Record<string, string> = { ...config.customCopy };
+        for (const key of Object.keys(nextCopy)) {
+          if (typeof nextCopy[key] === "string") {
+            if (oldName && oldName !== value.trim()) {
+              nextCopy[key] = nextCopy[key].split(oldName).join(value.trim());
+            }
+            nextCopy[key] = injectNicknamesIntoText(
+              nextCopy[key],
+              config.recipientNickname?.trim() || wish.recipientName?.trim() || "ချစ်ရသူ",
+              value.trim(),
+            );
+          }
+        }
+        updateConfig({ customCopy: nextCopy as typeof config.customCopy });
+      }
+    }
   };
 
   const handleOccasionChange = (newOccasion: string) => {
@@ -218,9 +257,32 @@ export const BasicsStep = ({
           <Input
             id="recipient-nickname"
             value={config.recipientNickname ?? ""}
-            onChange={(e) =>
-              updateConfig({ recipientNickname: e.target.value || undefined })
-            }
+            onChange={(e) => {
+              const newNick = e.target.value;
+              const oldNick = config.recipientNickname?.trim();
+              const effectiveNick = newNick.trim() || wish.recipientName?.trim() || "ချစ်ရသူ";
+              let updatedCustomCopy = config.customCopy;
+              if (updatedCustomCopy) {
+                const nextCopy: Record<string, string> = { ...updatedCustomCopy };
+                for (const key of Object.keys(nextCopy)) {
+                  if (typeof nextCopy[key] === "string") {
+                    if (oldNick && oldNick !== effectiveNick) {
+                      nextCopy[key] = nextCopy[key].split(oldNick).join(effectiveNick);
+                    }
+                    nextCopy[key] = injectNicknamesIntoText(
+                      nextCopy[key],
+                      effectiveNick,
+                      config.senderNickname?.trim() || wish.senderName?.trim() || "ကိုကို",
+                    );
+                  }
+                }
+                updatedCustomCopy = nextCopy as typeof config.customCopy;
+              }
+              updateConfig({
+                recipientNickname: newNick || undefined,
+                ...(updatedCustomCopy ? { customCopy: updatedCustomCopy } : {}),
+              });
+            }}
             placeholder={t("e.g. My love", "ဥပမာ- ကလေး")}
             maxLength={50}
           />
@@ -242,9 +304,32 @@ export const BasicsStep = ({
           <Input
             id="sender-nickname"
             value={config.senderNickname ?? ""}
-            onChange={(e) =>
-              updateConfig({ senderNickname: e.target.value || undefined })
-            }
+            onChange={(e) => {
+              const newNick = e.target.value;
+              const oldNick = config.senderNickname?.trim();
+              const effectiveNick = newNick.trim() || wish.senderName?.trim() || "ကိုကို";
+              let updatedCustomCopy = config.customCopy;
+              if (updatedCustomCopy) {
+                const nextCopy: Record<string, string> = { ...updatedCustomCopy };
+                for (const key of Object.keys(nextCopy)) {
+                  if (typeof nextCopy[key] === "string") {
+                    if (oldNick && oldNick !== effectiveNick) {
+                      nextCopy[key] = nextCopy[key].split(oldNick).join(effectiveNick);
+                    }
+                    nextCopy[key] = injectNicknamesIntoText(
+                      nextCopy[key],
+                      config.recipientNickname?.trim() || wish.recipientName?.trim() || "ချစ်ရသူ",
+                      effectiveNick,
+                    );
+                  }
+                }
+                updatedCustomCopy = nextCopy as typeof config.customCopy;
+              }
+              updateConfig({
+                senderNickname: newNick || undefined,
+                ...(updatedCustomCopy ? { customCopy: updatedCustomCopy } : {}),
+              });
+            }}
             placeholder={t("e.g. Ko Ko", "ဥပမာ- ကိုကို")}
             maxLength={50}
           />

@@ -10,6 +10,7 @@ import {
 } from "../timeline/timeline-visuals";
 import { cn } from "@/lib/utils";
 import { copy, interpolate } from "@/config/copy";
+import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 import type { MemoryTimelineEntry } from "@/types/wish";
 
 interface TimelineChapterProps {
@@ -46,6 +47,9 @@ export const TimelineChapter = ({
   customTitle,
   customSubtitle,
 }: TimelineChapterProps) => {
+  const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
+  const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
+
   if (entries.length === 0) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-6">
@@ -73,12 +77,12 @@ export const TimelineChapter = ({
         }}
       >
         <TimelineHeader
-          eyebrow={customTitle ? interpolate(customTitle, { senderNickname, recipientNickname }) : interpolate(chapterLabel, { senderNickname })}
+          eyebrow={customTitle ? injectNicknamesIntoText(customTitle, rn, sn) : interpolate(chapterLabel, { senderNickname: sn })}
           titleLead={copy.stages.timeline.titleLead}
           titleAccent={copy.stages.timeline.titleAccent}
-          subtitle={customSubtitle ? interpolate(customSubtitle, { recipientNickname, senderNickname }) : interpolate(copy.stages.timeline.subtitleMine, {
-            recipientNickname,
-            senderNickname,
+          subtitle={customSubtitle ? injectNicknamesIntoText(customSubtitle, rn, sn) : interpolate(copy.stages.timeline.subtitleMine, {
+            recipientNickname: rn,
+            senderNickname: sn,
           })}
           primaryColor={primaryColor}
           foregroundColor={foregroundColor}

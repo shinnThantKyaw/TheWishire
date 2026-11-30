@@ -9,6 +9,7 @@ import {
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { copy, interpolate } from "@/config/copy";
+import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 
 interface PhotosChapterProps {
     photos: { id: string; url: string; type: "photo" }[];
@@ -49,6 +50,9 @@ export const PhotosChapter = ({
                                   customTitle,
                                   customSubtitle,
                               }: PhotosChapterProps) => {
+    const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
+    const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
+
     const [isClosed, setIsClosed] = useState(true);
     const [isOpening, setIsOpening] = useState(false);
     const [currentPage, setCurrentPage] = useState(0);
@@ -244,16 +248,16 @@ export const PhotosChapter = ({
                         }}
                     >
                         {customTitle
-                            ? interpolate(customTitle, { senderNickname, recipientNickname })
-                            : interpolate(copy.chapters.photos.title, { senderNickname })}
+                            ? injectNicknamesIntoText(customTitle, rn, sn)
+                            : interpolate(copy.chapters.photos.title, { senderNickname: sn })}
                     </h2>
                     <p
                         className="mx-auto mt-3 max-w-md text-sm leading-6"
                         style={{ color: foregroundColor, opacity: 0.56 }}
                     >
                         {customSubtitle
-                            ? interpolate(customSubtitle, { senderNickname, recipientNickname })
-                            : interpolate(copy.chapters.photos.subtitle, { senderNickname, recipientNickname })}
+                            ? injectNicknamesIntoText(customSubtitle, rn, sn)
+                            : interpolate(copy.chapters.photos.subtitle, { senderNickname: sn, recipientNickname: rn })}
                     </p>
                 </motion.div>
             </div>
@@ -652,8 +656,8 @@ export const PhotosChapter = ({
                   style={{ color: foregroundColor, opacity: 0.42 }}
               >
                 {customTitle
-                  ? interpolate(customTitle, { senderNickname, recipientNickname })
-                  : interpolate(copy.chapters.photos.title, { senderNickname })}
+                  ? injectNicknamesIntoText(customTitle, rn, sn)
+                  : interpolate(copy.chapters.photos.title, { senderNickname: sn })}
               </span>
                             <span
                                 className="mt-0.5 text-xs"

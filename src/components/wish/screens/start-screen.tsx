@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy, interpolate } from "@/config/copy";
+import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 import type { StartAction } from "@/types/experience";
 
 interface StartScreenProps {
@@ -35,6 +36,7 @@ export const StartScreen = ({
   backgroundColor = "#FFF0F5",
   foregroundColor = "#1A1A2E",
 }: StartScreenProps) => {
+  const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
   useEffect(() => {
     if (startAction.type === "none") {
       onNext();
@@ -130,7 +132,7 @@ export const StartScreen = ({
                     WebkitTextFillColor: "transparent",
                   }}
                 >
-                  {interpolate(copy.start.hey, { recipientNickname })}
+                  {interpolate(copy.start.hey, { recipientNickname: rn })}
                 </span>
               </h1>
 
@@ -154,8 +156,8 @@ export const StartScreen = ({
               {/* Sender message */}
               <p className="text-sm leading-relaxed opacity-70">
                 {customGreeting
-                  ? interpolate(customGreeting, { recipientNickname })
-                  : interpolate(copy.start.birthdayGreeting, { recipientNickname })}
+                  ? injectNicknamesIntoText(customGreeting, rn, "ကိုကို")
+                  : interpolate(copy.start.birthdayGreeting, { recipientNickname: rn })}
               </p>
             </div>
           </div>

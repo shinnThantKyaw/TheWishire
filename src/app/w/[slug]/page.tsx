@@ -102,8 +102,8 @@ export default async function WishPage({ params, searchParams }: Props) {
         theme={template.theme}
         senderName={wish.senderName}
         recipientName={wish.recipientName}
-        senderNickname={config.senderNickname}
-        recipientNickname={config.recipientNickname}
+        senderNickname={config.senderNickname?.trim() || wish.senderName?.trim() || "ကိုကို"}
+        recipientNickname={config.recipientNickname?.trim() || wish.recipientName?.trim() || "ချစ်ရသူ"}
         occasion={wish.occasion}
         flowMode={config.settings.flowMode}
         musicUrl={config.content.musicUrl}

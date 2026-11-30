@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Check, Clover, Download, Gamepad2, Gift, Heart, LockOpen, Play, Sparkle, Sparkles } from "lucide-react";
 import { copy, interpolate } from "@/config/copy";
+import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 import type { GiftSubScreen, SpinProof, WonReward } from "@/types/experience";
 import type { GiftChapterConfig } from "@/types/wish";
 import { DEFAULT_ATTEMPTS, DEFAULT_MINI_GAME_ITEMS } from "@/lib/rewards-shared";
@@ -179,6 +180,9 @@ const GiftGate = ({
   const gate = config?.gateAction ?? { type: "tap" as const, prompt: copy.gateDefaults.gift };
   const [done, setDone] = useState(false);
 
+  const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
+  const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
+
   // Challenge-specific instruction tail
   const challengeType = config?.challenge?.type ?? "tap";
   const defaultInstruction =
@@ -219,17 +223,14 @@ const GiftGate = ({
         }}
       >
         {customIntro
-          ? interpolate(customIntro, { recipientNickname: recipientNickname ?? recipientName ?? "" })
+          ? injectNicknamesIntoText(customIntro, rn, sn)
           : copy.chapters.gift.intro}
       </h3>
       <p
         className="mb-1 max-w-sm px-4 text-center text-sm leading-relaxed"
         style={{ color: foregroundColor, opacity: 0.65 }}
       >
-        {interpolate(gateText, {
-          recipientNickname: recipientNickname ?? recipientName ?? "",
-          senderNickname: senderNickname ?? senderName ?? "",
-        })}
+        {injectNicknamesIntoText(gateText, rn, sn)}
       </p>
 
       {/* Wave 2 challenge gate — takes precedence over legacy gateAction */}

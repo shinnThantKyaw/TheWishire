@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useBuilderText } from "@/lib/builder-text";
 import { copy, introductionOccasionCopy, interpolate } from "@/config/copy";
+import { resolveNicknames, injectNicknamesIntoText } from "@/lib/nickname-sync";
 import { FieldHelp } from "../field-help";
 import { StepHeader } from "../step-header";
 import type { StepProps } from "../types";
@@ -42,11 +43,17 @@ export const MessagesStep = ({
     updateConfig({ customCopy: next });
   };
 
-  // Occasion & recipient names
+  // Occasion & recipient names (guaranteed never empty)
   const occasionCopy = introductionOccasionCopy(wish.occasion);
+  const { rn, sn } = resolveNicknames(config, wish);
 
-  const rn = config.recipientNickname || wish.recipientName;
-  const sn = config.senderNickname || wish.senderName;
+  // Helper to get field value with auto-injected nicknames
+  const getFieldValue = (key: keyof WishCustomCopy, defaultVal: string): string => {
+    if (cc[key] !== undefined) {
+      return injectNicknamesIntoText(cc[key]!, rn, sn);
+    }
+    return defaultVal;
+  };
 
   // Challenge type for gift gate
   const challengeType = config.settings.giftChapter?.challenge?.type ?? "tap";
@@ -145,7 +152,7 @@ export const MessagesStep = ({
                 )}
               </FieldHelp>
             </div>
-            {cc.introDescription !== undefined && cc.introDescription !== defaultIntroDesc && (
+            {cc.introDescription !== undefined && getFieldValue("introDescription", defaultIntroDesc) !== defaultIntroDesc && (
               <button
                 type="button"
                 onClick={() => clear("introDescription")}
@@ -159,13 +166,13 @@ export const MessagesStep = ({
           <Textarea
             id="intro-desc"
             rows={4}
-            value={cc.introDescription ?? defaultIntroDesc}
+            value={getFieldValue("introDescription", defaultIntroDesc)}
             onChange={(e) => update({ introDescription: e.target.value })}
             className="resize-y text-sm"
             maxLength={600}
           />
           <p className="text-right text-xs text-muted-foreground">
-            {(cc.introDescription ?? defaultIntroDesc).length}/600
+            {getFieldValue("introDescription", defaultIntroDesc).length}/600
           </p>
         </div>
       </section>
@@ -197,7 +204,7 @@ export const MessagesStep = ({
                 )}
               </FieldHelp>
             </div>
-            {cc.startGreeting !== undefined && cc.startGreeting !== defaultStartGreeting && (
+            {cc.startGreeting !== undefined && getFieldValue("startGreeting", defaultStartGreeting) !== defaultStartGreeting && (
               <button
                 type="button"
                 onClick={() => clear("startGreeting")}
@@ -211,7 +218,7 @@ export const MessagesStep = ({
           <Textarea
             id="start-greeting"
             rows={3}
-            value={cc.startGreeting ?? defaultStartGreeting}
+            value={getFieldValue("startGreeting", defaultStartGreeting)}
             onChange={(e) => update({ startGreeting: e.target.value })}
             className="resize-y text-sm"
             maxLength={300}
@@ -238,7 +245,7 @@ export const MessagesStep = ({
             <Label htmlFor="gift-box-intro" className="text-xs font-medium">
               {t("Tagline above the gift box (before opening)", "လက်ဆောင်ပုံးအပေါ်ရှိ စာသား (မဖွင့်မီ)")}
             </Label>
-            {cc.giftBoxIntro !== undefined && cc.giftBoxIntro !== defaultGiftBoxIntro && (
+            {cc.giftBoxIntro !== undefined && getFieldValue("giftBoxIntro", defaultGiftBoxIntro) !== defaultGiftBoxIntro && (
               <button
                 type="button"
                 onClick={() => clear("giftBoxIntro")}
@@ -252,7 +259,7 @@ export const MessagesStep = ({
           <Textarea
             id="gift-box-intro"
             rows={3}
-            value={cc.giftBoxIntro ?? defaultGiftBoxIntro}
+            value={getFieldValue("giftBoxIntro", defaultGiftBoxIntro)}
             onChange={(e) => update({ giftBoxIntro: e.target.value })}
             className="resize-y text-sm"
             maxLength={300}
@@ -264,7 +271,7 @@ export const MessagesStep = ({
             <Label htmlFor="gifts-for-you" className="text-xs font-medium">
               {t("\"Gifts for you\" heading (after box pops open)", "လက်ဆောင်ပုံးပွင့်သွားချိန် ပေါ်လာမည့် ခေါင်းစဉ်")}
             </Label>
-            {cc.giftsForYou !== undefined && cc.giftsForYou !== defaultGiftsForYou && (
+            {cc.giftsForYou !== undefined && getFieldValue("giftsForYou", defaultGiftsForYou) !== defaultGiftsForYou && (
               <button
                 type="button"
                 onClick={() => clear("giftsForYou")}
@@ -277,7 +284,7 @@ export const MessagesStep = ({
           </div>
           <Input
             id="gifts-for-you"
-            value={cc.giftsForYou ?? defaultGiftsForYou}
+            value={getFieldValue("giftsForYou", defaultGiftsForYou)}
             onChange={(e) => update({ giftsForYou: e.target.value })}
             className="text-sm"
             maxLength={120}
@@ -304,7 +311,7 @@ export const MessagesStep = ({
             <Label htmlFor="photos-title" className="text-xs font-medium">
               {t("Album title", "အယ်လ်ဘမ် ခေါင်းစဉ်")}
             </Label>
-            {cc.photosTitle !== undefined && cc.photosTitle !== defaultPhotosTitle && (
+            {cc.photosTitle !== undefined && getFieldValue("photosTitle", defaultPhotosTitle) !== defaultPhotosTitle && (
               <button
                 type="button"
                 onClick={() => clear("photosTitle")}
@@ -317,7 +324,7 @@ export const MessagesStep = ({
           </div>
           <Input
             id="photos-title"
-            value={cc.photosTitle ?? defaultPhotosTitle}
+            value={getFieldValue("photosTitle", defaultPhotosTitle)}
             onChange={(e) => update({ photosTitle: e.target.value })}
             className="text-sm"
             maxLength={80}
@@ -329,7 +336,7 @@ export const MessagesStep = ({
             <Label htmlFor="photos-subtitle" className="text-xs font-medium">
               {t("Album subtitle", "အယ်လ်ဘမ် စာတန်းထိုး")}
             </Label>
-            {cc.photosSubtitle !== undefined && cc.photosSubtitle !== defaultPhotosSubtitle && (
+            {cc.photosSubtitle !== undefined && getFieldValue("photosSubtitle", defaultPhotosSubtitle) !== defaultPhotosSubtitle && (
               <button
                 type="button"
                 onClick={() => clear("photosSubtitle")}
@@ -343,7 +350,7 @@ export const MessagesStep = ({
           <Textarea
             id="photos-subtitle"
             rows={2}
-            value={cc.photosSubtitle ?? defaultPhotosSubtitle}
+            value={getFieldValue("photosSubtitle", defaultPhotosSubtitle)}
             onChange={(e) => update({ photosSubtitle: e.target.value })}
             className="resize-y text-sm"
             maxLength={200}
@@ -370,7 +377,7 @@ export const MessagesStep = ({
             <Label htmlFor="timeline-title" className="text-xs font-medium">
               {t("Timeline header eyebrow", "Timeline ခေါင်းစဉ်ငယ်")}
             </Label>
-            {cc.timelineTitle !== undefined && cc.timelineTitle !== defaultTimelineTitle && (
+            {cc.timelineTitle !== undefined && getFieldValue("timelineTitle", defaultTimelineTitle) !== defaultTimelineTitle && (
               <button
                 type="button"
                 onClick={() => clear("timelineTitle")}
@@ -383,7 +390,7 @@ export const MessagesStep = ({
           </div>
           <Input
             id="timeline-title"
-            value={cc.timelineTitle ?? defaultTimelineTitle}
+            value={getFieldValue("timelineTitle", defaultTimelineTitle)}
             onChange={(e) => update({ timelineTitle: e.target.value })}
             className="text-sm"
             maxLength={80}
@@ -395,7 +402,7 @@ export const MessagesStep = ({
             <Label htmlFor="timeline-subtitle" className="text-xs font-medium">
               {t("Timeline subtitle", "Timeline စာတန်းထိုး")}
             </Label>
-            {cc.timelineSubtitle !== undefined && cc.timelineSubtitle !== defaultTimelineSubtitle && (
+            {cc.timelineSubtitle !== undefined && getFieldValue("timelineSubtitle", defaultTimelineSubtitle) !== defaultTimelineSubtitle && (
               <button
                 type="button"
                 onClick={() => clear("timelineSubtitle")}
@@ -409,7 +416,7 @@ export const MessagesStep = ({
           <Textarea
             id="timeline-subtitle"
             rows={2}
-            value={cc.timelineSubtitle ?? defaultTimelineSubtitle}
+            value={getFieldValue("timelineSubtitle", defaultTimelineSubtitle)}
             onChange={(e) => update({ timelineSubtitle: e.target.value })}
             className="resize-y text-sm"
             maxLength={250}
@@ -436,7 +443,7 @@ export const MessagesStep = ({
             <Label htmlFor="gift-intro" className="text-xs font-medium">
               {t("Title above the gate", "Gate အပေါ်က ခေါင်းစဉ်")}
             </Label>
-            {cc.giftChapterIntro !== undefined && cc.giftChapterIntro !== defaultGiftChapterIntro && (
+            {cc.giftChapterIntro !== undefined && getFieldValue("giftChapterIntro", defaultGiftChapterIntro) !== defaultGiftChapterIntro && (
               <button
                 type="button"
                 onClick={() => clear("giftChapterIntro")}
@@ -449,7 +456,7 @@ export const MessagesStep = ({
           </div>
           <Input
             id="gift-intro"
-            value={cc.giftChapterIntro ?? defaultGiftChapterIntro}
+            value={getFieldValue("giftChapterIntro", defaultGiftChapterIntro)}
             onChange={(e) => update({ giftChapterIntro: e.target.value })}
             className="text-sm"
             maxLength={60}
@@ -469,7 +476,7 @@ export const MessagesStep = ({
                 )}
               </FieldHelp>
             </div>
-            {cc.giftChapterIntroSub !== undefined && cc.giftChapterIntroSub !== defaultGiftChapterIntroSub && (
+            {cc.giftChapterIntroSub !== undefined && getFieldValue("giftChapterIntroSub", defaultGiftChapterIntroSub) !== defaultGiftChapterIntroSub && (
               <button
                 type="button"
                 onClick={() => clear("giftChapterIntroSub")}
@@ -483,7 +490,7 @@ export const MessagesStep = ({
           <Textarea
             id="gift-intro-sub"
             rows={3}
-            value={cc.giftChapterIntroSub ?? defaultGiftChapterIntroSub}
+            value={getFieldValue("giftChapterIntroSub", defaultGiftChapterIntroSub)}
             onChange={(e) => update({ giftChapterIntroSub: e.target.value })}
             className="resize-y text-sm"
             maxLength={300}
@@ -510,7 +517,7 @@ export const MessagesStep = ({
             <Label htmlFor="closing-headline" className="text-xs font-medium">
               {t("Finale headline", "နိဂုံး ခေါင်းစဉ်ကြီး")}
             </Label>
-            {cc.closingHeadline !== undefined && cc.closingHeadline !== defaultClosingHeadline && (
+            {cc.closingHeadline !== undefined && getFieldValue("closingHeadline", defaultClosingHeadline) !== defaultClosingHeadline && (
               <button
                 type="button"
                 onClick={() => clear("closingHeadline")}
@@ -523,7 +530,7 @@ export const MessagesStep = ({
           </div>
           <Input
             id="closing-headline"
-            value={cc.closingHeadline ?? defaultClosingHeadline}
+            value={getFieldValue("closingHeadline", defaultClosingHeadline)}
             onChange={(e) => update({ closingHeadline: e.target.value })}
             className="text-sm"
             maxLength={80}
@@ -535,7 +542,7 @@ export const MessagesStep = ({
             <Label htmlFor="closing-thankyou" className="text-xs font-medium">
               {t("Thank-you paragraph", "ကျေးဇူးတင်လွှာ စာပိုဒ်")}
             </Label>
-            {cc.closingThankYou !== undefined && cc.closingThankYou !== defaultClosingThankYou && (
+            {cc.closingThankYou !== undefined && getFieldValue("closingThankYou", defaultClosingThankYou) !== defaultClosingThankYou && (
               <button
                 type="button"
                 onClick={() => clear("closingThankYou")}
@@ -549,13 +556,13 @@ export const MessagesStep = ({
           <Textarea
             id="closing-thankyou"
             rows={4}
-            value={cc.closingThankYou ?? defaultClosingThankYou}
+            value={getFieldValue("closingThankYou", defaultClosingThankYou)}
             onChange={(e) => update({ closingThankYou: e.target.value })}
             className="resize-y text-sm"
             maxLength={500}
           />
           <p className="text-right text-xs text-muted-foreground">
-            {(cc.closingThankYou ?? defaultClosingThankYou).length}/500
+            {getFieldValue("closingThankYou", defaultClosingThankYou).length}/500
           </p>
         </div>
       </section>

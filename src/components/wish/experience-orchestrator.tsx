@@ -267,6 +267,8 @@ export const ExperienceOrchestrator = ({
           <ClosingScreen
             senderName={senderName}
             recipientName={recipientName}
+            senderNickname={senderNickname}
+            recipientNickname={recipientNickname}
             occasion={occasion}
             customHeadline={customCopy?.closingHeadline}
             customThankYou={customCopy?.closingThankYou}

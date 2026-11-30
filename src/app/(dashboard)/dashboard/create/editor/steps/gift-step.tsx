@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { copy, interpolate } from "@/config/copy";
+import { resolveNicknames, injectNicknamesIntoText } from "@/lib/nickname-sync";
 import { useBuilderText } from "@/lib/builder-text";
 import { uploadFile } from "@/lib/supabase/storage";
 import { MAX_FILE_BYTES, formatBytes } from "@/lib/media-limits";
@@ -134,8 +135,7 @@ export const GiftStep = ({
 
   const challengeType: ChallengeType = challenge?.type ?? "none";
 
-  const rn = config.recipientNickname || wish.recipientName;
-  const sn = config.senderNickname || wish.senderName;
+  const { rn, sn } = resolveNicknames(config, wish);
 
   const defaultGateIntroSub =
     challengeType === "pin"
@@ -608,7 +608,8 @@ export const GiftStep = ({
                 )}
               </FieldHelp>
             </div>
-            {customCopy.giftChapterIntroSub !== undefined && customCopy.giftChapterIntroSub !== defaultGateIntroSub && (
+            {customCopy.giftChapterIntroSub !== undefined &&
+              injectNicknamesIntoText(customCopy.giftChapterIntroSub, rn, sn) !== defaultGateIntroSub && (
               <button
                 type="button"
                 onClick={() => {
@@ -625,7 +626,11 @@ export const GiftStep = ({
           </div>
           <Input
             id="gate-intro-sub"
-            value={customCopy.giftChapterIntroSub ?? defaultGateIntroSub}
+            value={
+              customCopy.giftChapterIntroSub !== undefined
+                ? injectNicknamesIntoText(customCopy.giftChapterIntroSub, rn, sn)
+                : defaultGateIntroSub
+            }
             onChange={(e) =>
               updateCustomCopy({
                 giftChapterIntroSub: e.target.value,
