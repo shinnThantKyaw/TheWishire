@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 import { copy } from "@/config/copy";
+import { DraggableMascotGif } from "./draggable-mascot-gif";
 
 interface MusicPlayerProps {
   src: string;
@@ -35,7 +36,6 @@ export const MusicPlayer = ({
   onPlayingChange,
 }: MusicPlayerProps) => {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const boundsRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const hasStartedRef = useRef(false);
 
@@ -102,36 +102,16 @@ export const MusicPlayer = ({
         {startPlaying && hasStartedRef.current && (
           <>
             {showMascot && (
-              <div
-                ref={boundsRef}
-                className="pointer-events-none fixed inset-3 z-30"
-              >
-                <motion.div
-                  drag
-                  dragConstraints={boundsRef}
-                  dragMomentum={false}
-                  dragElastic={0.05}
-                  whileDrag={{ scale: 1.06 }}
-                  title="Drag to move"
-                  className={`pointer-events-auto fixed right-4 cursor-grab touch-none select-none active:cursor-grabbing sm:right-6 ${
-                    hasBottomNav ? "bottom-36" : "bottom-20 sm:bottom-22"
-                  }`}
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0 }}
-                >
-                  <img
-                    src="/gifs/dudu-playing-violin.gif"
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="h-28 w-28 select-none object-contain sm:h-40 sm:w-40"
-                    style={{
-                      filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.12))",
-                    }}
-                  />
-                </motion.div>
-              </div>
+              <DraggableMascotGif
+                src="/gifs/dudu-playing-violin.gif"
+                alt={copy.characterGif.defaultAlt}
+                positionClass={`right-4 sm:right-6 ${
+                  hasBottomNav ? "bottom-36" : "bottom-20 sm:bottom-22"
+                }`}
+                align="right"
+                animateSway={isPlaying}
+                imgAriaHidden
+              />
             )}
 
             <motion.button

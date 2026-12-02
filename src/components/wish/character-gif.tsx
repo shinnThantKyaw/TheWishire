@@ -1,10 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { motion } from "motion/react";
-
 import { copy } from "@/config/copy";
 import type { CharacterGifConfig } from "@/types/wish";
+import { DraggableMascotGif } from "./draggable-mascot-gif";
 
 interface CharacterGifProps extends CharacterGifConfig {
   /** Shift up when click-through bottom navigation bar is visible. */
@@ -21,11 +19,15 @@ const horizontalClasses: Record<CharacterGifConfig["position"], string> = {
   "center-bottom": "left-1/2 -translate-x-1/2",
 };
 
+const bubbleAlign: Record<CharacterGifConfig["position"], "left" | "right" | "center"> = {
+  "bottom-left": "left",
+  "bottom-right": "right",
+  "center-bottom": "center",
+};
+
 /**
- * CharacterGif — displays the animated music-companion GIF as a movable overlay.
- *
- * The recipient can drag the GIF anywhere inside the viewport so it never
- * blocks text or buttons while remaining clearly visible.
+ * CharacterGif — displays the creator-chosen music-companion GIF as a movable
+ * overlay with a gentle first-visit drag hint for the recipient.
  */
 export const CharacterGif = ({
   src,
@@ -35,8 +37,6 @@ export const CharacterGif = ({
   hasMusicPlayer = false,
   isMusicPlaying = true,
 }: CharacterGifProps) => {
-  const boundsRef = useRef<HTMLDivElement>(null);
-
   const bottomClass =
     position === "bottom-right" && hasMusicPlayer
       ? hasBottomNav
@@ -44,53 +44,13 @@ export const CharacterGif = ({
         : "bottom-22"
       : "bottom-20";
 
-  const shouldAnimate = !hasMusicPlayer || isMusicPlaying;
-
   return (
-    <div
-      ref={boundsRef}
-      className="pointer-events-none fixed inset-3 z-30"
-    >
-      <motion.div
-        drag
-        dragConstraints={boundsRef}
-        dragMomentum={false}
-        dragElastic={0.05}
-        whileDrag={{ scale: 1.06 }}
-        title="Drag to move"
-        aria-label={`${alt} — drag to move`}
-        className={`pointer-events-auto fixed cursor-grab touch-none select-none active:cursor-grabbing ${bottomClass} ${horizontalClasses[position]}`}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.5, type: "spring", stiffness: 120 }}
-      >
-        <motion.img
-          src={src}
-          alt={alt}
-          draggable={false}
-          className="h-28 w-28 select-none object-contain sm:h-40 sm:w-40"
-          style={{
-            filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.12))",
-          }}
-          animate={
-            shouldAnimate
-              ? {
-                  y: [0, -6, 0, -3, 0],
-                  rotate: [-2, 2, -2],
-                }
-              : { y: 0, rotate: 0 }
-          }
-          transition={
-            shouldAnimate
-              ? {
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }
-              : { duration: 0.3 }
-          }
-        />
-      </motion.div>
-    </div>
+    <DraggableMascotGif
+      src={src}
+      alt={alt}
+      positionClass={`${bottomClass} ${horizontalClasses[position]}`}
+      align={bubbleAlign[position]}
+      animateSway={!hasMusicPlayer || isMusicPlaying}
+    />
   );
 };

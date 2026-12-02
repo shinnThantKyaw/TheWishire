@@ -118,6 +118,10 @@ export const copy = {
 
   characterGif: {
     defaultAlt: "ဇာတ်ကောင်",
+    dragHintTitle: "Drag me anywhere ✨",
+    dragHintBody: "GIF လေးကို သင်ထားချင်တဲ့နေရာကို ရွှေ့လို့ရပါတယ်။",
+    dragAriaLabel: "GIF — ဆွဲရွှေ့နိုင်သည်",
+    dismissHintAria: "ပိတ်ရန်",
   },
 
   /** Screen 3 — Surprise Start / Are You Ready. Sender voice. */
