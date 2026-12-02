@@ -380,8 +380,8 @@ export const ExperienceStep = ({
           </h3>
           <FieldHelp title={t("Background music GIF", "နောက်ခံတီးလုံး GIF")}>
             {t(
-              "A cute animated character that floats compactly in the corner while your background music plays. Recipients can also adjust its opacity or hide it anytime so it never blocks content.",
-              "နောက်ခံတီးလုံးဖွင့်နေစဉ် ထောင့်လေးမှာ ချစ်စရာကောင်းအောင် ပေါ်နေမယ့် character GIF လေးပါ။ လက်ခံမယ့်သူက စာတွေမကွယ်အောင် GIF ရဲ့ opacity (အလင်းအမှောင်) ကို စိတ်ကြိုက်ချိန်ညှိနိုင်ပါတယ်။",
+              "A cute animated character that floats while your background music plays. Recipients can drag and move it anywhere on the screen so it never gets in the way.",
+              "နောက်ခံတီးလုံးဖွင့်နေစဉ် ချစ်စရာကောင်းအောင် ပေါ်နေမယ့် character GIF လေးပါ။ လက်ခံမယ့်သူက စာတွေမကွယ်အောင် screen ပေါ်မှာ ကြိုက်တဲ့နေရာကို ဆွဲရွှေ့ထားနိုင်ပါတယ်။",
             )}
           </FieldHelp>
         </div>
