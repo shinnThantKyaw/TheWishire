@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
 import { useExperienceState } from "@/lib/experience-state";
@@ -138,6 +138,33 @@ export const ExperienceOrchestrator = ({
 
   const { state, actions } = useExperienceState(normalizedFlowMode, skippedChapters, hiddenPhases);
   const primaryColor = theme.colors.primary;
+
+  const [mascotOpacity, setMascotOpacity] = useState(0.9);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.sessionStorage.getItem("wishire-gif-opacity");
+      if (saved !== null) {
+        const parsed = Number(saved);
+        if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) {
+          setMascotOpacity(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }, []);
+
+  const updateMascotOpacity = useCallback((next: number) => {
+    const clamped = Math.min(1, Math.max(0, next));
+    setMascotOpacity(clamped);
+    try {
+      window.sessionStorage.setItem("wishire-gif-opacity", String(clamped));
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }, []);
 
   // ── DEBUG: ?debug=gift skips to gift-opening screen for testing ──
   const debugPhase =
@@ -323,10 +350,20 @@ export const ExperienceOrchestrator = ({
           startPlaying={activePhase !== "introduction"}
           hasBottomNav={activePhase === "chapters" && normalizedFlowMode === "click-through"}
           showMascot={!characterGif}
+          mascotOpacity={mascotOpacity}
+          onMascotOpacityChange={updateMascotOpacity}
+          onPlayingChange={setIsMusicPlaying}
         />
       )}
       {characterGif && activePhase !== "introduction" && (
-        <CharacterGif {...characterGif} />
+        <CharacterGif
+          {...characterGif}
+          opacity={mascotOpacity}
+          onOpacityChange={updateMascotOpacity}
+          hasBottomNav={activePhase === "chapters" && normalizedFlowMode === "click-through"}
+          hasMusicPlayer={Boolean(musicUrl)}
+          isMusicPlaying={isMusicPlaying}
+        />
       )}
       {activePhase !== "introduction" && (
         <Decorations

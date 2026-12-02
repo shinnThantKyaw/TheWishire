@@ -376,12 +376,12 @@ export const ExperienceStep = ({
       <section className="space-y-3">
         <div className="flex items-center gap-1">
           <h3 className="text-sm font-semibold">
-            {t("Character GIF", "Character GIF")}
+            {t("Background music GIF", "နောက်ခံတီးလုံး GIF")}
           </h3>
-          <FieldHelp title={t("Character GIF", "Character GIF")}>
+          <FieldHelp title={t("Background music GIF", "နောက်ခံတီးလုံး GIF")}>
             {t(
-              "A cute animated character that floats in the corner while they experience the wish. Pick one below, or choose None to leave it off.",
-              "Wish ကိုကြည့်နေစဉ် စာသားတွေနဲ့အတူ လွှင့်ပေါ်နေမယ့် ချစ်စရာ character GIFလေးပါ။ အောက်ကနေရွေးပါ၊ မထည့်ချင်လည်း None ကိုရွေးလို့ရတယ်။",
+              "A cute animated character that floats compactly in the corner while your background music plays. Recipients can also adjust its opacity or hide it anytime so it never blocks content.",
+              "နောက်ခံတီးလုံးဖွင့်နေစဉ် ထောင့်လေးမှာ ချစ်စရာကောင်းအောင် ပေါ်နေမယ့် character GIF လေးပါ။ လက်ခံမယ့်သူက စာတွေမကွယ်အောင် GIF ရဲ့ opacity (အလင်းအမှောင်) ကို စိတ်ကြိုက်ချိန်ညှိနိုင်ပါတယ်။",
             )}
           </FieldHelp>
         </div>

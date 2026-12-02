@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 import { copy } from "@/config/copy";
+import { GifOpacityControl } from "./gif-opacity-control";
 
 interface MusicPlayerProps {
   src: string;
@@ -16,6 +17,11 @@ interface MusicPlayerProps {
    * overlay is configured — two mascots in the corner would clash.
    */
   showMascot?: boolean;
+  /** Controlled opacity (0..1) for the default mascot GIF. */
+  mascotOpacity?: number;
+  onMascotOpacityChange?: (next: number) => void;
+  /** Notify parent when playback toggles so an external character GIF can reflect playing state. */
+  onPlayingChange?: (playing: boolean) => void;
 }
 
 /**
@@ -29,10 +35,22 @@ export const MusicPlayer = ({
   startPlaying = true,
   hasBottomNav = false,
   showMascot = true,
+  mascotOpacity,
+  onMascotOpacityChange,
+  onPlayingChange,
 }: MusicPlayerProps) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [localOpacity, setLocalOpacity] = useState(0.9);
   const hasStartedRef = useRef(false);
+
+  const effectiveOpacity = mascotOpacity ?? localOpacity;
+  const handleOpacityChange = onMascotOpacityChange ?? setLocalOpacity;
+  const hideMascot = Math.round(effectiveOpacity * 100) === 0;
+
+  useEffect(() => {
+    onPlayingChange?.(isPlaying);
+  }, [isPlaying, onPlayingChange]);
 
   // Start playback when startPlaying becomes true
   useEffect(() => {
@@ -92,19 +110,29 @@ export const MusicPlayer = ({
       <AnimatePresence>
         {startPlaying && hasStartedRef.current && (
           <motion.div
-            className={`fixed right-6 z-40 flex flex-col items-center gap-1 ${hasBottomNav ? "bottom-20" : "bottom-6"}`}
+            className={`fixed right-4 sm:right-6 z-40 flex flex-col items-center gap-1 ${hasBottomNav ? "bottom-20" : "bottom-4 sm:bottom-6"}`}
             initial={{ opacity: 0, scale: 0 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0 }}
           >
             {showMascot && (
-              <img
-                src="/gifs/dudu-playing-violin.gif"
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                className="pointer-events-none h-16 w-16 select-none object-contain sm:h-20 sm:w-20"
-              />
+              <div className="flex flex-col items-center">
+                {!hideMascot && (
+                  <img
+                    src="/gifs/dudu-playing-violin.gif"
+                    alt=""
+                    aria-hidden="true"
+                    draggable={false}
+                    style={{ opacity: effectiveOpacity }}
+                    className="pointer-events-none h-14 w-14 select-none object-contain transition-opacity duration-200 sm:h-20 sm:w-20"
+                  />
+                )}
+                <GifOpacityControl
+                  opacity={effectiveOpacity}
+                  onChange={handleOpacityChange}
+                  align="right"
+                />
+              </div>
             )}
             <motion.button
               onClick={toggle}

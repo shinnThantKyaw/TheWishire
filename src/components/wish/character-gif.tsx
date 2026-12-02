@@ -1,46 +1,109 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "motion/react";
 
 import { copy } from "@/config/copy";
 import type { CharacterGifConfig } from "@/types/wish";
+import { GifOpacityControl } from "./gif-opacity-control";
 
-const positionClasses: Record<CharacterGifConfig["position"], string> = {
-  "bottom-left": "bottom-20 left-4 sm:left-8",
-  "bottom-right": "bottom-20 right-4 sm:right-8",
-  "center-bottom": "bottom-20 left-1/2 -translate-x-1/2",
+interface CharacterGifProps extends CharacterGifConfig {
+  /** Controlled opacity (0..1) managed by orchestrator so it persists across phases. */
+  opacity?: number;
+  onOpacityChange?: (next: number) => void;
+  /** Shift up when click-through bottom navigation bar is visible. */
+  hasBottomNav?: boolean;
+  /** Avoid colliding with the bottom-right MusicPlayer toggle when both sit bottom-right. */
+  hasMusicPlayer?: boolean;
+  /** When false (and music is present), keeps the mascot calm instead of bouncing. */
+  isMusicPlaying?: boolean;
+}
+
+const horizontalClasses: Record<CharacterGifConfig["position"], string> = {
+  "bottom-left": "left-3 sm:left-6",
+  "bottom-right": "right-4 sm:right-6",
+  "center-bottom": "left-1/2 -translate-x-1/2",
+};
+
+const popoverAlign: Record<CharacterGifConfig["position"], "left" | "right" | "center"> = {
+  "bottom-left": "left",
+  "bottom-right": "right",
+  "center-bottom": "center",
 };
 
 /**
- * CharacterGif — displays an animated character GIF as a floating overlay.
+ * CharacterGif — displays the animated music-companion GIF as a compact floating overlay.
  *
- * The character gently sways/bounces to add life to the experience.
- * Non-interactive (pointer-events-none) so it doesn't block user taps.
+ * Sized delicately for mobile viewports and paired with a tiny opacity control so the
+ * recipient can fade or hide it at any time without blocking underlying content.
  */
-export const CharacterGif = ({ src, position, alt = copy.characterGif.defaultAlt }: CharacterGifConfig) => {
+export const CharacterGif = ({
+  src,
+  position,
+  alt = copy.characterGif.defaultAlt,
+  opacity,
+  onOpacityChange,
+  hasBottomNav = false,
+  hasMusicPlayer = false,
+  isMusicPlaying = true,
+}: CharacterGifProps) => {
+  const [localOpacity, setLocalOpacity] = useState(0.9);
+  const effectiveOpacity = opacity ?? localOpacity;
+  const handleOpacityChange = onOpacityChange ?? setLocalOpacity;
+
+  const bottomClass =
+    position === "bottom-right" && hasMusicPlayer
+      ? hasBottomNav
+        ? "bottom-36"
+        : "bottom-22"
+      : hasBottomNav
+        ? "bottom-20"
+        : "bottom-4 sm:bottom-6";
+
+  const hidden = Math.round(effectiveOpacity * 100) === 0;
+  const shouldAnimate = !hidden && (!hasMusicPlayer || isMusicPlaying);
+
   return (
     <motion.div
-      className={`pointer-events-none fixed z-30 ${positionClasses[position]}`}
-      initial={{ opacity: 0, y: 30 }}
+      className={`pointer-events-none fixed z-30 flex flex-col items-center ${bottomClass} ${horizontalClasses[position]}`}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.8, duration: 0.6, type: "spring", stiffness: 100 }}
+      transition={{ delay: 0.6, duration: 0.5, type: "spring", stiffness: 120 }}
     >
-      <motion.img
-        src={src}
-        alt={alt}
-        className="h-28 w-28 object-contain sm:h-36 sm:w-36"
-        style={{
-          filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.1))",
-        }}
-        animate={{
-          y: [0, -8, 0, -4, 0],
-          rotate: [-2, 2, -2],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
+      {!hidden && (
+        <motion.img
+          src={src}
+          alt={alt}
+          draggable={false}
+          className="h-14 w-14 select-none object-contain transition-opacity duration-200 sm:h-20 sm:w-20"
+          style={{
+            opacity: effectiveOpacity,
+            filter: "drop-shadow(0 4px 10px rgba(0,0,0,0.1))",
+          }}
+          animate={
+            shouldAnimate
+              ? {
+                  y: [0, -6, 0, -3, 0],
+                  rotate: [-2, 2, -2],
+                }
+              : { y: 0, rotate: 0 }
+          }
+          transition={
+            shouldAnimate
+              ? {
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
+              : { duration: 0.3 }
+          }
+        />
+      )}
+
+      <GifOpacityControl
+        opacity={effectiveOpacity}
+        onChange={handleOpacityChange}
+        align={popoverAlign[position]}
       />
     </motion.div>
   );
