@@ -145,6 +145,7 @@
 **Wave 6 total: ~16–23h**
 
 **Future enhancements (post Wave 6):**
+- **Custom GIF & Message Screens** — allow creators to add extra full-screen moments pairing GIFs (from bundled library, **KLIPY** / **GIPHY** search API since Google shut down Tenor's external API in June 2026, or pasting a `tenor.com` / `.gif` URL) with custom headings, messages, styles (`centered`, `polaroid`, `split`), and flow placement (`before-gift-box` / `after-chapters`). *(Note: initial prototype + Tenor link resolver archived in git commit `bf00754` for reference; swap search route to KLIPY/GIPHY when ready.)*
 - Rich review cards with the recipient's occasion and template name
 - "Verified wish" badge (review linked to a real published wish)
 - Review sorting / filtering on landing (most recent, highest rated)

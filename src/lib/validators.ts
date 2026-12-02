@@ -90,23 +90,6 @@ export const TemplateConfigSchema = z.object({
 // Wish Config Schema
 // ──────────────────────────────────────────────
 
-export const CustomGifScreenSchema = z.object({
-  id: z.string().min(1).max(80),
-  title: z.string().max(120).optional(),
-  message: z.string().max(1000),
-  gifUrl: z
-    .string()
-    .min(1)
-    .max(500)
-    .refine(
-      (val) => val.startsWith("/") || /^https?:\/\//i.test(val),
-      "Invalid GIF URL",
-    ),
-  gifAlt: z.string().max(150).optional(),
-  layout: z.enum(["centered", "split", "polaroid"]),
-  placement: z.enum(["before-gift-box", "after-chapters"]),
-});
-
 export const WishContentSchema = z.object({
   birthdate: z
     .string()
@@ -151,32 +134,6 @@ export const WishContentSchema = z.object({
     )
     .max(20)
     .optional(),
-  musicUrl: z.string().max(500).optional(),
-  characterGif: z
-    .object({
-      src: z.string().min(1).max(500),
-      position: z.enum(["bottom-left", "bottom-right", "center-bottom"]),
-      alt: z.string().max(150).optional(),
-    })
-    .optional(),
-  decorations: z
-    .object({
-      elements: z.array(
-        z.enum([
-          "flowers",
-          "sparkles",
-          "confetti",
-          "balloons",
-          "stars",
-          "hearts",
-          "lanterns",
-          "water-drops",
-        ])
-      ),
-      density: z.enum(["light", "medium", "heavy"]),
-    })
-    .optional(),
-  customScreens: z.array(CustomGifScreenSchema).max(8).optional(),
 });
 
 // ── Experience settings (mirrors src/types/experience.ts) ──

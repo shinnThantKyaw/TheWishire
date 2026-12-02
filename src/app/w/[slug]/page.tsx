@@ -117,7 +117,6 @@ export default async function WishPage({ params, searchParams }: Props) {
         giftConfig={config.settings.giftChapter}
         customCopy={config.customCopy}
         facts={facts}
-        customScreens={config.content.customScreens}
       />
     </>
   );

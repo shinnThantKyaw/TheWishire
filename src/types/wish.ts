@@ -102,21 +102,6 @@ export interface WishContent {
   musicUrl?: string;
   characterGif?: CharacterGifConfig;
   decorations?: DecorationConfig;
-  /** User-created full-screen GIF + message cards placed in the wish flow. */
-  customScreens?: CustomGifScreen[];
-}
-
-export type CustomScreenLayout = "centered" | "split" | "polaroid";
-export type CustomScreenPlacement = "before-gift-box" | "after-chapters";
-
-export interface CustomGifScreen {
-  id: string;
-  title?: string;
-  message: string;
-  gifUrl: string;
-  gifAlt?: string;
-  layout: CustomScreenLayout;
-  placement: CustomScreenPlacement;
 }
 
 export interface CharacterGifConfig {

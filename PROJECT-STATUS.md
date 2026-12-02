@@ -51,6 +51,7 @@ A web app that lets non-technical people create personalized interactive surpris
 - Theme toggle (dark styles exist, unreachable — no `.dark` class setter)
 - Logout button (no `signOut` in codebase)
 - Facts chapter consumes `content.birthdate` (collected, unused)
+- **Custom GIF & Message Screens** — extra creator-built full-screen moments pairing GIFs (bundled library + **KLIPY**/**GIPHY** search API + `tenor.com`/direct `.gif` link pasting; Google retired Tenor's external API in June 2026). *(Prototype archived in git commit `bf00754`.)*
 - More templates (only `birthday-classic`), music/poem library growth
 - Lint debt in legacy recipient components
 

@@ -164,60 +164,34 @@ export const useExperienceState = (
   /** Phases with nothing to show this run (e.g. fun-facts without a
    *  birthdate) — next/back step over them like they don't exist. */
   hiddenPhases: readonly ExperiencePhase[] = [],
-  /** Custom GIF/message screens are opt-in: skipped by default unless enabled. */
-  enabledCustomPhases: { before?: boolean; after?: boolean } = {},
 ) => {
   const [phase, setPhase] = useState<ExperiencePhase>("introduction");
   const [chapterIndex, setChapterIndex] = useState<ChapterIndex>(0);
   const [giftSubScreen, setGiftSubScreen] = useState<GiftSubScreen>("challenge");
 
-  const effectiveHidden = useMemo(() => {
-    const set = new Set<ExperiencePhase>(hiddenPhases);
-    if (!enabledCustomPhases.before) set.add("custom-before");
-    if (!enabledCustomPhases.after) set.add("custom-after");
-    return set;
-  }, [hiddenPhases, enabledCustomPhases.before, enabledCustomPhases.after]);
-
-  const nextVisibleFrom = useCallback(
-    (from: ExperiencePhase): ExperiencePhase | null => {
-      let candidate = getNextPhase(from);
-      let guard = 0;
-      while (candidate && effectiveHidden.has(candidate) && guard++ < 15) {
-        candidate = getNextPhase(candidate);
-      }
-      return candidate && !effectiveHidden.has(candidate) ? candidate : null;
-    },
-    [effectiveHidden],
-  );
-
-  const prevVisibleFrom = useCallback(
-    (from: ExperiencePhase): ExperiencePhase | null => {
-      let candidate = getPrevPhase(from);
-      let guard = 0;
-      while (candidate && effectiveHidden.has(candidate) && guard++ < 15) {
-        candidate = getPrevPhase(candidate);
-      }
-      return candidate && !effectiveHidden.has(candidate) ? candidate : null;
-    },
-    [effectiveHidden],
-  );
-
   const next = useCallback(() => {
     if (phase === "chapters") {
-      // Within chapters phase, advance to next active chapter or next visible phase
+      // Within chapters phase, advance to next active chapter or closing
       const nextIdx = nextActiveChapter(chapterIndex, skippedChapters);
       if (nextIdx !== null) {
         setChapterIndex(nextIdx);
         setGiftSubScreen("challenge"); // Reset gift sub-screen for new chapter
       } else {
-        const nextPhase = nextVisibleFrom("chapters");
-        if (nextPhase) setPhase(nextPhase);
+        // Last chapter done → closing
+        setPhase("closing");
       }
     } else {
-      const nextPhase = nextVisibleFrom(phase);
-      if (nextPhase) setPhase(nextPhase);
+      // Advance to next visible phase (hidden ones are stepped over)
+      let nextPhase = getNextPhase(phase);
+      let guard = 0;
+      while (nextPhase && hiddenPhases.includes(nextPhase) && guard++ < 10) {
+        nextPhase = getNextPhase(nextPhase);
+      }
+      if (nextPhase && !hiddenPhases.includes(nextPhase)) {
+        setPhase(nextPhase);
+      }
     }
-  }, [phase, chapterIndex, skippedChapters, nextVisibleFrom]);
+  }, [phase, chapterIndex, skippedChapters, hiddenPhases]);
 
   const back = useCallback(() => {
     if (phase === "chapters") {
@@ -225,12 +199,16 @@ export const useExperienceState = (
       if (prevIdx !== null) {
         setChapterIndex(prevIdx);
       } else {
-        const prevPhase = prevVisibleFrom("chapters");
-        if (prevPhase) setPhase(prevPhase);
+        // First chapter → go back to gift-opening
+        setPhase("gift-opening");
       }
     } else {
-      const prevPhase = prevVisibleFrom(phase);
-      if (prevPhase) {
+      let prevPhase = getPrevPhase(phase);
+      let guard = 0;
+      while (prevPhase && hiddenPhases.includes(prevPhase) && guard++ < 10) {
+        prevPhase = getPrevPhase(prevPhase);
+      }
+      if (prevPhase && !hiddenPhases.includes(prevPhase)) {
         setPhase(prevPhase);
         // If going back to chapters, reset to last chapter
         if (prevPhase === "chapters") {
@@ -238,7 +216,7 @@ export const useExperienceState = (
         }
       }
     }
-  }, [phase, chapterIndex, skippedChapters, prevVisibleFrom]);
+  }, [phase, chapterIndex, skippedChapters, hiddenPhases]);
 
   const goToPhase = useCallback((target: ExperiencePhase) => {
     setPhase(target);
