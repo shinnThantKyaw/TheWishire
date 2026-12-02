@@ -161,6 +161,9 @@ export const useExperienceState = (
   /** Chapter indexes with no content this run (e.g. poem-less wishes) —
    *  next/back/progress skip them entirely. */
   skippedChapters: readonly ChapterIndex[] = [],
+  /** Phases with nothing to show this run (e.g. fun-facts without a
+   *  birthdate) — next/back step over them like they don't exist. */
+  hiddenPhases: readonly ExperiencePhase[] = [],
 ) => {
   const [phase, setPhase] = useState<ExperiencePhase>("introduction");
   const [chapterIndex, setChapterIndex] = useState<ChapterIndex>(0);
@@ -178,13 +181,17 @@ export const useExperienceState = (
         setPhase("closing");
       }
     } else {
-      // Advance to next phase
-      const nextPhase = getNextPhase(phase);
-      if (nextPhase) {
+      // Advance to next visible phase (hidden ones are stepped over)
+      let nextPhase = getNextPhase(phase);
+      let guard = 0;
+      while (nextPhase && hiddenPhases.includes(nextPhase) && guard++ < 10) {
+        nextPhase = getNextPhase(nextPhase);
+      }
+      if (nextPhase && !hiddenPhases.includes(nextPhase)) {
         setPhase(nextPhase);
       }
     }
-  }, [phase, chapterIndex, skippedChapters]);
+  }, [phase, chapterIndex, skippedChapters, hiddenPhases]);
 
   const back = useCallback(() => {
     if (phase === "chapters") {
@@ -196,8 +203,12 @@ export const useExperienceState = (
         setPhase("gift-opening");
       }
     } else {
-      const prevPhase = getPrevPhase(phase);
-      if (prevPhase) {
+      let prevPhase = getPrevPhase(phase);
+      let guard = 0;
+      while (prevPhase && hiddenPhases.includes(prevPhase) && guard++ < 10) {
+        prevPhase = getPrevPhase(prevPhase);
+      }
+      if (prevPhase && !hiddenPhases.includes(prevPhase)) {
         setPhase(prevPhase);
         // If going back to chapters, reset to last chapter
         if (prevPhase === "chapters") {
@@ -205,7 +216,7 @@ export const useExperienceState = (
         }
       }
     }
-  }, [phase, chapterIndex, skippedChapters]);
+  }, [phase, chapterIndex, skippedChapters, hiddenPhases]);
 
   const goToPhase = useCallback((target: ExperiencePhase) => {
     setPhase(target);

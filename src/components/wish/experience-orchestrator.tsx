@@ -15,6 +15,10 @@ import { StartScreen } from "./screens/start-screen";
 import { GiftOpeningScreen } from "./screens/gift-opening-screen";
 import { ClosingScreen } from "./screens/closing-screen";
 
+// ── Stages ──
+import { FancyFactsStage } from "./stages/fancy-facts-stage";
+import type { FactItem } from "@/lib/fun-facts";
+
 // ── Modes ──
 import { ClickThrough } from "./modes/click-through";
 import { ScrollMode } from "./modes/scroll-mode";
@@ -58,6 +62,8 @@ interface ExperienceOrchestratorProps {
   giftConfig?: GiftChapterConfig;
   /** Per-wish custom copy overrides. */
   customCopy?: WishCustomCopy;
+  /** Birthdate-derived fun facts; empty/absent hides the facts screen. */
+  facts?: FactItem[];
 }
 
 // ─── Theme Helpers ──────────────────────────────────────
@@ -112,6 +118,7 @@ export const ExperienceOrchestrator = ({
   gateType,
   giftConfig,
   customCopy,
+  facts,
 }: ExperienceOrchestratorProps) => {
   // Normalize legacy flowMode values ("buttons" → "click-through", "tap-to-reveal" → "interactive")
   const normalizedFlowMode = normalizeFlowMode(flowMode);
@@ -123,7 +130,13 @@ export const ExperienceOrchestrator = ({
     return hasPoem ? [] : [POEM_CHAPTER_INDEX];
   }, [stages]);
 
-  const { state, actions } = useExperienceState(normalizedFlowMode, skippedChapters);
+  // No birthdate → no fun facts → the facts phase never exists this run.
+  const hiddenPhases = useMemo(
+    () => (facts && facts.length > 0 ? [] : (["facts"] as const)),
+    [facts],
+  );
+
+  const { state, actions } = useExperienceState(normalizedFlowMode, skippedChapters, hiddenPhases);
   const primaryColor = theme.colors.primary;
 
   // ── DEBUG: ?debug=gift skips to gift-opening screen for testing ──
@@ -180,6 +193,16 @@ export const ExperienceOrchestrator = ({
             secondaryColor={theme.colors.secondary}
             backgroundColor={theme.colors.background}
             foregroundColor={theme.colors.foreground}
+          />
+        );
+
+      case "facts":
+        return (
+          <FancyFactsStage
+            facts={facts}
+            flowMode={normalizedFlowMode}
+            onAdvance={actions.next}
+            onBack={actions.back}
           />
         );
 
@@ -299,6 +322,7 @@ export const ExperienceOrchestrator = ({
           src={musicUrl}
           startPlaying={activePhase !== "introduction"}
           hasBottomNav={activePhase === "chapters" && normalizedFlowMode === "click-through"}
+          showMascot={!characterGif}
         />
       )}
       {characterGif && activePhase !== "introduction" && (

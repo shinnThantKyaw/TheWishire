@@ -11,6 +11,11 @@ interface MusicPlayerProps {
   startPlaying?: boolean;
   /** Shift button up when bottom navigation bar is visible. */
   hasBottomNav?: boolean;
+  /**
+   * Show the violin mascot above the toggle. Off when a character GIF
+   * overlay is configured — two mascots in the corner would clash.
+   */
+  showMascot?: boolean;
 }
 
 /**
@@ -23,6 +28,7 @@ export const MusicPlayer = ({
   src,
   startPlaying = true,
   hasBottomNav = false,
+  showMascot = true,
 }: MusicPlayerProps) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -85,32 +91,45 @@ export const MusicPlayer = ({
 
       <AnimatePresence>
         {startPlaying && hasStartedRef.current && (
-          <motion.button
-            onClick={toggle}
-            className={`fixed right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full shadow-lg backdrop-blur-sm ${hasBottomNav ? "bottom-20" : "bottom-6"}`}
-            style={{
-              backgroundColor: "rgba(255,255,255,0.85)",
-              border: "1px solid rgba(233,30,99,0.2)",
-            }}
+          <motion.div
+            className={`fixed right-6 z-40 flex flex-col items-center gap-1 ${hasBottomNav ? "bottom-20" : "bottom-6"}`}
             initial={{ opacity: 0, scale: 0 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0 }}
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            aria-label={isPlaying ? copy.music.mute : copy.music.play}
           >
-            {isPlaying ? (
-              <motion.span
-                className="text-xl"
-                animate={{ rotate: [0, 10, -10, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-              >
-                🎵
-              </motion.span>
-            ) : (
-              <span className="text-xl opacity-50">🔇</span>
+            {showMascot && (
+              <img
+                src="/gifs/dudu-playing-violin.gif"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="pointer-events-none h-16 w-16 select-none object-contain sm:h-20 sm:w-20"
+              />
             )}
-          </motion.button>
+            <motion.button
+              onClick={toggle}
+              className="flex h-12 w-12 items-center justify-center rounded-full shadow-lg backdrop-blur-sm"
+              style={{
+                backgroundColor: "rgba(255,255,255,0.85)",
+                border: "1px solid rgba(233,30,99,0.2)",
+              }}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              aria-label={isPlaying ? copy.music.mute : copy.music.play}
+            >
+              {isPlaying ? (
+                <motion.span
+                  className="text-xl"
+                  animate={{ rotate: [0, 10, -10, 0] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  🎵
+                </motion.span>
+              ) : (
+                <span className="text-xl opacity-50">🔇</span>
+              )}
+            </motion.button>
+          </motion.div>
         )}
       </AnimatePresence>
     </>

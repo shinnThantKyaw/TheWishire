@@ -6,6 +6,7 @@ import { mergeWishWithTemplate } from "@/lib/wish-merge";
 import { ExperienceOrchestrator } from "@/components/wish/experience-orchestrator";
 import { TemplateDemo, DEMO_PREFIX } from "@/components/wish/template-demo";
 import { copy, interpolate } from "@/config/copy";
+import { computeFunFacts } from "@/lib/fun-facts";
 import type { WishConfig } from "@/types/wish";
 import type { Metadata } from "next";
 
@@ -87,6 +88,9 @@ export default async function WishPage({ params, searchParams }: Props) {
   // Merge template structure with wish content into render-ready stages
   const stages = mergeWishWithTemplate(config, template, wish.media);
 
+  // Birthdate fun facts (zodiac, birthstone, …) — [] hides the facts screen
+  const facts = computeFunFacts(config.content.birthdate);
+
   return (
     <>
       {isPreview && (
@@ -110,9 +114,9 @@ export default async function WishPage({ params, searchParams }: Props) {
         characterGif={config.content.characterGif}
         decorations={config.content.decorations}
         startAction={config.settings.startAction}
-        gateType={config.settings.gateType}
         giftConfig={config.settings.giftChapter}
         customCopy={config.customCopy}
+        facts={facts}
       />
     </>
   );

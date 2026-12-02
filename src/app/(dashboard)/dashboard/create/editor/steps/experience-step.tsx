@@ -5,7 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { copy } from "@/config/copy";
+import { CHARACTER_GIFS } from "@/config/character-gifs";
+import { cn } from "@/lib/utils";
 import type { StartAction } from "@/types/experience";
+import type { CharacterGifConfig } from "@/types/wish";
 import { FieldHelp } from "../field-help";
 import { StepHeader } from "../step-header";
 import { useBuilderText } from "@/lib/builder-text";
@@ -31,13 +34,6 @@ const FLOW_MODES = [
     hintEn: "Interactive icons — tap to open any chapter you want",
     hintMy: "သက်ဆိုင်ရာသင်္ကေတလေးတွေ ရှိနေမယ်။ ကိုယ်ကြည့်ချင်တဲ့ သင်္ကေတကို နှိပ်ပြီးကြည့်လို့ရ။",
   },
-] as const;
-
-const GATE_TYPES = [
-  { value: "padlock", labelEn: "Padlock", labelMy: "သော့ခတ်ထားမည် (Padlock)" },
-  { value: "ribbon", labelEn: "Ribbon", labelMy: "ဖဲကြိုးချည်ထားမည် (Ribbon)" },
-  { value: "wax-seal", labelEn: "Wax seal", labelMy: "ဖယောင်းတံဆိပ်ခတ်ထားမည် (Wax seal)" },
-  { value: "chain", labelEn: "Chain", labelMy: "သံကြိုးခတ်ထားမည် (Chain)" },
 ] as const;
 
 const DECORATION_ELEMENTS = [
@@ -197,34 +193,6 @@ export const ExperienceStep = ({
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {/* ── Gate ─────────────────────────────────── */}
-        <section className="space-y-2">
-          <div className="flex items-center gap-1">
-            <h3 className="text-sm font-semibold">{t("Entry gate", "အဖွင့်ဂိတ် (Entry Gate)")}</h3>
-            <FieldHelp title={t("Entry gate", "အဖွင့်ဂိတ် (Entry Gate)")}>
-              {t(
-                "A playful entrance animation the recipient unlocks to begin their experience — like unlocking a padlock or cutting a ribbon.",
-                "Wish ကို ဖွင့်ကြည့်ဖို့အတွက် လက်ခံရရှိသူက ဖြတ်ကျော်ရမယ့် ဂိတ်လေးပါ။ ဥပမာ-ဖဲကြိုးဖြတ်လိုက်တာမျိူး၊ ခလုပ်လေးနှိပ်လိုက်တာမျိုး။ပုံမှာကြည့်ပါ။",
-              )}
-            </FieldHelp>
-          </div>
-          <Select
-            value={settings.gateType ?? "padlock"}
-            onChange={(e) =>
-              updateSettings({
-                gateType: e.target.value as (typeof GATE_TYPES)[number]["value"],
-              })
-            }
-            aria-label="Entry gate type"
-          >
-            {GATE_TYPES.map((g) => (
-              <option key={g.value} value={g.value}>
-                {t(g.labelEn, g.labelMy)}
-              </option>
-            ))}
-          </Select>
-        </section>
-
         {/* ── Celebration Cake ──────────────────────── */}
         <section className="space-y-3">
           <div className="flex items-center justify-between gap-3">
@@ -400,6 +368,109 @@ export const ExperienceStep = ({
                 )}
               </p>
             )}
+          </div>
+        )}
+      </section>
+
+      {/* ── Character GIF ──────────────────────────── */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-1">
+          <h3 className="text-sm font-semibold">
+            {t("Character GIF", "Character GIF")}
+          </h3>
+          <FieldHelp title={t("Character GIF", "Character GIF")}>
+            {t(
+              "A cute animated character that floats in the corner while they experience the wish. Pick one below, or choose None to leave it off.",
+              "Wish ကိုကြည့်နေစဉ် စာသားတွေနဲ့အတူ လွှင့်ပေါ်နေမယ့် ချစ်စရာ character GIFလေးပါ။ အောက်ကနေရွေးပါ၊ မထည့်ချင်လည်း None ကိုရွေးလို့ရတယ်။",
+            )}
+          </FieldHelp>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <button
+            type="button"
+            onClick={() =>
+              updateConfig({ content: { ...content, characterGif: undefined } })
+            }
+            className={cn(
+              "flex aspect-square flex-col items-center justify-center rounded-lg border-2 p-2 text-xs text-muted-foreground hover:border-pink-300",
+              !content.characterGif &&
+                "border-pink-500 bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400",
+            )}
+          >
+            {t("None", "မပါ")}
+          </button>
+          {CHARACTER_GIFS.map((gif) => {
+            const active = content.characterGif?.src === gif.src;
+            return (
+              <button
+                key={gif.id}
+                type="button"
+                title={gif.title}
+                onClick={() =>
+                  updateConfig({
+                    content: {
+                      ...content,
+                      characterGif: {
+                        src: gif.src,
+                        position: content.characterGif?.position ?? "bottom-left",
+                        alt: gif.title,
+                      },
+                    },
+                  })
+                }
+                className={cn(
+                  "overflow-hidden rounded-lg border-2 p-1 hover:border-pink-300",
+                  active && "border-pink-500 ring-1 ring-pink-500",
+                )}
+              >
+                <img
+                  src={gif.src}
+                  alt={gif.title}
+                  loading="lazy"
+                  className="aspect-square w-full object-contain"
+                />
+                <span className="mt-1 block truncate text-[10px] text-muted-foreground">
+                  {gif.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {content.characterGif && (
+          <div className="flex items-center gap-2">
+            <Label htmlFor="character-gif-position" className="text-xs font-medium">
+              {t("Position", "နေရာ")}
+            </Label>
+            <Select
+              value={content.characterGif.position}
+              onChange={(e) => {
+                const current = content.characterGif;
+                if (!current) return;
+                updateConfig({
+                  content: {
+                    ...content,
+                    characterGif: {
+                      ...current,
+                      position: e.target.value as CharacterGifConfig["position"],
+                    },
+                  },
+                });
+              }}
+              aria-label="Character GIF position"
+              className="w-48"
+            >
+              <option value="bottom-left">
+                {t("Bottom left", "အောက်ဘယ်ဘက်")}
+              </option>
+              <option value="bottom-right">
+                {t("Bottom right", "အောက်ညာဘက်")}
+              </option>
+              <option value="center-bottom">
+                {t("Bottom center", "အောက်လယ်")}
+              </option>
+            </Select>
           </div>
         )}
       </section>

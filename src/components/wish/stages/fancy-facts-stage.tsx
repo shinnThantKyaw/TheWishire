@@ -5,11 +5,19 @@ import { StageContainer, StaggeredContainer, RevealChild } from "../stage-contai
 import { copy } from "@/config/copy";
 import type { AnimationConfig } from "@/types/template";
 import type { FlowMode } from "@/types/wish";
+import type { FactItem } from "@/lib/fun-facts";
 
 interface FancyFactsStageProps {
   flowMode?: FlowMode;
   animation?: AnimationConfig;
   onAdvance: () => void;
+  /** Back navigation — shown as a secondary button when provided. */
+  onBack?: () => void;
+  /**
+   * Birthdate-derived facts from computeFunFacts(). Falls back to the
+   * static sample set for the legacy stage-based flow.
+   */
+  facts?: FactItem[];
 }
 
 /** Design tokens (emoji, accent color, card gradient) keyed by fact id. */
@@ -54,8 +62,11 @@ export const FancyFactsStage = ({
   flowMode = "scroll",
   animation,
   onAdvance,
+  onBack,
+  facts,
 }: FancyFactsStageProps) => {
   const isButtonMode = flowMode === "buttons";
+  const factItems = facts && facts.length > 0 ? facts : copy.facts.sample;
 
   return (
     <StageContainer animation={animation} className="flex-col px-4 sm:px-6">
@@ -86,7 +97,7 @@ export const FancyFactsStage = ({
 
         {/* Facts grid */}
         <StaggeredContainer className="grid gap-4 sm:grid-cols-2" staggerDelay={0.1}>
-          {copy.facts.sample.map((fact, index) => (
+          {factItems.map((fact, index) => (
             <RevealChild key={fact.id}>
               <motion.div
                 className="group relative overflow-hidden rounded-2xl p-6"
@@ -145,14 +156,28 @@ export const FancyFactsStage = ({
           ))}
         </StaggeredContainer>
 
-        {/* Continue button */}
+        {/* Navigation buttons */}
         {!isButtonMode && (
           <motion.div
-            className="mt-10 text-center"
+            className="mt-10 flex flex-wrap items-center justify-center gap-3"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8 }}
           >
+            {onBack && (
+              <motion.button
+                onClick={onBack}
+                className="rounded-full border px-6 py-3.5 text-sm font-semibold"
+                style={{
+                  borderColor: "color-mix(in srgb, var(--wish-foreground, #1A1A2E) 25%, transparent)",
+                  color: "var(--wish-foreground, #1A1A2E)",
+                }}
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                ← {copy.navigation.back}
+              </motion.button>
+            )}
             <motion.button
               onClick={onAdvance}
               className="relative overflow-hidden rounded-full px-10 py-3.5 text-sm font-semibold text-white shadow-lg"

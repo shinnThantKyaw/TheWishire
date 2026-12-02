@@ -5,10 +5,11 @@
 export type ExperiencePhase =
   | "introduction" // Screen 1: Introduction + Unlock (context + ribbon cut)
   | "start" // Screen 2: Are You Ready?
-  | "gift-reveal" // Screen 3: Gift Box appears
-  | "gift-opening" // Screen 4: Box opens + materials launch
-  | "chapters" // Screens 5-9: The main content experience
-  | "closing"; // Screen 10: Final thank you + CTAs
+  | "facts" // Screen 3: Birthdate fun facts (skipped when no birthdate)
+  | "gift-reveal" // Gift Box appears
+  | "gift-opening" // Box opens + materials launch
+  | "chapters" // The main content experience
+  | "closing"; // Final thank you + CTAs
 
 /** The 6 chapters within the "chapters" phase (screens 6-11). */
 export type ChapterIndex = 0 | 1 | 2 | 3 | 4 | 5;
@@ -151,6 +152,7 @@ export interface MaterialItem {
 export const PHASE_ORDER: ExperiencePhase[] = [
   "introduction",
   "start",
+  "facts",
   "gift-opening",
   "chapters",
   "closing",
