@@ -6,9 +6,8 @@ import { Move, X } from "lucide-react";
 
 import { copy } from "@/config/copy";
 
-const HINT_STORAGE_KEY = "wishire-gif-move-hint-dismissed";
-const HINT_SHOW_DELAY_MS = 900;
-const HINT_AUTO_HIDE_MS = 8000;
+const HINT_STORAGE_KEY = "wishire-gif-move-hint-dismissed-v1";
+const HINT_SHOW_DELAY_MS = 450;
 
 interface DraggableMascotGifProps {
   src: string;
@@ -37,8 +36,9 @@ const TAIL_ALIGN: Record<"left" | "right" | "center", string> = {
 
 /**
  * DraggableMascotGif — shared floating, viewport-constrained draggable GIF
- * with a gentle first-visit speech bubble letting recipients know they can
- * move it anywhere on the screen.
+ * with an interactive speech-bubble callout letting recipients know they can
+ * move it anywhere on the screen. Dismisses as soon as the recipient drags
+ * the GIF or taps close.
  */
 export const DraggableMascotGif = ({
   src,
@@ -68,18 +68,11 @@ export const DraggableMascotGif = ({
     }
 
     const showTimer = setTimeout(() => setShowHint(true), HINT_SHOW_DELAY_MS);
-    const hideTimer = setTimeout(() => {
-      dismissHint();
-    }, HINT_SHOW_DELAY_MS + HINT_AUTO_HIDE_MS);
-
-    return () => {
-      clearTimeout(showTimer);
-      clearTimeout(hideTimer);
-    };
+    return () => clearTimeout(showTimer);
   }, []);
 
   return (
-    <div ref={boundsRef} className="pointer-events-none fixed inset-3 z-30">
+    <div ref={boundsRef} className="pointer-events-none fixed inset-3 z-[45]">
       <motion.div
         drag
         dragConstraints={boundsRef}
@@ -94,7 +87,7 @@ export const DraggableMascotGif = ({
         className={`pointer-events-auto fixed cursor-grab touch-none select-none active:cursor-grabbing ${positionClass}`}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.5, type: "spring", stiffness: 120 }}
+        transition={{ delay: 0.4, duration: 0.45, type: "spring", stiffness: 130 }}
       >
         {/* Onboarding speech-bubble callout */}
         <AnimatePresence>
@@ -106,17 +99,21 @@ export const DraggableMascotGif = ({
               exit={{ opacity: 0, y: 4, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 260, damping: 22 }}
               onPointerDown={(e) => e.stopPropagation()}
-              className={`absolute bottom-full mb-2.5 w-56 rounded-2xl border border-pink-200/90 bg-white/95 px-3 py-2.5 text-left text-slate-800 shadow-lg backdrop-blur-md sm:w-64 ${BUBBLE_ALIGN[align]}`}
+              className={`absolute bottom-full mb-3 w-60 rounded-2xl border border-rose-200/90 bg-white/95 px-3.5 py-3 text-left text-slate-800 shadow-[0_12px_32px_-8px_rgba(244,63,94,0.3)] backdrop-blur-md sm:w-64 ${BUBBLE_ALIGN[align]}`}
             >
-              <div className="flex items-start gap-2">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pink-100 text-rose-600">
-                  <Move className="h-3 w-3" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="text-[11px] font-semibold tracking-tight text-rose-600">
+              <div className="flex items-start gap-2.5">
+                <motion.span
+                  animate={{ x: [0, 2, -2, 0] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                  className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600"
+                >
+                  <Move className="h-3.5 w-3.5" aria-hidden />
+                </motion.span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-xs font-bold tracking-tight text-rose-600">
                     {copy.characterGif.dragHintTitle}
                   </p>
-                  <p className="text-xs leading-snug text-slate-700">
+                  <p className="text-xs leading-relaxed text-slate-700">
                     {copy.characterGif.dragHintBody}
                   </p>
                 </div>
@@ -124,15 +121,15 @@ export const DraggableMascotGif = ({
                   type="button"
                   onClick={dismissHint}
                   aria-label={copy.characterGif.dismissHintAria}
-                  className="-mr-1 -mt-0.5 rounded-full p-1 text-slate-400 transition-colors hover:bg-pink-50 hover:text-slate-700"
+                  className="-mr-1.5 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-rose-50 hover:text-slate-700"
                 >
-                  <X className="h-3.5 w-3.5" aria-hidden />
+                  <X className="h-4 w-4" aria-hidden />
                 </button>
               </div>
               {/* Speech-bubble pointer tail */}
               <span
                 aria-hidden
-                className={`absolute -bottom-1.5 h-3 w-3 rotate-45 border-b border-r border-pink-200/90 bg-white/95 ${TAIL_ALIGN[align]}`}
+                className={`absolute -bottom-1.5 h-3 w-3 rotate-45 border-b border-r border-rose-200/90 bg-white/95 ${TAIL_ALIGN[align]}`}
               />
             </motion.div>
           )}
