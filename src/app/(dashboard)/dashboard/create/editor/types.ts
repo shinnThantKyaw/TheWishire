@@ -37,6 +37,7 @@ export type StepId =
   | "timeline"
   | "gift"
   | "experience"
+  | "custom-screens"
   | "messages"
   | "publish";
 
@@ -54,6 +55,7 @@ export const STEPS: StepMeta[] = [
   { id: "timeline", label: "Timeline" },
   { id: "gift", label: "Gift" },
   { id: "experience", label: "Experience" },
+  { id: "custom-screens", label: "Custom Screens" },
   { id: "messages", label: "Messages" },
   { id: "publish", label: "Publish" },
 ];

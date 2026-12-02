@@ -1,17 +1,25 @@
 "use client";
 
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
 import { useExperienceState } from "@/lib/experience-state";
 import { normalizeFlowMode, POEM_CHAPTER_INDEX } from "@/types/experience";
 import type { ChapterIndex, FlowMode, GateType, StartAction } from "@/types/experience";
 import type { ThemeConfig } from "@/types/template";
-import type { MergedStage, GiftChapterConfig, CharacterGifConfig, DecorationConfig, WishCustomCopy } from "@/types/wish";
+import type {
+  MergedStage,
+  GiftChapterConfig,
+  CharacterGifConfig,
+  DecorationConfig,
+  WishCustomCopy,
+  CustomGifScreen,
+} from "@/types/wish";
 
 // ── Screens ──
 import { IntroductionScreen } from "./screens/introduction-screen";
 import { StartScreen } from "./screens/start-screen";
+import { CustomGifScreenView } from "./screens/custom-gif-screen";
 import { GiftOpeningScreen } from "./screens/gift-opening-screen";
 import { ClosingScreen } from "./screens/closing-screen";
 
@@ -64,6 +72,8 @@ interface ExperienceOrchestratorProps {
   customCopy?: WishCustomCopy;
   /** Birthdate-derived fun facts; empty/absent hides the facts screen. */
   facts?: FactItem[];
+  /** Creator's custom GIF + message full screens. */
+  customScreens?: CustomGifScreen[];
 }
 
 // ─── Theme Helpers ──────────────────────────────────────
@@ -119,9 +129,28 @@ export const ExperienceOrchestrator = ({
   giftConfig,
   customCopy,
   facts,
+  customScreens,
 }: ExperienceOrchestratorProps) => {
   // Normalize legacy flowMode values ("buttons" → "click-through", "tap-to-reveal" → "interactive")
   const normalizedFlowMode = normalizeFlowMode(flowMode);
+
+  const beforeScreens = useMemo(
+    () =>
+      (customScreens ?? []).filter(
+        (s) => s.placement === "before-gift-box" && s.gifUrl.trim().length > 0,
+      ),
+    [customScreens],
+  );
+  const afterScreens = useMemo(
+    () =>
+      (customScreens ?? []).filter(
+        (s) => s.placement === "after-chapters" && s.gifUrl.trim().length > 0,
+      ),
+    [customScreens],
+  );
+
+  const [customBeforeIdx, setCustomBeforeIdx] = useState(0);
+  const [customAfterIdx, setCustomAfterIdx] = useState(0);
 
   // No poem picked → the poem chapter doesn't exist for this run: nav,
   // progress, and render modes all skip it instead of showing an empty state.
@@ -136,7 +165,20 @@ export const ExperienceOrchestrator = ({
     [facts],
   );
 
-  const { state, actions } = useExperienceState(normalizedFlowMode, skippedChapters, hiddenPhases);
+  const enabledCustomPhases = useMemo(
+    () => ({
+      before: beforeScreens.length > 0,
+      after: afterScreens.length > 0,
+    }),
+    [beforeScreens.length, afterScreens.length],
+  );
+
+  const { state, actions } = useExperienceState(
+    normalizedFlowMode,
+    skippedChapters,
+    hiddenPhases,
+    enabledCustomPhases,
+  );
   const primaryColor = theme.colors.primary;
 
   // ── DEBUG: ?debug=gift skips to gift-opening screen for testing ──
@@ -187,7 +229,10 @@ export const ExperienceOrchestrator = ({
             recipientNickname={recipientNickname}
             startAction={resolvedStartAction}
             customGreeting={customCopy?.startGreeting}
-            onNext={actions.next}
+            onNext={() => {
+              setCustomBeforeIdx(0);
+              actions.next();
+            }}
             onBack={actions.back}
             primaryColor={theme.colors.primary}
             secondaryColor={theme.colors.secondary}
@@ -201,16 +246,58 @@ export const ExperienceOrchestrator = ({
           <FancyFactsStage
             facts={facts}
             flowMode={normalizedFlowMode}
-            onAdvance={actions.next}
+            onAdvance={() => {
+              setCustomBeforeIdx(0);
+              actions.next();
+            }}
             onBack={actions.back}
           />
         );
+
+      case "custom-before": {
+        const screen = beforeScreens[customBeforeIdx] ?? beforeScreens[0];
+        if (!screen) return null;
+        return (
+          <CustomGifScreenView
+            screen={screen}
+            recipientName={recipientName}
+            senderName={senderName}
+            recipientNickname={recipientNickname}
+            senderNickname={senderNickname}
+            index={customBeforeIdx}
+            total={beforeScreens.length}
+            onNext={() => {
+              if (customBeforeIdx < beforeScreens.length - 1) {
+                setCustomBeforeIdx((i) => i + 1);
+              } else {
+                actions.next();
+              }
+            }}
+            onBack={() => {
+              if (customBeforeIdx > 0) {
+                setCustomBeforeIdx((i) => i - 1);
+              } else {
+                actions.back();
+              }
+            }}
+            primaryColor={theme.colors.primary}
+            secondaryColor={theme.colors.secondary}
+            backgroundColor={theme.colors.background}
+            foregroundColor={theme.colors.foreground}
+          />
+        );
+      }
 
       case "gift-opening":
         return (
           <GiftOpeningScreen
             onNext={actions.next}
-            onBack={actions.back}
+            onBack={() => {
+              if (beforeScreens.length > 0) {
+                setCustomBeforeIdx(beforeScreens.length - 1);
+              }
+              actions.back();
+            }}
             recipientName={recipientName}
             recipientNickname={recipientNickname}
             occasion={occasion}
@@ -241,7 +328,10 @@ export const ExperienceOrchestrator = ({
                 recipientNickname={recipientNickname}
                 senderNickname={senderNickname}
                 primaryColor={primaryColor}
-                onNext={actions.next}
+                onNext={() => {
+                  setCustomAfterIdx(0);
+                  actions.next();
+                }}
                 onBack={actions.back}
                 onNextGiftSubScreen={actions.nextGiftSubScreen}
               />
@@ -260,7 +350,10 @@ export const ExperienceOrchestrator = ({
                 giftSubScreen={state.giftSubScreen}
                 onNextGiftSubScreen={actions.nextGiftSubScreen}
                 onSectionVisible={actions.observeChapter}
-                onComplete={actions.next}
+                onComplete={() => {
+                  setCustomAfterIdx(0);
+                  actions.next();
+                }}
               />
             );
           case "interactive":
@@ -277,11 +370,52 @@ export const ExperienceOrchestrator = ({
                 giftSubScreen={state.giftSubScreen}
                 onNextGiftSubScreen={actions.nextGiftSubScreen}
                 observeChapter={actions.observeChapter}
-                onComplete={() => actions.goToPhase("closing")}
+                onComplete={() => {
+                  if (afterScreens.length > 0) {
+                    setCustomAfterIdx(0);
+                    actions.goToPhase("custom-after");
+                  } else {
+                    actions.goToPhase("closing");
+                  }
+                }}
               />
             );
         }
         break;
+
+      case "custom-after": {
+        const screen = afterScreens[customAfterIdx] ?? afterScreens[0];
+        if (!screen) return null;
+        return (
+          <CustomGifScreenView
+            screen={screen}
+            recipientName={recipientName}
+            senderName={senderName}
+            recipientNickname={recipientNickname}
+            senderNickname={senderNickname}
+            index={customAfterIdx}
+            total={afterScreens.length}
+            onNext={() => {
+              if (customAfterIdx < afterScreens.length - 1) {
+                setCustomAfterIdx((i) => i + 1);
+              } else {
+                actions.next();
+              }
+            }}
+            onBack={() => {
+              if (customAfterIdx > 0) {
+                setCustomAfterIdx((i) => i - 1);
+              } else {
+                actions.back();
+              }
+            }}
+            primaryColor={theme.colors.primary}
+            secondaryColor={theme.colors.secondary}
+            backgroundColor={theme.colors.background}
+            foregroundColor={theme.colors.foreground}
+          />
+        );
+      }
 
       // ── Closing (Screen 11) ──
 
@@ -295,7 +429,11 @@ export const ExperienceOrchestrator = ({
             occasion={occasion}
             customHeadline={customCopy?.closingHeadline}
             customThankYou={customCopy?.closingThankYou}
-            onRestart={actions.restart}
+            onRestart={() => {
+              setCustomBeforeIdx(0);
+              setCustomAfterIdx(0);
+              actions.restart();
+            }}
             primaryColor={theme.colors.primary}
             secondaryColor={theme.colors.secondary}
             backgroundColor={theme.colors.background}

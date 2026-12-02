@@ -28,6 +28,7 @@ import { SongStep } from "./steps/song-step";
 import { TimelineStep } from "./steps/timeline-step";
 import { GiftStep } from "./steps/gift-step";
 import { ExperienceStep } from "./steps/experience-step";
+import { CustomScreensStep } from "./steps/custom-screens-step";
 import { MessagesStep } from "./steps/messages-step";
 import { PublishStep } from "./steps/publish-step";
 
@@ -45,6 +46,7 @@ const STEP_MYANMAR_LABELS: Record<StepId, string> = {
   timeline: "အမှတ်တရနေ့စွဲများ",
   gift: "လက်ဆောင်",
   experience: "ဒီဇိုင်းနဲ့အငွေ့အသက်",
+  "custom-screens": "အပိုစာမျက်နှာများ",
   messages: "စာသားများ",
   publish: "မျှဝေမယ်",
 };
@@ -400,6 +402,8 @@ export const WishEditor = ({ id }: { id: string }) => {
         return <GiftStep {...stepProps} />;
       case "experience":
         return <ExperienceStep {...stepProps} />;
+      case "custom-screens":
+        return <CustomScreensStep {...stepProps} />;
       case "messages":
         return <MessagesStep {...stepProps} />;
       case "publish":

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -10,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { StartAction } from "@/types/experience";
 import type { CharacterGifConfig } from "@/types/wish";
 import { FieldHelp } from "../field-help";
+import { GifPickerDialog } from "../gif-picker-dialog";
 import { StepHeader } from "../step-header";
 import { useBuilderText } from "@/lib/builder-text";
 import type { StepProps } from "../types";
@@ -57,6 +60,7 @@ export const ExperienceStep = ({
   onValidityChange,
 }: StepProps) => {
   const t = useBuilderText();
+  const [gifPickerOpen, setGifPickerOpen] = useState(false);
   const settings = config.settings;
   const content = config.content;
   const startAction = settings.startAction;
@@ -374,16 +378,27 @@ export const ExperienceStep = ({
 
       {/* ── Character GIF ──────────────────────────── */}
       <section className="space-y-3">
-        <div className="flex items-center gap-1">
-          <h3 className="text-sm font-semibold">
-            {t("Character GIF", "Character GIF")}
-          </h3>
-          <FieldHelp title={t("Character GIF", "Character GIF")}>
-            {t(
-              "A cute animated character that floats in the corner while they experience the wish. Pick one below, or choose None to leave it off.",
-              "Wish ကိုကြည့်နေစဉ် စာသားတွေနဲ့အတူ လွှင့်ပေါ်နေမယ့် ချစ်စရာ character GIFလေးပါ။ အောက်ကနေရွေးပါ၊ မထည့်ချင်လည်း None ကိုရွေးလို့ရတယ်။",
-            )}
-          </FieldHelp>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1">
+            <h3 className="text-sm font-semibold">
+              {t("Character GIF", "Character GIF")}
+            </h3>
+            <FieldHelp title={t("Character GIF", "Character GIF")}>
+              {t(
+                "A cute animated character that floats in the corner while they experience the wish. Pick one below, search/paste from Tenor, or choose None to leave it off.",
+                "Wish ကိုကြည့်နေစဉ် စာသားတွေနဲ့အတူ လွှင့်ပေါ်နေမယ့် ချစ်စရာ character GIFလေးပါ။ အောက်ကနေရွေးပါ၊ Tenor မှ ရှာထည့်ပါ၊ မထည့်ချင်လည်း None ကိုရွေးလို့ရတယ်။",
+              )}
+            </FieldHelp>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setGifPickerOpen(true)}
+          >
+            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-pink-500" />
+            {t("Tenor / Paste GIF", "Tenor မှ GIF ထည့်မယ်")}
+          </Button>
         </div>
 
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -400,6 +415,24 @@ export const ExperienceStep = ({
           >
             {t("None", "မပါ")}
           </button>
+          {content.characterGif &&
+            !CHARACTER_GIFS.some((g) => g.src === content.characterGif?.src) && (
+              <button
+                type="button"
+                onClick={() => setGifPickerOpen(true)}
+                className="overflow-hidden rounded-lg border-2 border-pink-500 p-1 ring-1 ring-pink-500"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={content.characterGif.src}
+                  alt={content.characterGif.alt ?? "Custom Tenor GIF"}
+                  className="aspect-square w-full object-contain"
+                />
+                <span className="mt-1 block truncate text-[10px] font-medium text-pink-600 dark:text-pink-400">
+                  {content.characterGif.alt || t("Custom GIF", "Tenor GIF")}
+                </span>
+              </button>
+            )}
           {CHARACTER_GIFS.map((gif) => {
             const active = content.characterGif?.src === gif.src;
             return (
@@ -424,6 +457,7 @@ export const ExperienceStep = ({
                   active && "border-pink-500 ring-1 ring-pink-500",
                 )}
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={gif.src}
                   alt={gif.title}
@@ -437,6 +471,24 @@ export const ExperienceStep = ({
             );
           })}
         </div>
+
+        <GifPickerDialog
+          open={gifPickerOpen}
+          onOpenChange={setGifPickerOpen}
+          currentUrl={content.characterGif?.src}
+          onSelect={({ url, alt }) =>
+            updateConfig({
+              content: {
+                ...content,
+                characterGif: {
+                  src: url,
+                  position: content.characterGif?.position ?? "bottom-left",
+                  alt: alt || "Character GIF",
+                },
+              },
+            })
+          }
+        />
 
         {content.characterGif && (
           <div className="flex items-center gap-2">

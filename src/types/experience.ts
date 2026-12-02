@@ -6,9 +6,11 @@ export type ExperiencePhase =
   | "introduction" // Screen 1: Introduction + Unlock (context + ribbon cut)
   | "start" // Screen 2: Are You Ready?
   | "facts" // Screen 3: Birthdate fun facts (skipped when no birthdate)
+  | "custom-before" // Creator's custom GIF + message screens before gift box
   | "gift-reveal" // Gift Box appears
   | "gift-opening" // Box opens + materials launch
   | "chapters" // The main content experience
+  | "custom-after" // Creator's custom GIF + message screens before closing
   | "closing"; // Final thank you + CTAs
 
 /** The 6 chapters within the "chapters" phase (screens 6-11). */
@@ -153,8 +155,10 @@ export const PHASE_ORDER: ExperiencePhase[] = [
   "introduction",
   "start",
   "facts",
+  "custom-before",
   "gift-opening",
   "chapters",
+  "custom-after",
   "closing",
 ];
 
