@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Move, X } from "lucide-react";
+import { Eye, EyeOff, Move, X } from "lucide-react";
 
 import { copy } from "@/config/copy";
 
@@ -50,6 +50,7 @@ export const DraggableMascotGif = ({
 }: DraggableMascotGifProps) => {
   const boundsRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(false);
+  const [hiddenByViewer, setHiddenByViewer] = useState(false);
 
   const dismissHint = () => {
     setShowHint(false);
@@ -71,6 +72,23 @@ export const DraggableMascotGif = ({
     return () => clearTimeout(showTimer);
   }, []);
 
+  if (hiddenByViewer) {
+    return (
+      <div className={`pointer-events-auto fixed z-[45] ${positionClass}`}>
+        <button
+          type="button"
+          onClick={() => setHiddenByViewer(false)}
+          aria-label="Show GIF"
+          title="Show GIF"
+          className="flex h-9 items-center gap-1.5 rounded-full border border-rose-200/80 bg-white/90 px-3 text-xs font-medium text-rose-600 shadow-md backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+        >
+          <Eye className="h-3.5 w-3.5" aria-hidden />
+          <span>GIF</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div ref={boundsRef} className="pointer-events-none fixed inset-3 z-[45]">
       <motion.div
@@ -84,11 +102,24 @@ export const DraggableMascotGif = ({
         }}
         title={copy.characterGif.dragHintTitle}
         aria-label={copy.characterGif.dragAriaLabel}
-        className={`pointer-events-auto fixed cursor-grab touch-none select-none active:cursor-grabbing ${positionClass}`}
+        className={`group pointer-events-auto fixed cursor-grab touch-none select-none active:cursor-grabbing ${positionClass}`}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.45, type: "spring", stiffness: 130 }}
       >
+        <button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => {
+            dismissHint();
+            setHiddenByViewer(true);
+          }}
+          aria-label="Hide GIF"
+          title="Hide GIF"
+          className="absolute -right-1 -top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-rose-200/80 bg-white/90 text-slate-500 shadow-sm transition-colors hover:bg-rose-50 hover:text-rose-600"
+        >
+          <EyeOff className="h-3.5 w-3.5" aria-hidden />
+        </button>
         {/* Onboarding speech-bubble callout */}
         <AnimatePresence>
           {showHint && (

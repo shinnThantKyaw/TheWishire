@@ -8,8 +8,10 @@ import {
     useState,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Loader2 } from "lucide-react";
 import { copy, interpolate } from "@/config/copy";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
+import { preloadedPhotoCache, preloadPhotoUrls } from "@/lib/photo-preload";
 
 interface PhotosChapterProps {
     photos: { id: string; url: string; type: "photo" }[];
@@ -38,6 +40,78 @@ const ALBUM_HEIGHT = "clamp(420px, 68vh, 560px)";
 const MOBILE_PHOTO_MAX_HEIGHT = `calc(${ALBUM_HEIGHT} - clamp(0.8rem, 2vh, 1.5rem) - clamp(1.5rem, 6vh, 6rem) - 78px - clamp(0.75rem, 2.5vh, 2rem) - 4px)`;
 const DESKTOP_PHOTO_MAX_HEIGHT = `min(calc(${ALBUM_HEIGHT} - clamp(0.8rem, 2vh, 1.5rem) - clamp(1.5rem, 5vh, 5rem) - 54px), min(46vh, 380px))`;
 
+/**
+ * Eagerly loaded album image that paints instantaneously once preloaded and
+ * renders a soft shimmer + spinner placeholder if still downloading.
+ */
+const AlbumPhotoImage = ({
+    src,
+    alt,
+    primaryColor,
+    className = "h-full w-full object-cover",
+    draggable = true,
+    compact = false,
+}: {
+    src: string;
+    alt: string;
+    primaryColor: string;
+    className?: string;
+    draggable?: boolean;
+    compact?: boolean;
+}) => {
+    const [loadedSrc, setLoadedSrc] = useState<string | null>(() =>
+        preloadedPhotoCache.has(src) ? src : null,
+    );
+    const loaded = loadedSrc === src || preloadedPhotoCache.has(src);
+
+    return (
+        <div className="relative h-full w-full overflow-hidden">
+            {!loaded && (
+                <div
+                    role="status"
+                    aria-label="Loading photo"
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-2 animate-pulse"
+                    style={{
+                        background: `linear-gradient(135deg, ${primaryColor}16, rgba(248,250,252,0.92), ${primaryColor}10)`,
+                    }}
+                >
+                    <Loader2
+                        className={`${compact ? "h-4 w-4" : "h-6 w-6"} animate-spin`}
+                        style={{ color: primaryColor }}
+                        aria-hidden="true"
+                    />
+                    {!compact && (
+                        <span
+                            className="text-[11px] font-medium opacity-75"
+                            style={{ color: primaryColor }}
+                        >
+                            Loading…
+                        </span>
+                    )}
+                </div>
+            )}
+            <img
+                src={src}
+                alt={alt}
+                loading="eager"
+                decoding="async"
+                draggable={draggable}
+                onLoad={() => {
+                    preloadedPhotoCache.add(src);
+                    setLoadedSrc(src);
+                }}
+                onError={() => {
+                    preloadedPhotoCache.add(src);
+                    setLoadedSrc(src);
+                }}
+                className={`${className} transition-opacity duration-200 ${
+                    loaded ? "opacity-100" : "opacity-0"
+                }`}
+            />
+        </div>
+    );
+};
+
 export const PhotosChapter = ({
                                   photos,
                                   videoUrl,
@@ -63,6 +137,10 @@ export const PhotosChapter = ({
 
     const touchStartX = useRef<number | null>(null);
     const touchStartY = useRef<number | null>(null);
+
+    useEffect(() => {
+        preloadPhotoUrls(photos.map((p) => p.url));
+    }, [photos]);
 
     useEffect(() => {
         const mq = window.matchMedia("(min-width: 768px)");
@@ -363,10 +441,12 @@ export const PhotosChapter = ({
                                             ease: "easeInOut",
                                         }}
                                     >
-                                        <img
+                                        <AlbumPhotoImage
+                                            key={photos[0].url}
                                             src={photos[0].url}
                                             alt=""
-                                            className="h-full w-full object-cover"
+                                            primaryColor={primaryColor}
+                                            compact
                                         />
                                     </motion.div>
                                 )}
@@ -834,11 +914,11 @@ const MobilePage = ({
                             marginInline: "auto",
                         }}
                     >
-                        <img
+                        <AlbumPhotoImage
+                            key={photo.url}
                             src={photo.url}
                             alt={`Memory ${photoIndex + 1}`}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
+                            primaryColor={primaryColor}
                             draggable={false}
                         />
                         <div
@@ -1044,11 +1124,11 @@ const DesktopPage = ({
                             marginInline: "auto",
                         }}
                     >
-                        <img
+                        <AlbumPhotoImage
+                            key={photo.url}
                             src={photo.url}
                             alt={`Memory ${(photoIndex ?? 0) + 1}`}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
+                            primaryColor={primaryColor}
                             draggable={false}
                         />
                         <div

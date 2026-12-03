@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp, Music, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { copy } from "@/config/copy";
+import { MUSIC_TRACKS } from "@/config/music";
 import { CHARACTER_GIFS } from "@/config/character-gifs";
 import { cn } from "@/lib/utils";
 import type { StartAction } from "@/types/experience";
@@ -61,6 +63,11 @@ export const ExperienceStep = ({
   const content = config.content;
   const startAction = settings.startAction;
   const decorations = content.decorations;
+  // Fold the bulky song & GIF pickers by default so the screen stays tidy.
+  const [musicOpen, setMusicOpen] = useState(false);
+  const [gifOpen, setGifOpen] = useState(false);
+  const selectedTrack = MUSIC_TRACKS.find((track) => track.src === content.musicUrl);
+  const selectedGif = CHARACTER_GIFS.find((g) => g.src === content.characterGif?.src);
 
   useEffect(() => {
     onValidityChange(true);
@@ -326,151 +333,221 @@ export const ExperienceStep = ({
         )}
       </section>
 
-      {/* ── Music ───────────────────────────────────── */}
-      <section className="space-y-2">
-        <div className="flex items-center gap-1">
-          <h3 className="text-sm font-semibold">
-            {t("Background music", "နောက်ခံတီးလုံး")}
-          </h3>
-          <FieldHelp title={t("Background music", "နောက်ခံတီးလုံး")}>
-            {t(
-              "Select a gentle background melody to set the mood while they experience their wish, or upload your own audio track (MP3).",
-              "Wish ကိုကြည့်နေတဲ့အချိန်မှာ ကြားနေရမယ့်နောက်ခံတီးလုံးရွေးပါ။ ဒါမှမဟုတ် သင်ဖွင့်ချင်တဲ့တီးလုံး ရှိရင် ထည့်လိုက်ပါ(mp3 file ဖြစ်ရပါမယ်)",
-            )}
-          </FieldHelp>
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={settings.enableMusic}
-            onChange={(e) => updateSettings({ enableMusic: e.target.checked })}
-            className="accent-pink-500"
-          />
-          {t(
-            "Add background music to the experience",
-            "နောက်ခံတီးလုံးထည့်မယ်",
-          )}
-        </label>
-        {settings.enableMusic && (
-          <div className="space-y-2">
-            <MusicPicker
-              value={content.musicUrl}
-              wishId={wish.id}
-              onChange={(src) =>
-                updateConfig({ content: { ...content, musicUrl: src } })
-              }
-            />
-            {!content.musicUrl && (
-              <p className="text-xs text-muted-foreground">
+      {/* ── Music (foldable card) ──────────────────── */}
+      <section className="overflow-hidden rounded-lg border">
+        <div className="flex items-center justify-between gap-3 bg-muted/20 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <Music className="h-4 w-4 shrink-0 text-pink-500" aria-hidden />
+              <h3 className="text-sm font-semibold">
+                {t("Background music", "နောက်ခံတီးလုံး")}
+              </h3>
+              <FieldHelp title={t("Background music", "နောက်ခံတီးလုံး")}>
                 {t(
-                  "No music track selected yet.",
-                  "တီးလုံးမရွေးရသေးပါ။",
+                  "Select a gentle background melody to set the mood while they experience their wish, or upload your own audio track (MP3).",
+                  "Wish ကိုကြည့်နေတဲ့အချိန်မှာ ကြားနေရမယ့်နောက်ခံတီးလုံးရွေးပါ။ ဒါမှမဟုတ် သင်ဖွင့်ချင်တဲ့တီးလုံး ရှိရင် ထည့်လိုက်ပါ(mp3 file ဖြစ်ရပါမယ်)",
                 )}
-              </p>
+              </FieldHelp>
+            </div>
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              {!settings.enableMusic
+                ? t("Off — tap Show to enable & choose a song", "ပိတ်ထားသည် — ဖွင့်ရန်/ရွေးရန် နှိပ်ပါ")
+                : selectedTrack
+                  ? `${t("Selected:", "ရွေးထားသည်:")} ${selectedTrack.title}`
+                  : content.musicUrl
+                    ? t("Custom audio track selected", "ကိုယ်ပိုင်တီးလုံး ရွေးထားသည်")
+                    : t("Enabled — no song selected yet", "ဖွင့်ထားသည် — တီးလုံးမရွေးရသေးပါ")}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMusicOpen((v) => !v)}
+            aria-expanded={musicOpen}
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
+          >
+            {musicOpen ? t("Hide", "ခေါက်သိမ်းမယ်") : t("Choose song", "တီးလုံးရွေးမယ်")}
+            {musicOpen ? (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+            )}
+          </button>
+        </div>
+
+        {musicOpen && (
+          <div className="space-y-3 border-t p-4">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={settings.enableMusic}
+                onChange={(e) => updateSettings({ enableMusic: e.target.checked })}
+                className="accent-pink-500"
+              />
+              {t(
+                "Add background music to the experience",
+                "နောက်ခံတီးလုံးထည့်မယ်",
+              )}
+            </label>
+            {settings.enableMusic && (
+              <div className="space-y-2">
+                <MusicPicker
+                  value={content.musicUrl}
+                  wishId={wish.id}
+                  onChange={(src) =>
+                    updateConfig({ content: { ...content, musicUrl: src } })
+                  }
+                />
+                {!content.musicUrl && (
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      "No music track selected yet.",
+                      "တီးလုံးမရွေးရသေးပါ။",
+                    )}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         )}
       </section>
 
-      {/* ── Character GIF ──────────────────────────── */}
-      <section className="space-y-3">
-        <div className="flex items-center gap-1">
-          <h3 className="text-sm font-semibold">
-            {t("Background music GIF", "နောက်ခံတီးလုံး GIF")}
-          </h3>
-          <FieldHelp title={t("Background music GIF", "နောက်ခံတီးလုံး GIF")}>
-            {t(
-              "A cute animated character that floats while your background music plays. Recipients can drag and move it anywhere on the screen so it never gets in the way.",
-              "နောက်ခံတီးလုံးဖွင့်နေစဉ် ချစ်စရာကောင်းအောင် ပေါ်နေမယ့် character GIF လေးပါ။ လက်ခံမယ့်သူက စာတွေမကွယ်အောင် screen ပေါ်မှာ ကြိုက်တဲ့နေရာကို ဆွဲရွှေ့ထားနိုင်ပါတယ်။",
+      {/* ── Character GIF (foldable card) ──────────── */}
+      <section className="overflow-hidden rounded-lg border">
+        <div className="flex items-center justify-between gap-3 bg-muted/20 px-4 py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            {content.characterGif ? (
+              <img
+                src={content.characterGif.src}
+                alt=""
+                className="h-8 w-8 shrink-0 rounded border bg-background object-contain p-0.5"
+              />
+            ) : (
+              <Sparkles className="h-4 w-4 shrink-0 text-pink-500" aria-hidden />
             )}
-          </FieldHelp>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1">
+                <h3 className="text-sm font-semibold">
+                  {t("Background music GIF", "နောက်ခံတီးလုံး GIF")}
+                </h3>
+                <FieldHelp title={t("Background music GIF", "နောက်ခံတီးလုံး GIF")}>
+                  {t(
+                    "A cute animated character that floats while your background music plays. Recipients can drag and move it anywhere on the screen so it never gets in the way.",
+                    "နောက်ခံတီးလုံးဖွင့်နေစဉ် ချစ်စရာကောင်းအောင် ပေါ်နေမယ့် character GIF လေးပါ။ လက်ခံမယ့်သူက စာတွေမကွယ်အောင် screen ပေါ်မှာ ကြိုက်တဲ့နေရာကို ဆွဲရွှေ့ထားနိုင်ပါတယ်။",
+                  )}
+                </FieldHelp>
+              </div>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                {content.characterGif
+                  ? `${selectedGif?.title ?? content.characterGif.alt ?? t("GIF selected", "GIF ရွေးထားသည်")}`
+                  : t("None — tap Choose GIF to pick a mascot", "မပါ — GIF ရွေးရန် နှိပ်ပါ")}
+              </p>
+            </div>
+          </div>
           <button
             type="button"
-            onClick={() =>
-              updateConfig({ content: { ...content, characterGif: undefined } })
-            }
-            className={cn(
-              "flex aspect-square flex-col items-center justify-center rounded-lg border-2 p-2 text-xs text-muted-foreground hover:border-pink-300",
-              !content.characterGif &&
-                "border-pink-500 bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400",
-            )}
+            onClick={() => setGifOpen((v) => !v)}
+            aria-expanded={gifOpen}
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-muted"
           >
-            {t("None", "မပါ")}
+            {gifOpen ? t("Hide", "ခေါက်သိမ်းမယ်") : t("Choose GIF", "GIF ရွေးမယ်")}
+            {gifOpen ? (
+              <ChevronUp className="h-3.5 w-3.5" aria-hidden />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+            )}
           </button>
-          {CHARACTER_GIFS.map((gif) => {
-            const active = content.characterGif?.src === gif.src;
-            return (
-              <button
-                key={gif.id}
-                type="button"
-                title={gif.title}
-                onClick={() =>
-                  updateConfig({
-                    content: {
-                      ...content,
-                      characterGif: {
-                        src: gif.src,
-                        position: content.characterGif?.position ?? "bottom-left",
-                        alt: gif.title,
-                      },
-                    },
-                  })
-                }
-                className={cn(
-                  "overflow-hidden rounded-lg border-2 p-1 hover:border-pink-300",
-                  active && "border-pink-500 ring-1 ring-pink-500",
-                )}
-              >
-                <img
-                  src={gif.src}
-                  alt={gif.title}
-                  loading="lazy"
-                  className="aspect-square w-full object-contain"
-                />
-                <span className="mt-1 block truncate text-[10px] text-muted-foreground">
-                  {gif.title}
-                </span>
-              </button>
-            );
-          })}
         </div>
 
-        {content.characterGif && (
-          <div className="flex items-center gap-2">
-            <Label htmlFor="character-gif-position" className="text-xs font-medium">
-              {t("Position", "နေရာ")}
-            </Label>
-            <Select
-              value={content.characterGif.position}
-              onChange={(e) => {
-                const current = content.characterGif;
-                if (!current) return;
-                updateConfig({
-                  content: {
-                    ...content,
-                    characterGif: {
-                      ...current,
-                      position: e.target.value as CharacterGifConfig["position"],
-                    },
-                  },
-                });
-              }}
-              aria-label="Character GIF position"
-              className="w-48"
-            >
-              <option value="bottom-left">
-                {t("Bottom left", "အောက်ဘယ်ဘက်")}
-              </option>
-              <option value="bottom-right">
-                {t("Bottom right", "အောက်ညာဘက်")}
-              </option>
-              <option value="center-bottom">
-                {t("Bottom center", "အောက်လယ်")}
-              </option>
-            </Select>
+        {gifOpen && (
+          <div className="space-y-3 border-t p-4">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+              <button
+                type="button"
+                onClick={() =>
+                  updateConfig({ content: { ...content, characterGif: undefined } })
+                }
+                className={cn(
+                  "flex aspect-square flex-col items-center justify-center rounded-lg border-2 p-2 text-xs text-muted-foreground hover:border-pink-300",
+                  !content.characterGif &&
+                    "border-pink-500 bg-pink-50 text-pink-600 dark:bg-pink-950/30 dark:text-pink-400",
+                )}
+              >
+                {t("None", "မပါ")}
+              </button>
+              {CHARACTER_GIFS.map((gif) => {
+                const active = content.characterGif?.src === gif.src;
+                return (
+                  <button
+                    key={gif.id}
+                    type="button"
+                    title={gif.title}
+                    onClick={() =>
+                      updateConfig({
+                        content: {
+                          ...content,
+                          characterGif: {
+                            src: gif.src,
+                            position: content.characterGif?.position ?? "bottom-right",
+                            alt: gif.title,
+                          },
+                        },
+                      })
+                    }
+                    className={cn(
+                      "overflow-hidden rounded-lg border-2 p-1 hover:border-pink-300",
+                      active && "border-pink-500 ring-1 ring-pink-500",
+                    )}
+                  >
+                    <img
+                      src={gif.src}
+                      alt={gif.title}
+                      loading="lazy"
+                      className="aspect-square w-full object-contain"
+                    />
+                    <span className="mt-1 block truncate text-[10px] text-muted-foreground">
+                      {gif.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {content.characterGif && (
+              <div className="flex items-center gap-2">
+                <Label htmlFor="character-gif-position" className="text-xs font-medium">
+                  {t("Position", "နေရာ")}
+                </Label>
+                <Select
+                  id="character-gif-position"
+                  value={content.characterGif.position}
+                  onChange={(e) => {
+                    const current = content.characterGif;
+                    if (!current) return;
+                    updateConfig({
+                      content: {
+                        ...content,
+                        characterGif: {
+                          ...current,
+                          position: e.target.value as CharacterGifConfig["position"],
+                        },
+                      },
+                    });
+                  }}
+                  aria-label="Character GIF position"
+                  className="w-48"
+                >
+                  <option value="bottom-right">
+                    {t("Bottom right", "အောက်ညာဘက်")}
+                  </option>
+                  <option value="bottom-left">
+                    {t("Bottom left", "အောက်ဘယ်ဘက်")}
+                  </option>
+                  <option value="center-bottom">
+                    {t("Bottom center", "အောက်လယ်")}
+                  </option>
+                </Select>
+              </div>
+            )}
           </div>
         )}
       </section>

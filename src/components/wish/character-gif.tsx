@@ -31,7 +31,7 @@ const bubbleAlign: Record<CharacterGifConfig["position"], "left" | "right" | "ce
  */
 export const CharacterGif = ({
   src,
-  position,
+  position = "bottom-right",
   alt = copy.characterGif.defaultAlt,
   hasBottomNav = false,
   hasMusicPlayer = false,

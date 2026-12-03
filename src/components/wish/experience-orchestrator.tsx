@@ -3,6 +3,7 @@
 import { useMemo, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
+import { preloadPhotoUrls } from "@/lib/photo-preload";
 import { useExperienceState } from "@/lib/experience-state";
 import { normalizeFlowMode, POEM_CHAPTER_INDEX } from "@/types/experience";
 import type { ChapterIndex, FlowMode, GateType, StartAction } from "@/types/experience";
@@ -137,6 +138,21 @@ export const ExperienceOrchestrator = ({
   const primaryColor = theme.colors.primary;
 
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+
+  // Preload all wish & gift photos immediately so the Photo Chapter renders
+  // cached photos right away instead of flashing blank frames while downloading.
+  useEffect(() => {
+    const urls: string[] = [];
+    for (const stage of stages) {
+      for (const photo of stage.content.photos ?? []) {
+        if (photo.url) urls.push(photo.url);
+      }
+    }
+    for (const url of giftConfig?.mainGiftPhotoIds ?? []) {
+      if (url) urls.push(url);
+    }
+    preloadPhotoUrls(urls);
+  }, [stages, giftConfig?.mainGiftPhotoIds]);
 
   // ── DEBUG: ?debug=gift skips to gift-opening screen for testing ──
   const debugPhase =
