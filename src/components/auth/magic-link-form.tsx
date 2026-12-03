@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { VpnNoticeBanner } from "@/components/auth/vpn-notice-banner";
 import { createClient } from "@/lib/supabase/client";
 
 interface MagicLinkFormProps {
@@ -88,6 +89,7 @@ export const MagicLinkForm = ({ mode }: MagicLinkFormProps) => {
 
   return (
     <div className="space-y-4">
+      <VpnNoticeBanner variant="auth" />
       <Button
         type="button"
         variant="outline"

@@ -19,6 +19,7 @@ import { createDefaultConfig, mergeConfig, type WishConfigPatch } from "@/lib/wi
 import type { WishConfig } from "@/types/wish";
 import type { CreateWishInput } from "@/lib/validators";
 import { STEPS, type StepId, type StepProps, type WishRow } from "./types";
+import { startNavigationProgress } from "@/components/navigation-progress";
 import { useBuilderText } from "@/lib/builder-text";
 import { useLandingLanguage } from "@/components/landing/language-provider";
 import { BasicsStep } from "./steps/basics-step";
@@ -360,7 +361,13 @@ export const WishEditor = ({ id }: { id: string }) => {
         <p className="text-sm text-destructive" role="alert">
           {loadError}
         </p>
-        <Button variant="outline" onClick={() => router.replace("/dashboard")}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            startNavigationProgress();
+            router.replace("/dashboard");
+          }}
+        >
           Back to dashboard
         </Button>
       </div>
@@ -408,6 +415,7 @@ export const WishEditor = ({ id }: { id: string }) => {
   };
 
   const handlePreview = async () => {
+    startNavigationProgress();
     await flush();
     router.push(`/w/${wish.slug ?? ""}?preview=1`);
   };

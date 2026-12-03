@@ -76,3 +76,7 @@ export const useLandingLanguage = (): LanguageContextValue => {
   }
   return ctx;
 };
+
+/** Safe variant for shared components that may render outside LanguageProvider (e.g. unit tests). */
+export const useOptionalLandingLanguage = (): LanguageContextValue | null =>
+  useContext(LanguageContext);

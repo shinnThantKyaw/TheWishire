@@ -136,6 +136,16 @@ const en = {
     startCreating: "Start creating",
     rights: "All rights reserved.",
   },
+  vpnNotice: {
+    badge: "VPN Required",
+    banner:
+      "Please turn on a VPN before clicking Start Creating or Sign In — authentication requires a VPN connection in some regions.",
+    short: "VPN required to start creating or sign in",
+    authCard:
+      "Please make sure your VPN is connected before signing in or creating an account.",
+    dismiss: "Dismiss VPN notice",
+    loadingLabel: "Loading…",
+  },
 };
 
 export type LandingCopy = typeof en;
@@ -269,6 +279,16 @@ const my: LandingCopy = {
     createAccount: "Create account",
     startCreating: "စတင်ဖန်တီးမယ်",
     rights: "မူခွင့်အားလုံးထိန်းသိမ်းထားသည်။",
+  },
+  vpnNotice: {
+    badge: "VPN လိုအပ်ပါသည်",
+    banner:
+      "Start Creating သို့မဟုတ် Sign In မနှိပ်မီ VPN ဖွင့်ထားပေးပါ — အကောင့်ဝင်ရန်နှင့် စတင်ဖန်တီးရန် VPN ချိတ်ဆက်မှု လိုအပ်ပါသည်။",
+    short: "စတင်ဖန်တီးရန်နှင့် Sign In ဝင်ရန် VPN ဖွင့်ထားဖို့ လိုအပ်ပါသည်",
+    authCard:
+      "ဝင်ရောက်ရန် သို့မဟုတ် အကောင့်ဖွင့်ရန် VPN ဖွင့်ထားကြောင်း သေချာစစ်ဆေးပေးပါ။",
+    dismiss: "VPN အသိပေးချက် ပိတ်ရန်",
+    loadingLabel: "ဖွင့်နေသည်…",
   },
 };
 

@@ -1,6 +1,7 @@
 import { LandingShell } from "@/components/landing/landing-shell";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { LandingContent } from "@/components/landing/landing-content";
+import { VpnNoticeBanner } from "@/components/auth/vpn-notice-banner";
 
 /**
  * Landing page: server shell composes the client pieces. Language
@@ -17,6 +18,7 @@ export default function Home() {
         Skip to content
       </a>
       <LandingHeader />
+      <VpnNoticeBanner variant="banner" />
       <LandingContent />
     </LandingShell>
   );

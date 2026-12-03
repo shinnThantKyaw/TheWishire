@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { startNavigationProgress } from "@/components/navigation-progress";
+import { useOptionalLandingLanguage } from "@/components/landing/language-provider";
 import { createClient } from "@/lib/supabase/client";
 
 interface StartCreatingButtonProps {
@@ -25,6 +27,8 @@ export const StartCreatingButton = ({
   children,
 }: StartCreatingButtonProps) => {
   const router = useRouter();
+  const langCtx = useOptionalLandingLanguage();
+  const isMy = langCtx?.lang === "my";
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -32,6 +36,7 @@ export const StartCreatingButton = ({
     if (loading) return;
     setLoading(true);
     setFailed(false);
+    startNavigationProgress();
     try {
       const supabase = createClient();
       const {
@@ -69,13 +74,18 @@ export const StartCreatingButton = ({
       </Button>
       {failed && (
         <p className="mt-2 text-sm text-destructive" role="alert">
-          Couldn&apos;t start a session. Try signing in instead.{" "}
+          {isMy
+            ? "စတင်မရဖြစ်နေပါသည် — VPN ဖွင့်ထားကြောင်း စစ်ဆေးပြီး ထပ်စမ်းကြည့်ပါ။ "
+            : "Couldn't start a session. Make sure your VPN is connected and try again, or try signing in. "}
           <button
             type="button"
-            onClick={() => router.push("/login")}
+            onClick={() => {
+              startNavigationProgress();
+              router.push("/login");
+            }}
             className="underline"
           >
-            Sign in
+            {isMy ? "Sign in ဝင်မယ်" : "Sign in"}
           </button>
         </p>
       )}

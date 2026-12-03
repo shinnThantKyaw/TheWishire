@@ -8,6 +8,7 @@ import {
 } from "next/font/google";
 import { AppThemeProvider } from "@/components/app-theme-provider";
 import { LanguageProvider } from "@/components/landing/language-provider";
+import { NavigationProgress } from "@/components/navigation-progress";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -63,7 +64,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* EN/မြန်မာ preference — root-level so it survives
               landing → dashboard → editor navigation (the layout never
               remounts, so one provider = one source of truth). */}
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>
+            <NavigationProgress />
+            {children}
+          </LanguageProvider>
         </AppThemeProvider>
       </body>
     </html>

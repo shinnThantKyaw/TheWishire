@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { startNavigationProgress } from "@/components/navigation-progress";
 
 /**
  * /dashboard/create — creates a draft immediately (placeholder basics)
@@ -33,16 +35,19 @@ export default function CreatePage() {
         });
         if (!res.ok) throw new Error(`Create failed: ${res.status}`);
         const { wish } = (await res.json()) as { wish: { id: string } };
+        startNavigationProgress();
         router.replace(`/dashboard/create/${wish.id}`);
       } catch (error) {
         console.error(error);
+        startNavigationProgress();
         router.replace("/dashboard?error=create_failed");
       }
     })();
   }, [router]);
 
   return (
-    <div className="flex min-h-[50vh] items-center justify-center">
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+      <Loader2 aria-hidden className="h-6 w-6 animate-spin text-rose-500" />
       <p className="text-sm text-muted-foreground" role="status">
         Starting your draft…
       </p>

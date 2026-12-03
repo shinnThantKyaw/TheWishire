@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { WishList, type WishSummary } from "@/components/dashboard/wish-list";
 import { StartCreatingButton } from "@/components/start-creating-button";
 import { NewWishButton } from "@/components/dashboard/new-wish-button";
+import { VpnNoticeBanner } from "@/components/auth/vpn-notice-banner";
 
 export default async function DashboardPage() {
   const user = await getSessionUser();
@@ -28,6 +29,9 @@ export default async function DashboardPage() {
             <CardDescription className="mt-1">
               Start creating anytime — we&apos;ll set up a guest session for you with no password required.
             </CardDescription>
+          </div>
+          <div className="flex justify-center">
+            <VpnNoticeBanner variant="inline" />
           </div>
           <div className="flex justify-center">
             <StartCreatingButton />

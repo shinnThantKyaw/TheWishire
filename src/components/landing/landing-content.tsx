@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -9,6 +10,7 @@ import {
   Heart,
   Home as HomeIcon,
   Link2,
+  Loader2,
   PenLine,
   Share2,
   Sparkles,
@@ -17,6 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StartCreatingButton } from "@/components/start-creating-button";
+import { VpnNoticeBanner } from "@/components/auth/vpn-notice-banner";
 import { useLandingLanguage } from "@/components/landing/language-provider";
 import { displayFont } from "@/components/landing/display-font";
 
@@ -46,6 +49,13 @@ const FEATURE_HIGHLIGHT_INDEX = 1;
  */
 export const LandingContent = () => {
   const { t } = useLandingLanguage();
+  const [goingToDashboard, setGoingToDashboard] = useState(false);
+
+  useEffect(() => {
+    if (!goingToDashboard) return;
+    const timer = setTimeout(() => setGoingToDashboard(false), 10_000);
+    return () => clearTimeout(timer);
+  }, [goingToDashboard]);
 
   return (
     <>
@@ -96,11 +106,19 @@ export const LandingContent = () => {
               <Button
                 size="lg"
                 variant="outline"
-                render={<Link href="/dashboard" />}
+                render={<Link href="/dashboard" onClick={() => setGoingToDashboard(true)} />}
+                aria-busy={goingToDashboard}
                 className="h-12 px-6 text-base"
               >
+                {goingToDashboard && (
+                  <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />
+                )}
                 {t.hero.goToDashboard}
               </Button>
+            </div>
+
+            <div className="mt-4 flex justify-center">
+              <VpnNoticeBanner variant="inline" />
             </div>
 
             <ul className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
@@ -348,10 +366,13 @@ export const LandingContent = () => {
               <p className="mt-3 text-base text-rose-100 sm:text-lg">
                 {t.cta.subtitle}
               </p>
-              <div className="mt-8 flex justify-center">
+              <div className="mt-8 flex flex-col items-center gap-3">
                 <StartCreatingButton buttonClassName="h-12 bg-white px-6 text-base text-rose-700 shadow-lg shadow-rose-900/20 hover:bg-rose-50 dark:bg-white dark:text-rose-700">
                   {t.cta.button}
                 </StartCreatingButton>
+                <p className="text-xs font-medium text-white/90">
+                  {t.vpnNotice.short}
+                </p>
               </div>
             </div>
           </div>

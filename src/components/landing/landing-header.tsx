@@ -9,6 +9,7 @@ import { Check, Languages, LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { StartCreatingButton } from "@/components/start-creating-button";
+import { startNavigationProgress } from "@/components/navigation-progress";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { langLabels, langNames, landingLangs } from "@/config/landing-copy";
@@ -126,6 +127,7 @@ export const LandingHeader = () => {
     const supabase = createClient();
     await supabase.auth.signOut();
     setAuthUser(null);
+    startNavigationProgress();
     router.push("/");
     router.refresh(); // revalidate server components (dashboard layout, etc.)
   };
