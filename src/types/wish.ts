@@ -80,6 +80,7 @@ import type {
   StartAction,
   BoxOpenMethod,
   MiniGameConfig,
+  GiftBoxPickingConfig,
   MaterialTheme,
 } from "./experience";
 
@@ -215,6 +216,8 @@ export interface GiftChapterConfig {
   mainGiftPhotoIds?: string[];
   /** Mini-game configuration. */
   miniGame?: MiniGameConfig;
+  /** Mystery gift box picking game configuration. */
+  giftBoxPicking?: GiftBoxPickingConfig;
   /** Whether to show the playful "Do you like it?" question exchange (defaults to true). */
   askDoYouLikeIt?: boolean;
   /** Custom "Do you like it?" question text. */

@@ -65,7 +65,11 @@ export async function POST(
       : DEFAULT_ATTEMPTS;
 
   const used = await prisma.rewardProof.count({
-    where: { wishId: wish.id, playerId },
+    where: {
+      wishId: wish.id,
+      playerId,
+      NOT: { rewardId: { startsWith: "box:" } },
+    },
   });
   if (used >= attempts) {
     return NextResponse.json(

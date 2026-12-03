@@ -55,8 +55,21 @@ export async function GET(
     },
   });
 
+  const spinRows = rows.filter((r) => !r.rewardId.startsWith("box:"));
+  const giftBoxUsed = rows.length - spinRows.length;
+  const wonRows = rows.filter(
+    (r) => !(r.rewardId.startsWith("box:") && r.rewardId.split(":")[2] === "empty"),
+  );
+  const giftBoxCfg = wishConfig?.settings?.giftChapter?.giftBoxPicking as
+    | { attempts?: number }
+    | undefined;
+  const giftBoxAttempts =
+    typeof giftBoxCfg?.attempts === "number" && giftBoxCfg.attempts > 0
+      ? giftBoxCfg.attempts
+      : 0;
+
   return NextResponse.json({
-    won: rows.map((r) => ({
+    won: wonRows.map((r) => ({
       item: {
         id: r.rewardId,
         label: r.label,
@@ -72,7 +85,9 @@ export async function GET(
         wonAt: r.wonAt.toISOString(),
       },
     })),
-    remaining: Math.max(0, attempts - rows.length),
+    remaining: Math.max(0, attempts - spinRows.length),
     attempts,
+    giftBoxRemaining: Math.max(0, giftBoxAttempts - giftBoxUsed),
+    giftBoxAttempts,
   });
 }

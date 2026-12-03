@@ -110,6 +110,24 @@ export interface MiniGameConfig {
   items: RewardItem[];
 }
 
+/** Tier of a mystery gift box slot (nice prize, normal prize, or empty). */
+export type GiftBoxTier = "nice" | "normal" | "empty";
+
+/** A single slot inside the mystery gift box picking game. */
+export interface GiftBoxItem {
+  id: string;
+  tier: GiftBoxTier;
+  label: string;
+  emoji: string;
+  description: string;
+}
+
+/** Configuration for the mystery gift box picking game in the gift chapter. */
+export interface GiftBoxPickingConfig {
+  attempts: number;
+  boxes: GiftBoxItem[];
+}
+
 /** Server-issued proof backing a won prize (GIFT-03). */
 export interface SpinProof {
   verifyToken: string;

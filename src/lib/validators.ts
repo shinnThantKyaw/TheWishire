@@ -176,6 +176,24 @@ export const MiniGameConfigSchema = z.object({
   ),
 });
 
+/** Mystery gift box picking game config (GiftBoxPickingConfig in src/types/experience.ts). */
+export const GiftBoxItemSchema = z.object({
+  id: z.string().min(1),
+  tier: z.enum(["nice", "normal", "empty"]),
+  label: z.string(),
+  emoji: z.string(),
+  description: z.string(),
+});
+
+export const GiftBoxPickingConfigSchema = z
+  .object({
+    attempts: z.number().int().min(1).max(12),
+    boxes: z.array(GiftBoxItemSchema).min(2).max(12),
+  })
+  .refine((cfg) => cfg.attempts <= cfg.boxes.length, {
+    message: "Attempts cannot exceed number of gift boxes",
+  });
+
 /** Gift-challenge gate (GiftChallengeConfig in src/types/wish.ts). */
 export const GiftChallengeConfigSchema = z.discriminatedUnion("type", [
   z.object({
@@ -204,6 +222,9 @@ export const GiftChapterConfigSchema = z.object({
   mainGiftMessage: z.string().optional(),
   mainGiftPhotoIds: z.array(z.string()).optional(),
   miniGame: MiniGameConfigSchema.optional(),
+  giftBoxPicking: GiftBoxPickingConfigSchema.optional(),
+  askDoYouLikeIt: z.boolean().optional(),
+  doYouLikeItQuestion: z.string().optional(),
 });
 
 export const WishSettingsSchema = z.object({

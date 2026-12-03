@@ -15,7 +15,13 @@ import { MAX_FILE_BYTES, formatBytes } from "@/lib/media-limits";
 import { removeOptionAt } from "@/lib/challenge-options";
 import { normalizeWeights, rebalanceWeights } from "@/lib/weight-distribution";
 import type { GiftChapterConfig, GiftChallengeConfig } from "@/types/wish";
-import type { MiniGameConfig, RewardItem } from "@/types/experience";
+import type {
+  GiftBoxItem,
+  GiftBoxPickingConfig,
+  GiftBoxTier,
+  MiniGameConfig,
+  RewardItem,
+} from "@/types/experience";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
 import type { StepProps } from "../types";
@@ -57,6 +63,23 @@ const makeItem = (): RewardItem => ({
   emoji: "🎁",
   description: "",
   probability: 10,
+});
+
+const DEFAULT_GIFT_BOXES: GiftBoxItem[] = [
+  { id: "gb-1", tier: "nice", emoji: "🌟", label: "Grand Surprise", description: "Special wish reward" },
+  { id: "gb-2", tier: "normal", emoji: "🍫", label: "Sweet Treat", description: "Chocolate or favorite snack" },
+  { id: "gb-3", tier: "normal", emoji: "💌", label: "Love Note", description: "A heartfelt little note" },
+  { id: "gb-4", tier: "normal", emoji: "🧋", label: "Drink Date", description: "Coffee or boba on me" },
+  { id: "gb-5", tier: "empty", emoji: "💨", label: "Empty", description: "" },
+  { id: "gb-6", tier: "empty", emoji: "💨", label: "Empty", description: "" },
+];
+
+const makeGiftBox = (index: number, tier: GiftBoxTier = "normal"): GiftBoxItem => ({
+  id: `gb-${Date.now()}-${index}-${Math.floor(Math.random() * 1000)}`,
+  tier,
+  emoji: tier === "nice" ? "🌟" : tier === "empty" ? "💨" : "🎁",
+  label: tier === "empty" ? "Empty" : "",
+  description: "",
 });
 
 /**
@@ -129,6 +152,7 @@ export const GiftStep = ({
   const gift: GiftChapterConfig = config.settings.giftChapter ?? {};
   const challenge = gift.challenge;
   const miniGame = gift.miniGame;
+  const giftBoxPicking = gift.giftBoxPicking;
   const giftPhotoInputRef = useRef<HTMLInputElement>(null);
   const [uploadingGift, setUploadingGift] = useState(false);
   const [giftError, setGiftError] = useState<string | null>(null);
@@ -215,6 +239,41 @@ export const GiftStep = ({
     });
   };
 
+  const setGiftBoxPicking = (patch: Partial<GiftBoxPickingConfig>) => {
+    const current: GiftBoxPickingConfig = giftBoxPicking ?? {
+      attempts: 2,
+      boxes: DEFAULT_GIFT_BOXES,
+    };
+    const nextBoxes = patch.boxes ?? current.boxes;
+    const maxAttempts = Math.max(1, nextBoxes.length);
+    const nextAttempts = Math.min(
+      Math.max(1, patch.attempts ?? current.attempts),
+      maxAttempts,
+    );
+    setGift({
+      giftBoxPicking: {
+        boxes: nextBoxes,
+        attempts: nextAttempts,
+      },
+    });
+  };
+
+  const setGiftBoxCount = (count: number) => {
+    const clamped = Math.min(12, Math.max(2, count));
+    const current = giftBoxPicking?.boxes ?? DEFAULT_GIFT_BOXES;
+    if (clamped === current.length) return;
+    const nextBoxes =
+      clamped < current.length
+        ? current.slice(0, clamped)
+        : [
+            ...current,
+            ...Array.from({ length: clamped - current.length }, (_, i) =>
+              makeGiftBox(current.length + i, "empty"),
+            ),
+          ];
+    setGiftBoxPicking({ boxes: nextBoxes });
+  };
+
   // ── Weight editing ──────────────────────────────────
   const weightTotal = miniGame
     ? miniGame.items.reduce((sum, item) => sum + item.probability, 0)
@@ -276,6 +335,17 @@ export const GiftStep = ({
       miniGame.items.length >= 1 &&
       weightsBalanced &&
       miniGame.items.every((i) => i.label.trim().length > 0 && i.probability >= 1);
+  }
+  if (giftBoxPicking) {
+    valid =
+      valid &&
+      giftBoxPicking.boxes.length >= 2 &&
+      giftBoxPicking.boxes.length <= 12 &&
+      giftBoxPicking.attempts >= 1 &&
+      giftBoxPicking.attempts <= giftBoxPicking.boxes.length &&
+      giftBoxPicking.boxes.every(
+        (b) => b.tier === "empty" || b.label.trim().length > 0,
+      );
   }
 
   useEffect(() => {
@@ -977,6 +1047,210 @@ export const GiftStep = ({
                   "Weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — များလေ ပိုဖြစ်နိုင်လေ။",
                 )}
               </p>
+            </fieldset>
+          </div>
+        )}
+      </section>
+
+      {/* ── Mystery gift box picking ────────────────── */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-sm font-semibold">
+              {t("Mystery gift box picking", "လျှို့ဝှက် လက်ဆောင်ဘူး ရွေးချယ်ခြင်း")}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "Add mystery gift boxes containing nice prizes, normal prizes, or empty boxes. Works solo or alongside the Spin Wheel.",
+                "အထူးဆု၊ ပုံမှန်ဆုနဲ့ ဗလာဘူးတွေပါဝင်တဲ့ လက်ဆောင်ဘူးလေးတွေထည့်မယ်။ Spin Wheel နဲ့အတူတူပါ ထည့်သုံးလို့ရတယ်။",
+              )}
+            </p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant={giftBoxPicking ? "outline" : "default"}
+            onClick={() =>
+              giftBoxPicking
+                ? setGift({ giftBoxPicking: undefined })
+                : setGiftBoxPicking({})
+            }
+          >
+            {giftBoxPicking
+              ? t("Remove", "ဖယ်မယ်")
+              : t("Add gift boxes", "လက်ဆောင်ဘူး ထည့်မယ်")}
+          </Button>
+        </div>
+
+        {giftBoxPicking && (
+          <div className="space-y-4 rounded-lg border p-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="gift-box-count">
+                    {t("Number of gift boxes", "လက်ဆောင်ဘူး အရေအတွက်")}
+                  </Label>
+                  <FieldHelp title={t("Number of gift boxes", "လက်ဆောင်ဘူး အရေအတွက်")}>
+                    {t(
+                      "Total closed boxes shown to the recipient (between 2 and 12).",
+                      "လက်ခံသူမြင်ရမယ့် စုစုပေါင်း ဘူးအရေအတွက် (၂ ဘူးမှ ၁၂ ဘူးအထိ)။",
+                    )}
+                  </FieldHelp>
+                </div>
+                <Select
+                  id="gift-box-count"
+                  value={String(giftBoxPicking.boxes.length)}
+                  onChange={(e) => setGiftBoxCount(Number(e.target.value) || 6)}
+                >
+                  {Array.from({ length: 11 }, (_, idx) => idx + 2).map((count) => (
+                    <option key={count} value={count}>
+                      {t(`${count} boxes`, `${count} ဘူး`)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="gift-box-attempts">
+                    {t("Chances to pick", "ရွေးချယ်ခွင့် အကြိမ်ရေ")}
+                  </Label>
+                  <FieldHelp title={t("Chances to pick", "ရွေးချယ်ခွင့် အကြိမ်ရေ")}>
+                    {t(
+                      "How many boxes the recipient can open. When chances run out, all remaining boxes reveal what was inside.",
+                      "လက်ခံသူ ဘူးဘယ်နှစ်ဘူး ရွေးဖွင့်ခွင့်ရှိမလဲ။ အခွင့်အရေးကုန်တာနဲ့ ကျန်တဲ့ဘူးအားလုံးကို ဖွင့်ပြပေးသွားမယ်။",
+                    )}
+                  </FieldHelp>
+                </div>
+                <Select
+                  id="gift-box-attempts"
+                  value={String(giftBoxPicking.attempts)}
+                  onChange={(e) =>
+                    setGiftBoxPicking({ attempts: Number(e.target.value) || 1 })
+                  }
+                >
+                  {Array.from({ length: giftBoxPicking.boxes.length }, (_, idx) => idx + 1).map(
+                    (n) => (
+                      <option key={n} value={n}>
+                        {t(
+                          `${n} ${n === 1 ? "chance" : "chances"}`,
+                          `${n} ကြိမ်`,
+                        )}
+                      </option>
+                    ),
+                  )}
+                </Select>
+              </div>
+            </div>
+
+            {/* Mix summary */}
+            <div className="flex flex-wrap gap-2 text-xs">
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300">
+                ✨ {t("Nice", "အထူးဆု")}:{" "}
+                {giftBoxPicking.boxes.filter((b) => b.tier === "nice").length}
+              </span>
+              <span className="rounded-full bg-primary/10 px-2.5 py-1 font-medium text-primary">
+                🎁 {t("Normal", "ပုံမှန်ဆု")}:{" "}
+                {giftBoxPicking.boxes.filter((b) => b.tier === "normal").length}
+              </span>
+              <span className="rounded-full bg-muted px-2.5 py-1 font-medium text-muted-foreground">
+                💨 {t("Empty", "ဗလာ")}:{" "}
+                {giftBoxPicking.boxes.filter((b) => b.tier === "empty").length}
+              </span>
+            </div>
+
+            {/* Individual box slots (shuffled automatically for each recipient) */}
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">
+                <span className="flex items-center gap-1">
+                  {t("What's inside each box", "ဘူးတစ်ခုချင်းစီထဲ ပါဝင်မည့်အရာများ")}
+                  <FieldHelp title={t("What's inside each box", "ဘူးတစ်ခုချင်းစီထဲ ပါဝင်မည့်အရာများ")}>
+                    {t(
+                      "Positions are shuffled randomly for your recipient — they only see the prize list, not which box has what!",
+                      "ဘူးနေရာတွေကို လက်ခံသူအတွက် အလိုအလျောက် မွှေနှောက်ပြသပေးမှာပါ — ဘယ်ဘူးမှာ ဘာပါလဲ သူတို့ကြိုမသိနိုင်ပါဘူး။",
+                    )}
+                  </FieldHelp>
+                </span>
+              </legend>
+
+              {giftBoxPicking.boxes.map((box, index) => (
+                <div
+                  key={box.id}
+                  className="grid gap-2 rounded-md border p-3 sm:grid-cols-[140px_60px_1fr_1fr]"
+                >
+                  <Select
+                    value={box.tier}
+                    aria-label={`Box ${index + 1} type`}
+                    onChange={(e) => {
+                      const nextTier = e.target.value as GiftBoxTier;
+                      const boxes = [...giftBoxPicking.boxes];
+                      boxes[index] = {
+                        ...box,
+                        tier: nextTier,
+                        emoji:
+                          nextTier === "empty"
+                            ? "💨"
+                            : nextTier === "nice" && (!box.emoji || box.emoji === "💨")
+                              ? "🌟"
+                              : !box.emoji || box.emoji === "💨"
+                                ? "🎁"
+                                : box.emoji,
+                        label:
+                          nextTier === "empty"
+                            ? box.label || "Empty"
+                            : box.label === "Empty"
+                              ? ""
+                              : box.label,
+                      };
+                      setGiftBoxPicking({ boxes });
+                    }}
+                  >
+                    <option value="nice">{t("Nice prize ✨", "အထူးဆု ✨")}</option>
+                    <option value="normal">{t("Normal prize 🎁", "ပုံမှန်ဆု 🎁")}</option>
+                    <option value="empty">{t("Empty box 💨", "ဗလာဘူး 💨")}</option>
+                  </Select>
+
+                  <Input
+                    value={box.emoji}
+                    onChange={(e) => {
+                      const boxes = [...giftBoxPicking.boxes];
+                      boxes[index] = { ...box, emoji: e.target.value };
+                      setGiftBoxPicking({ boxes });
+                    }}
+                    maxLength={4}
+                    aria-label={`Box ${index + 1} emoji`}
+                    className="text-center"
+                  />
+
+                  <Input
+                    value={box.label}
+                    onChange={(e) => {
+                      const boxes = [...giftBoxPicking.boxes];
+                      boxes[index] = { ...box, label: e.target.value };
+                      setGiftBoxPicking({ boxes });
+                    }}
+                    placeholder={
+                      box.tier === "empty"
+                        ? t("Empty (optional label)", "ဗလာ (မထည့်လည်းရ)")
+                        : t(`Box ${index + 1} prize title`, `ဆုအမည် (ဘူး ${index + 1})`)
+                    }
+                    maxLength={50}
+                    aria-label={`Box ${index + 1} title`}
+                  />
+
+                  <Input
+                    value={box.description}
+                    onChange={(e) => {
+                      const boxes = [...giftBoxPicking.boxes];
+                      boxes[index] = { ...box, description: e.target.value };
+                      setGiftBoxPicking({ boxes });
+                    }}
+                    placeholder={t("Short note (optional)", "အကြောင်းအရာ (ထည့်ချင်ရင်)")}
+                    maxLength={80}
+                    aria-label={`Box ${index + 1} description`}
+                  />
+                </div>
+              ))}
             </fieldset>
           </div>
         )}
