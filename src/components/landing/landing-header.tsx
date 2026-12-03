@@ -17,6 +17,7 @@ import { useLandingLanguage } from "@/components/landing/language-provider";
 import { displayFont } from "@/components/landing/display-font";
 
 const primaryLinks = [
+  { href: "#about", labelKey: "about" as const },
   { href: "#how", labelKey: "how" as const },
   { href: "#features", labelKey: "features" as const },
 ];
@@ -169,12 +170,12 @@ export const LandingHeader = () => {
         </Link>
 
         {/* Desktop nav */}
-        <nav aria-label="Primary" className="hidden items-center md:flex">
+        <nav aria-label="Primary" className="hidden items-center lg:flex">
           {primaryLinks.map(({ href, labelKey }) => (
             <a
               key={href}
               href={href}
-              className="group relative px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group relative whitespace-nowrap px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {t.nav[labelKey]}
               <span
@@ -314,7 +315,7 @@ export const LandingHeader = () => {
               variant="ghost"
               size="sm"
               render={<Link href="/login" />}
-              className="hidden sm:inline-flex"
+              className="hidden whitespace-nowrap sm:inline-flex"
             >
               {t.nav.signIn}
             </Button>
@@ -329,11 +330,11 @@ export const LandingHeader = () => {
             <span className="sm:hidden">{t.nav.startCreatingShort}</span>
           </StartCreatingButton>
 
-          {/* Burger — mobile only */}
+          {/* Burger — mobile/tablet */}
           <Button
             variant="ghost"
             size="icon-lg"
-            className="size-10 md:hidden"
+            className="size-10 lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="landing-mobile-nav"
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
@@ -349,7 +350,7 @@ export const LandingHeader = () => {
         id="landing-mobile-nav"
         aria-label={t.nav.mobileNav}
         className={cn(
-          "mx-auto max-w-6xl overflow-hidden border-t border-border/60 px-4 transition-all duration-200 md:hidden",
+          "mx-auto max-w-6xl overflow-hidden border-t border-border/60 px-4 transition-all duration-200 lg:hidden",
           menuOpen
             ? "max-h-96 pb-4 pt-2 opacity-100"
             : "max-h-0 border-t-0 pt-0 opacity-0",

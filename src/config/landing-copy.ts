@@ -8,6 +8,7 @@ export type LandingLang = "en" | "my";
 
 const en = {
   nav: {
+    about: "What is Wishire?",
     how: "How it works",
     features: "Features",
     dashboard: "Dashboard",
@@ -152,8 +153,9 @@ export type LandingCopy = typeof en;
 
 const my: LandingCopy = {
   nav: {
-    how: "ဘယ်လိုအလုပ်လုပ်လဲ",
-    features: "လုပ်ဆောင်ချက်များ",
+    about: "Wishire ဆိုတာဘာလဲ?",
+    how: "ဘယ်လိုအလုပ်လုပ်လဲ?",
+    features: "ဘာ feature တွေပါလဲ?",
     dashboard: "ဒက်ရှ်ဘုတ်",
     startCreating: "စတင်ဖန်တီးမယ်",
     startCreatingShort: "စတင်မယ်",
@@ -162,7 +164,7 @@ const my: LandingCopy = {
     switchToLight: "အသွင်အပြင်အလင်းပြောင်းရန်",
     switchToDark: "အသွင်အပြင်အမှောင်ပြောင်းရန်",
     mobileNav: "မိုဘိုင်းမီနူး",
-    signIn: "ဝင်ရောက်ရန်",
+    signIn: "Sign In ဝင်ရန်",
     signOut: "ထွက်ရန်",
     newWish: "Wish အသစ်ဖန်တီးမယ်",
     openProfile: "အကောင့်မီနူး",
