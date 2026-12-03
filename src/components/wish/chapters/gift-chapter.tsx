@@ -1116,12 +1116,16 @@ const MainGiftReveal = ({
   primaryColor: string;
   foregroundColor: string;
 }) => {
-  const giftPhoto = config?.mainGiftPhotoIds?.[0] ?? "/Gift.jpg";
-  const message = config?.mainGiftMessage;
-  const [continuing, setContinuing] = useState(false);
-
   const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
   const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
+
+  const giftPhoto = config?.mainGiftPhotoIds?.[0] ?? "/Gift.jpg";
+  const defaultGiftMessage = `${rn} သဘောကျမယ်လိုမျှော်လင့်ပါတယ်။`;
+  const message =
+    config?.mainGiftMessage !== undefined
+      ? injectNicknamesIntoText(config.mainGiftMessage, rn, sn)
+      : defaultGiftMessage;
+  const [continuing, setContinuing] = useState(false);
 
   const askDoYouLikeIt = config?.askDoYouLikeIt ?? true;
   const rawQuestion =

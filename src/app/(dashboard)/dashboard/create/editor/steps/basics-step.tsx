@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 import { getAvailableOccasions } from "@/config/occasions";
 import { getAllTemplates, getTemplatesByOccasion } from "@/templates/registry";
 import { StepHeader } from "../step-header";
@@ -166,25 +168,60 @@ export const BasicsStep = ({
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-1">
-            <Label htmlFor="wish-template">{t("Template", "Template (ဒီဇိုင်းပုံစံ)")}</Label>
-            <FieldHelp title={t("Template", "Template (ဒီဇိုင်းပုံစံ)")}>
+            <Label>{t("Theme colors", "အရောင်ပုံစံ")}</Label>
+            <FieldHelp title={t("Theme colors", "အရောင်ပုံစံ")}>
               {t(
-                "The visual style and animation theme for this occasion — pick the one that best suits the recipient.",
-                "ဒီအခြေအနေအတွက် မြင်ကွင်းဖွဲ့စည်းပုံနဲ့ animation လှည့်ကွက်ဖြစ်ပါတယ်။ လက်ခံမယ့်သူရဲ့အကြိုက်နဲ့အကိုက်ညီဆုံးတစ်ခုကိုရွေးပါ။",
+                "Pick the color palette for your wish — the recipient sees this background and accent theme throughout the surprise.",
+                "ဒီ wish အတွက် နောက်ခံနဲ့ အဓိကအရောင်ပုံစံကို ရွေးပါ။ လက်ခံမယ့်သူရဲ့အကြိုက်နဲ့အကိုက်ညီဆုံး အရောင်တွဲကို ရွေးပေးပါ။",
               )}
             </FieldHelp>
           </div>
-          <Select
-            id="wish-template"
-            value={wish.templateId}
-            onChange={(e) => updateBasics({ templateId: e.target.value })}
+          <div
+            role="radiogroup"
+            aria-label={t("Theme colors", "အရောင်ပုံစံ")}
+            className="flex flex-wrap gap-2.5 pt-0.5"
           >
-            {templates.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </Select>
+            {templates.map((tpl, idx) => {
+              const selected = wish.templateId === tpl.id;
+              const { primary, secondary, accent, background, foreground } =
+                tpl.theme.colors;
+              return (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-label={t(
+                    `Color theme ${idx + 1}`,
+                    `အရောင်ပုံစံ ${idx + 1}`,
+                  )}
+                  onClick={() => updateBasics({ templateId: tpl.id })}
+                  className={cn(
+                    "group relative flex min-h-[42px] items-center gap-2 rounded-xl border px-3 py-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    selected
+                      ? "border-rose-500 ring-2 ring-rose-500/30 shadow-sm"
+                      : "border-border hover:border-foreground/30",
+                  )}
+                  style={{ backgroundColor: background }}
+                >
+                  <div className="flex items-center -space-x-1.5">
+                    {[primary, secondary, accent, foreground].map((hex, cIdx) => (
+                      <span
+                        key={`${tpl.id}-c-${cIdx}`}
+                        className="h-5 w-5 rounded-full border border-white/85 shadow-xs"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                  {selected && (
+                    <span className="flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-white shadow-xs">
+                      <Check className="h-2.5 w-2.5" aria-hidden />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

@@ -186,6 +186,14 @@ export const GiftStep = ({
     copy.chapters.gift.doYouLikeItQuestion ?? "{recipientNickname} လက်ဆောင်လေးကို သဘောကျရဲ့လားဟင်? ❤️",
     { recipientNickname: rn, senderNickname: sn },
   );
+  const defaultMainGiftMessage = `${rn} သဘောကျမယ်လိုမျှော်လင့်ပါတယ်။`;
+  const mainGiftMessageValue =
+    gift.mainGiftMessage !== undefined
+      ? injectNicknamesIntoText(gift.mainGiftMessage, rn, sn)
+      : defaultMainGiftMessage;
+  const mainGiftMessageCustomized =
+    gift.mainGiftMessage !== undefined &&
+    mainGiftMessageValue !== defaultMainGiftMessage;
 
   const setGift = (patch: Partial<GiftChapterConfig>) => {
     updateConfig({
@@ -390,15 +398,27 @@ export const GiftStep = ({
     <div className="space-y-6">
       <StepHeader
         title={t("Gift", "လက်ဆောင်")}
-        description={t(
-          "Present your main gift alongside optional bonus rewards (skip if you don't plan to include a gift).",
-          "သင်သူ့ကိုပေးမယ့်လက်ဆောင်ရယ် တခြား ဘောနပ်စ်လက်ဆောင်လေးတွေရယ်။( လက်ဆောင်ပေးဖို့အစီအစဉ်မရှိရင် ကျော်ခဲ့ပါ)",
-        )}
+        description={
+          <>
+            <span>
+              {t(
+                "Present your main gift alongside optional bonus rewards (skip if you don't plan to include a gift).",
+                "သင်သူ့ကိုပေးမယ့်လက်ဆောင်ရယ် တခြား ဘောနပ်စ်လက်ဆောင်လေးတွေရယ်။( လက်ဆောင်ပေးဖို့အစီအစဉ်မရှိရင် ကျော်ခဲ့ပါ)",
+              )}
+            </span>
+            <span className="mt-1.5 block text-xs text-rose-600/90 dark:text-rose-400">
+              {t(
+                "Note: The gift photo should be of the real physical gift you plan to give them in person — showing it here creates a surprise preview reveal!",
+                "မှတ်ချက်: လက်ဆောင်က သင် သူ့ကိုအပြင်မှာ တကယ်ပေးမယ့်လက်ဆောင်ရဲ့ ဓာတ်ပုံဖြစ်ရပါမယ်။ ဒီမှာ အဲ့ပုံကိုပြပြီး သူ့ကိုဒီလက်ဆောင်ပေးမယ်ဆိုတာ ရုတ်တရက်အသိပေးတဲ့သဘောပါ။",
+              )}
+            </span>
+          </>
+        }
         help={
           <FieldHelp title={t("Gift", "လက်ဆောင်")}>
             {t(
-              "Add photos of your gift and choose a challenge gate, such as a secret passcode. Once unlocked, the recipient can also spin the reward wheel for bonus surprises.",
-              "သင်သူ့ကို ပေးမယ့်လက်ဆောင်ရဲ့ ပုံလေးတွေကို ဒီမှာထည့်ပါ။ ပြီးရင် challenge လေးတစ်ခုရွေးပါ။ သူက အဲ့ဒီ challenge ကိုအောင်မှ လက်ဆောင်ကိုကြည့်ခွင့်ရပါမယ်။ ဥပမာ password ခံထားတာမျိုး။ ပုံမှာကြည့်ပါ။ ပြီးရင် Spin wheel လှည့်ပြီး ကံစမ်းရမယ့် ဘောနပ်စ်လက်ဆောင် လေးတွေလည်းထည့်လို့ရပါတယ်။",
+              "Add photos of your gift and choose a challenge gate, such as a secret passcode. Once unlocked, the recipient can also spin the reward wheel or pick mystery boxes for bonus surprises. Note: The gift photo should be a photo of the real gift you are giving in person.",
+              "သင်သူ့ကို ပေးမယ့်လက်ဆောင်ရဲ့ ပုံလေးတွေကို ဒီမှာထည့်ပါ။ ပြီးရင် challenge လေးတစ်ခုရွေးပါ။ သူက အဲ့ဒီ challenge ကိုအောင်မှ လက်ဆောင်ကိုကြည့်ခွင့်ရပါမယ်။ ဥပမာ password ခံထားတာမျိုး။ ပုံမှာကြည့်ပါ။ ပြီးရင် Spin wheel လှည့်ပြီး ကံစမ်းရမယ့် ဘောနပ်စ်လက်ဆောင် လေးတွေလည်းထည့်လို့ရပါတယ်။ မှတ်ချက်: လက်ဆောင်က သင် သူ့ကိုအပြင်မှာ တကယ်ပေးမယ့်လက်ဆောင်ရဲ့ ဓာတ်ပုံဖြစ်ရပါမယ်။ ဒီမှာ အဲ့ပုံကိုပြပြီး သူ့ကိုဒီလက်ဆောင်ပေးမယ်ဆိုတာ ရုတ်တရက်အသိပေးတဲ့သဘောပါ။",
             )}
           </FieldHelp>
         }
@@ -723,30 +743,39 @@ export const GiftStep = ({
           {t("Main gift", "အဓိကလက်ဆောင်")}
         </h3>
         <div className="space-y-2">
-          <div className="flex items-center gap-1">
-            <Label htmlFor="gift-message">
-              {t(
-                "Gift message",
-                "Message ( လက်ဆောင်နဲ့ပတ်သက်ပြီးသင်ပြောချင်တာ)",
-              )}
-            </Label>
-            <FieldHelp title={t("Gift message", "Message")}>
-              {t(
-                "Share the thought or story behind your gift. It will appear right next to your gift photo.",
-                "လက်ဆောင်နဲ့ပတ်သက်ပြီး သင်ပြောချင်တာလေးကို ရေးပါ။ ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
-              )}
-            </FieldHelp>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="gift-message">
+                {t(
+                  "Gift message",
+                  "Message ( လက်ဆောင်နဲ့ပတ်သက်ပြီးသင်ပြောချင်တာ)",
+                )}
+              </Label>
+              <FieldHelp title={t("Gift message", "Message")}>
+                {t(
+                  "Share the thought or story behind your gift. It will appear right next to your gift photo.",
+                  "လက်ဆောင်နဲ့ပတ်သက်ပြီး သင်ပြောချင်တာလေးကို ရေးပါ။ ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
+                )}
+              </FieldHelp>
+            </div>
+            {mainGiftMessageCustomized && (
+              <button
+                type="button"
+                onClick={() => setGift({ mainGiftMessage: undefined })}
+                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t("Reset", "မူလအတိုင်း")}
+              </button>
+            )}
           </div>
           <Textarea
             id="gift-message"
-            value={gift.mainGiftMessage ?? ""}
-            onChange={(e) => setGift({ mainGiftMessage: e.target.value || undefined })}
+            value={mainGiftMessageValue}
+            onChange={(e) => setGift({ mainGiftMessage: e.target.value })}
             rows={3}
             maxLength={1000}
-            placeholder={t(
-              "I hope this brings a smile to your face today…",
-              "ဒါလေးက မင်းကိုပြုံးစေပါစေ…",
-            )}
+            placeholder={defaultMainGiftMessage}
           />
         </div>
 

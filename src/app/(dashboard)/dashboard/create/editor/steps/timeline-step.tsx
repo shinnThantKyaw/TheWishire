@@ -182,7 +182,7 @@ export const TimelineStep = ({
                 <Label htmlFor={`entry-desc-${index}`}>
                   {t("Description", "ဖော်ပြချက်")}{" "}
                   <span className="text-muted-foreground">
-                    {t("(optional)", "(မဖြည့်လည်းရသည်)")}
+                    {t("(write about that day)", "( အဲ့နေ့အကြောင်းရေးပါ။ )")}
                   </span>
                 </Label>
                 <Textarea
@@ -191,6 +191,10 @@ export const TimelineStep = ({
                   onChange={(e) =>
                     updateEntry(index, { description: e.target.value || undefined })
                   }
+                  placeholder={t(
+                    "Write about what happened on that day…",
+                    "အဲ့နေ့က အမှတ်တရအကြောင်းလေး ရေးပါ…",
+                  )}
                   rows={2}
                   maxLength={500}
                 />
