@@ -66,8 +66,8 @@ const en = {
     ],
   },
   steps: {
-    eyebrow: "Four simple steps",
-    title: "How Wishire works",
+    eyebrow: "How Wishire Works",
+    title: "Four Simple Steps",
     items: [
       {
         title: "Start creating",
@@ -258,7 +258,7 @@ const my: LandingCopy = {
       {
         title: "လွယ်ကူစွာမျှဝေလို့ရမယ်",
         description:
-          "QRကုဒ်ပါတဲ့တစ်ခုတည်းသောလင့်ခ်နဲ့ဖြန့်ချီပါ။မည်သည့်စက်နဲ့မဆိုချက်ချင်းအလုပ်လုပ်တယ်။",
+          "unique ဖြစ်တဲ့ link လေး၊ ဒါမှမဟုတ် QR code လေးကို ပိုပြီး လွယ်ကူစွာ မျှဝေလိုက်ပါ။ ဘယ် device ကမဆို အလွယ်တကူ ဝင်ကြည့်လို့ရပါတယ်။",
       },
     ],
   },

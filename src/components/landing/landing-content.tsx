@@ -48,7 +48,14 @@ const FEATURE_HIGHLIGHT_INDEX = 1;
  * icons stay here because they are language-independent.
  */
 export const LandingContent = () => {
-  const { t } = useLandingLanguage();
+  const { lang, t } = useLandingLanguage();
+  const isMy = lang === "my";
+  const headingStyle = isMy
+    ? { fontFamily: "var(--font-padauk), var(--font-geist-sans), sans-serif" }
+    : displayFont;
+  const h2Class = isMy
+    ? "mt-4 text-2xl font-bold leading-[1.55] tracking-normal sm:text-3xl sm:leading-[1.5]"
+    : "mt-4 text-3xl font-bold tracking-tight sm:text-4xl";
   const [goingToDashboard, setGoingToDashboard] = useState(false);
 
   useEffect(() => {
@@ -86,8 +93,12 @@ export const LandingContent = () => {
               {t.hero.badge}
             </p>
             <h1
-              style={displayFont}
-              className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
+              style={headingStyle}
+              className={
+                isMy
+                  ? "mx-auto max-w-3xl text-2xl font-bold leading-[1.65] tracking-normal sm:text-3xl sm:leading-[1.6] lg:text-[2.35rem] lg:leading-[1.55]"
+                  : "text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl"
+              }
             >
               {t.hero.headlineBefore}{" "}
               <span className="text-rose-600 dark:text-rose-400">
@@ -95,7 +106,11 @@ export const LandingContent = () => {
               </span>{" "}
               {t.hero.headlineAfter}
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
+            <p
+              className={`mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg ${
+                isMy ? "leading-[1.85]" : ""
+              }`}
+            >
               {t.hero.sub}
             </p>
 
@@ -148,15 +163,23 @@ export const LandingContent = () => {
             <p className={eyebrowClass}>{t.about.eyebrow}</p>
             <h2
               id="about-heading"
-              style={displayFont}
-              className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
+              style={headingStyle}
+              className={h2Class}
             >
               {t.about.title}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p
+              className={`mt-4 text-base text-muted-foreground sm:text-lg ${
+                isMy ? "leading-[1.9]" : "leading-relaxed"
+              }`}
+            >
               {t.about.p1}
             </p>
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p
+              className={`mt-3 text-base text-muted-foreground sm:text-lg ${
+                isMy ? "leading-[1.9]" : "leading-relaxed"
+              }`}
+            >
               {t.about.p2}
             </p>
           </div>
@@ -173,8 +196,8 @@ export const LandingContent = () => {
               <p className={eyebrowClass}>{t.audiences.eyebrow}</p>
               <h2
                 id="for-who-heading"
-                style={displayFont}
-                className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
+                style={headingStyle}
+                className={h2Class}
               >
                 {t.audiences.title}
               </h2>
@@ -219,8 +242,8 @@ export const LandingContent = () => {
               <p className={eyebrowClass}>{t.steps.eyebrow}</p>
               <h2
                 id="how-heading"
-                style={displayFont}
-                className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
+                style={headingStyle}
+                className={h2Class}
               >
                 {t.steps.title}
               </h2>
@@ -273,8 +296,8 @@ export const LandingContent = () => {
               <p className={eyebrowClass}>{t.features.eyebrow}</p>
               <h2
                 id="features-heading"
-                style={displayFont}
-                className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl"
+                style={headingStyle}
+                className={h2Class}
               >
                 {t.features.title}
               </h2>
@@ -358,12 +381,20 @@ export const LandingContent = () => {
             <div className="relative mx-auto max-w-2xl">
               <h2
                 id="cta-heading"
-                style={displayFont}
-                className="text-3xl font-bold tracking-tight text-white sm:text-4xl"
+                style={headingStyle}
+                className={
+                  isMy
+                    ? "text-2xl font-bold leading-[1.55] tracking-normal text-white sm:text-3xl sm:leading-[1.5]"
+                    : "text-3xl font-bold tracking-tight text-white sm:text-4xl"
+                }
               >
                 {t.cta.title}
               </h2>
-              <p className="mt-3 text-base text-rose-100 sm:text-lg">
+              <p
+                className={`mt-3 text-base text-rose-100 sm:text-lg ${
+                  isMy ? "leading-[1.85]" : ""
+                }`}
+              >
                 {t.cta.subtitle}
               </p>
               <div className="mt-8 flex flex-col items-center gap-3">
