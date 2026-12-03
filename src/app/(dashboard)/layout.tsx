@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { displayFont } from "@/components/landing/display-font";
 import { getSessionUser } from "@/lib/auth";
 import { ClaimBanner } from "@/components/auth/claim-banner";
+import { DashboardNavButton } from "@/components/dashboard/dashboard-nav-button";
 import { NewWishButton } from "@/components/dashboard/new-wish-button";
 
 export default async function DashboardLayout({
@@ -22,9 +21,9 @@ export default async function DashboardLayout({
       <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <Link
-            href="/dashboard"
+            href="/"
             className="flex shrink-0 items-center gap-2"
-            aria-label="Wishire dashboard"
+            aria-label="Wishire home"
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-rose-50 to-pink-100 ring-1 ring-rose-200/70 shadow-sm dark:from-rose-950/60 dark:to-pink-950/50 dark:ring-rose-900/70">
               <Image
@@ -56,6 +55,7 @@ export default async function DashboardLayout({
               <ThemeToggle />
               <LanguageSwitcher hideLabelOnMobile />
             </div>
+            <DashboardNavButton size="sm" />
             <NewWishButton size="sm" />
           </div>
         </div>

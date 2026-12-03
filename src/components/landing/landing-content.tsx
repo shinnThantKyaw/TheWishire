@@ -414,7 +414,7 @@ export const LandingContent = () => {
       <footer className="border-t border-border bg-background">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2">
+            <Link href="/" className="inline-flex items-center gap-2" aria-label="Wishire home">
               <Image
                 src="/Logo/Logo.png"
                 alt=""
@@ -428,7 +428,7 @@ export const LandingContent = () => {
               >
                 Wishire
               </span>
-            </div>
+            </Link>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
               {t.footer.tagline}
             </p>

@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from "motion/react";
 
 import { copy, interpolate } from "@/config/copy";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
+import { FunFactsGrid } from "../stages/fun-facts-grid";
+import type { FactItem } from "@/lib/fun-facts";
 
 interface ClosingScreenProps {
   senderName: string;
@@ -14,6 +16,7 @@ interface ClosingScreenProps {
   occasion?: string;
   customHeadline?: string;
   customThankYou?: string;
+  facts?: FactItem[];
   onRestart: () => void;
   primaryColor?: string;
   secondaryColor?: string;
@@ -45,6 +48,7 @@ export const ClosingScreen = ({
   occasion = "",
   customHeadline,
   customThankYou,
+  facts,
   onRestart,
   primaryColor = "#E91E63",
   secondaryColor = "#F48FB1",
@@ -56,16 +60,16 @@ export const ClosingScreen = ({
   const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
   const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
 
-  // Floating emoji particles
+  // Floating emoji particles (deterministic positions for SSR & React purity)
   const particles = useMemo(
     () =>
       Array.from({ length: reduceMotion ? 0 : 10 }, (_, i) => ({
         id: i,
-        x: 10 + Math.random() * 80,
-        y: 10 + Math.random() * 80,
-        size: 6 + Math.random() * 8,
-        dur: 4 + Math.random() * 3,
-        delay: Math.random() * 2,
+        x: 10 + ((i * 23) % 78),
+        y: 12 + ((i * 31) % 76),
+        size: 6 + (i % 4) * 2,
+        dur: 4 + (i % 3),
+        delay: (i % 5) * 0.4,
         emoji: ["💜", "✨", "💫", "💕", "⭐"][i % 5],
       })),
     [reduceMotion],
@@ -175,7 +179,7 @@ export const ClosingScreen = ({
       ))}
 
       <motion.div
-        className="relative z-10 flex flex-col items-center text-center"
+        className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7 }}
@@ -268,6 +272,30 @@ export const ClosingScreen = ({
             background: `linear-gradient(90deg, transparent, ${primaryColor}30, transparent)`,
           }}
         />
+
+        {/* Birthdate Fun Facts keepsake section (shown on the final page) */}
+        {facts && facts.length > 0 && (
+          <section className="mb-8 w-full max-w-2xl">
+            <div className="mb-4 text-center">
+              <h3
+                className="text-xl font-bold sm:text-2xl"
+                style={{
+                  color: foregroundColor,
+                  fontFamily: "var(--wish-font-heading), Playfair Display, serif",
+                }}
+              >
+                ✨ A Little About You ✨
+              </h3>
+              <p
+                className="mt-1 text-xs sm:text-sm"
+                style={{ color: foregroundColor, opacity: 0.6 }}
+              >
+                {copy.facts.subtitle}
+              </p>
+            </div>
+            <FunFactsGrid facts={facts} />
+          </section>
+        )}
 
         {/* CTA buttons */}
         <div className="flex flex-col gap-3">

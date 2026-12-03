@@ -130,11 +130,8 @@ export const ExperienceOrchestrator = ({
     return hasPoem ? [] : [POEM_CHAPTER_INDEX];
   }, [stages]);
 
-  // No birthdate → no fun facts → the facts phase never exists this run.
-  const hiddenPhases = useMemo(
-    () => (facts && facts.length > 0 ? [] : (["facts"] as const)),
-    [facts],
-  );
+  // Fun facts now live on the final closing page (after all six chapters).
+  const hiddenPhases = useMemo(() => ["facts"] as const, []);
 
   const { state, actions } = useExperienceState(normalizedFlowMode, skippedChapters, hiddenPhases);
   const primaryColor = theme.colors.primary;
@@ -297,6 +294,7 @@ export const ExperienceOrchestrator = ({
             occasion={occasion}
             customHeadline={customCopy?.closingHeadline}
             customThankYou={customCopy?.closingThankYou}
+            facts={facts}
             onRestart={actions.restart}
             primaryColor={theme.colors.primary}
             secondaryColor={theme.colors.secondary}

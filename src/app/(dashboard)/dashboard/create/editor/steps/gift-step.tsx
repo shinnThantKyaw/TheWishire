@@ -1108,6 +1108,12 @@ export const GiftStep = ({
                     </option>
                   ))}
                 </Select>
+                <p className="text-[11px] text-muted-foreground">
+                  {t(
+                    "Total mystery boxes displayed on screen (2–12).",
+                    "ဖန်သားပြင်ပေါ်မှာ ပြမယ့် ဘူးစုစုပေါင်းအရေအတွက် (၂ မှ ၁၂ ဘူး)။",
+                  )}
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -1140,6 +1146,12 @@ export const GiftStep = ({
                     ),
                   )}
                 </Select>
+                <p className="text-[11px] text-muted-foreground">
+                  {t(
+                    "Picks allowed before all remaining boxes unlock and reveal.",
+                    "ကျန်ဘူးအားလုံး မပွင့်ခင် လက်ခံသူ ရွေးဖွင့်ခွင့်ရှိတဲ့ အကြိမ်ရေ။",
+                  )}
+                </p>
               </div>
             </div>
 
@@ -1160,7 +1172,7 @@ export const GiftStep = ({
             </div>
 
             {/* Individual box slots (shuffled automatically for each recipient) */}
-            <fieldset className="space-y-2">
+            <fieldset className="space-y-3">
               <legend className="text-sm font-medium">
                 <span className="flex items-center gap-1">
                   {t("What's inside each box", "ဘူးတစ်ခုချင်းစီထဲ ပါဝင်မည့်အရာများ")}
@@ -1176,79 +1188,151 @@ export const GiftStep = ({
               {giftBoxPicking.boxes.map((box, index) => (
                 <div
                   key={box.id}
-                  className="grid gap-2 rounded-md border p-3 sm:grid-cols-[140px_60px_1fr_1fr]"
+                  className="space-y-3 rounded-lg border bg-muted/20 p-3.5"
                 >
-                  <Select
-                    value={box.tier}
-                    aria-label={`Box ${index + 1} type`}
-                    onChange={(e) => {
-                      const nextTier = e.target.value as GiftBoxTier;
-                      const boxes = [...giftBoxPicking.boxes];
-                      boxes[index] = {
-                        ...box,
-                        tier: nextTier,
-                        emoji:
-                          nextTier === "empty"
-                            ? "💨"
-                            : nextTier === "nice" && (!box.emoji || box.emoji === "💨")
-                              ? "🌟"
-                              : !box.emoji || box.emoji === "💨"
-                                ? "🎁"
-                                : box.emoji,
-                        label:
-                          nextTier === "empty"
-                            ? box.label || "Empty"
-                            : box.label === "Empty"
-                              ? ""
-                              : box.label,
-                      };
-                      setGiftBoxPicking({ boxes });
-                    }}
-                  >
-                    <option value="nice">{t("Nice prize ✨", "အထူးဆု ✨")}</option>
-                    <option value="normal">{t("Normal prize 🎁", "ပုံမှန်ဆု 🎁")}</option>
-                    <option value="empty">{t("Empty box 💨", "ဗလာဘူး 💨")}</option>
-                  </Select>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t(`Box #${index + 1}`, `ဘူး #${index + 1}`)}
+                    </span>
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      {box.tier === "nice"
+                        ? t("✨ Special / Nice Prize", "✨ အထူးဆု")
+                        : box.tier === "empty"
+                          ? t("💨 Empty Box", "💨 ဗလာဘူး")
+                          : t("🎁 Normal Prize", "🎁 ပုံမှန်ဆု")}
+                    </span>
+                  </div>
 
-                  <Input
-                    value={box.emoji}
-                    onChange={(e) => {
-                      const boxes = [...giftBoxPicking.boxes];
-                      boxes[index] = { ...box, emoji: e.target.value };
-                      setGiftBoxPicking({ boxes });
-                    }}
-                    maxLength={4}
-                    aria-label={`Box ${index + 1} emoji`}
-                    className="text-center"
-                  />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <Label htmlFor={`gb-tier-${box.id}`} className="text-xs">
+                        {t("Box Type", "ဘူးအမျိုးအစား")}
+                      </Label>
+                      <Select
+                        id={`gb-tier-${box.id}`}
+                        value={box.tier}
+                        aria-label={`Box ${index + 1} type`}
+                        onChange={(e) => {
+                          const nextTier = e.target.value as GiftBoxTier;
+                          const boxes = [...giftBoxPicking.boxes];
+                          boxes[index] = {
+                            ...box,
+                            tier: nextTier,
+                            emoji:
+                              nextTier === "empty"
+                                ? "💨"
+                                : nextTier === "nice" && (!box.emoji || box.emoji === "💨")
+                                  ? "🌟"
+                                  : !box.emoji || box.emoji === "💨"
+                                    ? "🎁"
+                                    : box.emoji,
+                            label:
+                              nextTier === "empty"
+                                ? box.label || "Empty"
+                                : box.label === "Empty"
+                                  ? ""
+                                  : box.label,
+                          };
+                          setGiftBoxPicking({ boxes });
+                        }}
+                      >
+                        <option value="nice">{t("Nice prize ✨", "အထူးဆု ✨")}</option>
+                        <option value="normal">{t("Normal prize 🎁", "ပုံမှန်ဆု 🎁")}</option>
+                        <option value="empty">{t("Empty box 💨", "ဗလာဘူး 💨")}</option>
+                      </Select>
+                      <p className="text-[11px] text-muted-foreground">
+                        {t(
+                          "Pick whether this slot holds a grand prize, normal gift, or empty.",
+                          "အထူးဆု၊ ပုံမှန်ဆု ဒါမှမဟုတ် ဗလာဘူး ရွေးပါ။",
+                        )}
+                      </p>
+                    </div>
 
-                  <Input
-                    value={box.label}
-                    onChange={(e) => {
-                      const boxes = [...giftBoxPicking.boxes];
-                      boxes[index] = { ...box, label: e.target.value };
-                      setGiftBoxPicking({ boxes });
-                    }}
-                    placeholder={
-                      box.tier === "empty"
-                        ? t("Empty (optional label)", "ဗလာ (မထည့်လည်းရ)")
-                        : t(`Box ${index + 1} prize title`, `ဆုအမည် (ဘူး ${index + 1})`)
-                    }
-                    maxLength={50}
-                    aria-label={`Box ${index + 1} title`}
-                  />
+                    <div className="space-y-1">
+                      <Label htmlFor={`gb-emoji-${box.id}`} className="text-xs">
+                        {t("Emoji Icon", "အီမိုဂျီ ပုံလေး")}
+                      </Label>
+                      <Input
+                        id={`gb-emoji-${box.id}`}
+                        value={box.emoji}
+                        onChange={(e) => {
+                          const boxes = [...giftBoxPicking.boxes];
+                          boxes[index] = { ...box, emoji: e.target.value };
+                          setGiftBoxPicking({ boxes });
+                        }}
+                        maxLength={4}
+                        aria-label={`Box ${index + 1} emoji`}
+                        className="w-24 text-center"
+                      />
+                      <p className="text-[11px] text-muted-foreground">
+                        {t(
+                          "Visual icon shown in the prize list & when opened.",
+                          "ဆုစာရင်းနဲ့ ဘူးဖွင့်တဲ့အခါ ပြမယ့် ပုံလေးပါ။",
+                        )}
+                      </p>
+                    </div>
 
-                  <Input
-                    value={box.description}
-                    onChange={(e) => {
-                      const boxes = [...giftBoxPicking.boxes];
-                      boxes[index] = { ...box, description: e.target.value };
-                      setGiftBoxPicking({ boxes });
-                    }}
-                    placeholder={t("Short note (optional)", "အကြောင်းအရာ (ထည့်ချင်ရင်)")}
-                    maxLength={80}
-                    aria-label={`Box ${index + 1} description`}
-                  />
+                    <div className="space-y-1">
+                      <Label htmlFor={`gb-label-${box.id}`} className="text-xs">
+                        {t("Prize Title", "ဆုအမည်")}
+                      </Label>
+                      <Input
+                        id={`gb-label-${box.id}`}
+                        value={box.label}
+                        onChange={(e) => {
+                          const boxes = [...giftBoxPicking.boxes];
+                          boxes[index] = { ...box, label: e.target.value };
+                          setGiftBoxPicking({ boxes });
+                        }}
+                        placeholder={
+                          box.tier === "empty"
+                            ? t("Empty (optional label)", "ဗလာ (မထည့်လည်းရ)")
+                            : t("e.g. Dinner Date, Boba Tea", "ဥပမာ - မုန့်လိုက်ကျွေးမယ်")
+                        }
+                        maxLength={50}
+                        aria-label={`Box ${index + 1} title`}
+                      />
+                      <p className="text-[11px] text-muted-foreground">
+                        {box.tier === "empty"
+                          ? t(
+                              "Optional label shown if this empty box opens.",
+                              "ဗလာဘူးဖွင့်တဲ့အခါ ပြချင်တဲ့ စာသား (မထည့်လည်းရပါတယ်)။",
+                            )
+                          : t(
+                              "Name of the reward shown in the prize pool & reward ticket.",
+                              "ဆုစာရင်းနဲ့ ဆုလက်မှတ်ပေါ်မှာ ပေါ်မယ့် ဆုနာမည်။",
+                            )}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label htmlFor={`gb-desc-${box.id}`} className="text-xs">
+                        {t("Short Note (Optional)", "အကြောင်းအရာ (ထည့်ချင်ရင်)")}
+                      </Label>
+                      <Input
+                        id={`gb-desc-${box.id}`}
+                        value={box.description}
+                        onChange={(e) => {
+                          const boxes = [...giftBoxPicking.boxes];
+                          boxes[index] = { ...box, description: e.target.value };
+                          setGiftBoxPicking({ boxes });
+                        }}
+                        placeholder={
+                          box.tier === "empty"
+                            ? t("e.g. Better luck next box!", "ဥပမာ - နောက်တစ်ဘူး ထပ်စမ်းကြည့်နော်")
+                            : t("e.g. Redeem anytime this weekend", "ဥပမာ - ဒီအပတ်ထဲ ကြိုက်တဲ့နေ့ လာယူနော်")
+                        }
+                        maxLength={80}
+                        aria-label={`Box ${index + 1} description`}
+                      />
+                      <p className="text-[11px] text-muted-foreground">
+                        {t(
+                          "Extra detail shown on the popup card when they open this box.",
+                          "ဒီဘူးကို ဖွင့်လိုက်တဲ့အခါ ပေါ်လာမယ့် အသေးစိတ်စာသား။",
+                        )}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               ))}
             </fieldset>
