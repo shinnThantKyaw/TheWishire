@@ -117,7 +117,7 @@ export const DraggableMascotGif = ({
           }}
           aria-label="Show GIF"
           title="Show GIF"
-          className="flex h-8 items-center gap-1 rounded-full border border-rose-200/70 bg-white/80 px-2.5 text-[11px] font-medium text-rose-600 shadow-sm backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+          className="flex h-7 items-center gap-1 rounded-full border border-black/10 bg-white/35 px-2 text-[10px] font-medium text-slate-700/75 opacity-35 backdrop-blur-xs transition-all duration-200 hover:scale-105 hover:bg-white/85 hover:opacity-95 focus-visible:opacity-95 active:scale-95 dark:border-white/15 dark:bg-slate-900/35 dark:text-slate-200/75"
         >
           <Eye className="h-3 w-3" aria-hidden />
           <span>GIF</span>
@@ -169,7 +169,7 @@ export const DraggableMascotGif = ({
               setShowControls(true);
             }}
             aria-label="GIF options"
-            className="absolute bottom-0 right-0 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white/55 text-slate-600/70 opacity-60 shadow-xs backdrop-blur-xs transition-opacity hover:bg-white/90 hover:opacity-100"
+            className="absolute bottom-0 right-0 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white/40 text-slate-600/70 opacity-35 backdrop-blur-xs transition-opacity hover:bg-white/90 hover:opacity-95"
           >
             <MoreHorizontal className="h-3 w-3" aria-hidden />
           </button>
