@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { BookOpen, Check } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { POEM_PRESETS, type PoemPreset } from "@/config/poems";
+import { cn } from "@/lib/utils";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
 import { useBuilderText } from "@/lib/builder-text";
@@ -59,6 +62,20 @@ export const StoryStep = ({
       content: {
         ...config.content,
         poem: empty ? undefined : next,
+      },
+    });
+  };
+
+  const selectPresetPoem = (preset: PoemPreset) => {
+    updateConfig({
+      content: {
+        ...config.content,
+        poem: {
+          id: preset.id,
+          title: preset.title,
+          author: preset.author,
+          text: preset.text,
+        },
       },
     });
   };
@@ -152,7 +169,66 @@ export const StoryStep = ({
         </div>
 
         {poemOpen && (
-          <div className="space-y-3">
+          <div className="space-y-4">
+            {/* Curated selectable poem choices */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>
+                  {t(
+                    "Select a poem or write your own below",
+                    "အဆင်သင့်ကဗျာတစ်ပုဒ်ရွေးပါ (သို့) အောက်မှာ ကိုယ်တိုင်ရေးပါ",
+                  )}
+                </span>
+              </div>
+              <div
+                className="grid gap-2.5 sm:grid-cols-3"
+                role="radiogroup"
+                aria-label={t("Poem choices", "ကဗျာရွေးချယ်မှုများ")}
+              >
+                {POEM_PRESETS.map((preset) => {
+                  const isSelected =
+                    (poem?.text ?? "").trim() === preset.text.trim() &&
+                    (poem?.author ?? "").trim() === preset.author.trim();
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      onClick={() => selectPresetPoem(preset)}
+                      className={cn(
+                        "group relative flex flex-col justify-between rounded-lg border p-3 text-left transition-all",
+                        isSelected
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                          : "border-border bg-background hover:border-primary/40 hover:bg-muted/40",
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="whitespace-pre-line text-xs leading-relaxed text-foreground">
+                          {preset.text}
+                        </p>
+                        <span
+                          className={cn(
+                            "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                            isSelected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-muted-foreground/30 text-transparent group-hover:border-primary/50",
+                          )}
+                          aria-hidden="true"
+                        >
+                          <Check className="h-2.5 w-2.5" />
+                        </span>
+                      </div>
+                      <p className="mt-2.5 text-[11px] font-medium text-muted-foreground">
+                        — {preset.author}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
