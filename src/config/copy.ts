@@ -463,7 +463,7 @@ export const copy = {
       envelopeAria: "စာဖတ်ရန် စာအိတ်ဖွင့်ရန်",
     },
     photos: {
-      title: "{senderNickname}ရဲ့ အမှတ်တရလေးတွေ",
+      title: "ကိုယ်တို့ရဲ့ အမှတ်တရ ဓာတ်ပုံလေးတွေ",
       subtitle:
         "ဒါကတော့ {senderNickname}နဲ့ {recipientNickname}တို့ရဲ့ အမှတ်တရပုံလေးတွေ စုထားတဲ့ ဓာတ်ပုံအယ်လ်ဘမ်လေးပါ",
       coverEyebrow: "📸 A Collection Of",
@@ -524,6 +524,7 @@ export const copy = {
       mainGiftHeading:
         "{recipientNickname}အတွက်လက်ဆောင်လေးကတော့ဒါလေးပါ။ {recipientNickname}သဘောကျမယ်လို့ မျှော်လင့်ပါတယ်နော်",
       hint: "အရိပ်အမြွက်",
+      pinDigitsBadge: "PIN ဂဏန်း {count} လုံး ထည့်ပါ",
       wrongPin: "PIN မှားနေတယ်! ထပ်စမ်းကြည့်ပါ 💔",
       answerIs: "အဖြေက",
       correct: "မှန်ပါတယ်!",
@@ -535,7 +536,8 @@ export const copy = {
       justForYou: "{recipientNickname}အတွက်",
       opening: "ဖွင့်နေပြီ...",
       continue: "ဆက်သွားမယ် →",
-      doYouLikeItQuestion: "{recipientNickname} လက်ဆောင်လေးကို သဘောကျရဲ့လားဟင်? ❤️",
+      bonusTeaser: "မပြီးသေးဘူးနော်။ နောက်မှာ ဘောနပ်စ်တွေကျန်သေးတယ်။ သွားပြီး ကံစမ်းလိုက်ဦးနော်",
+      doYouLikeItQuestion: "မပြီးသေးဘူးနော်။ နောက်မှာ ဘောနပ်စ်တွေကျန်သေးတယ်။ သွားပြီး ကံစမ်းလိုက်ဦးနော်",
       dislike: "သဘောမကျဘူး",
       like: "အရမ်းသဘောကျတယ်",
       likeKidding: "စတာပါ သဘောကျတယ်နော်",

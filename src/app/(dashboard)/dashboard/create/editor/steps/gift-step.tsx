@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Trash2, Upload, Loader2, RotateCcw } from "lucide-react";
+import { AlertTriangle, Plus, Trash2, Upload, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -158,6 +158,8 @@ export const GiftStep = ({
   const giftPhotoInputRef = useRef<HTMLInputElement>(null);
   const [uploadingGift, setUploadingGift] = useState(false);
   const [giftError, setGiftError] = useState<string | null>(null);
+  const [confirmRemoveSpin, setConfirmRemoveSpin] = useState(false);
+  const [confirmRemoveBoxes, setConfirmRemoveBoxes] = useState(false);
 
   const challengeType: ChallengeType = challenge?.type ?? "none";
 
@@ -184,10 +186,16 @@ export const GiftStep = ({
               { recipientNickname: rn, senderNickname: sn },
             );
 
-  const defaultLikeQuestion = interpolate(
-    copy.chapters.gift.doYouLikeItQuestion ?? "{recipientNickname} လက်ဆောင်လေးကို သဘောကျရဲ့လားဟင်? ❤️",
-    { recipientNickname: rn, senderNickname: sn },
-  );
+  const defaultBonusTeaser =
+    copy.chapters.gift.bonusTeaser ??
+    "မပြီးသေးဘူးနော်။ နောက်မှာ ဘောနပ်စ်တွေကျန်သေးတယ်။ သွားပြီး ကံစမ်းလိုက်ဦးနော်";
+  const bonusTeaserValue =
+    gift.doYouLikeItQuestion !== undefined
+      ? injectNicknamesIntoText(gift.doYouLikeItQuestion, rn, sn)
+      : defaultBonusTeaser;
+  const bonusTeaserCustomized =
+    gift.doYouLikeItQuestion !== undefined &&
+    bonusTeaserValue !== defaultBonusTeaser;
   const defaultMainGiftMessage = `${rn} သဘောကျမယ်လိုမျှော်လင့်ပါတယ်။`;
   const mainGiftMessageValue =
     gift.mainGiftMessage !== undefined
@@ -378,7 +386,7 @@ export const GiftStep = ({
         list.push({
           fieldId: "hc-hearts",
           message:
-            lang === "my" ? "ဖမ်းရမယ့်အသည်း (အနည်းဆုံး ၁)" : "Hearts to catch (>= 1)",
+            lang === "my" ? "ဖမ်းရမယ့် အသည်းအရေအတွက် (အနည်းဆုံး ၁)" : "Hearts to catch (>= 1)",
         });
       }
       if (challenge.timeLimitSeconds < 3) {
@@ -579,7 +587,7 @@ export const GiftStep = ({
               <p className="text-xs text-muted-foreground">
                 {t(
                   "The gift stays locked until they enter this exact passcode.",
-                  "ဒီကုဒ်အတိအကျထည့်မှသာတံခါးဖွင့်ပါမယ်။",
+                  "ဒီကုဒ်အတိအကျထည့်မှသာ လက်ဆောင်ကိုမြင်ရပါမယ်။",
                 )}
               </p>
             </div>
@@ -598,17 +606,11 @@ export const GiftStep = ({
                 value={challenge.hint}
                 onChange={(e) => updateChallenge({ hint: e.target.value })}
                 placeholder={t(
-                  "Add a clue to help them guess (optional)",
-                  "ခန့်မှန်းရအောင်အရိပ်အမြွက်လေးထည့်ပါ(မဖြည့်လည်းရတယ်)",
+                  "Add a clue to help them guess",
+                  "ခန့်မှန်းရအောင် အရိပ်အမြွက်လေးထည့်ပါ",
                 )}
                 maxLength={100}
               />
-              <p className="text-xs text-muted-foreground">
-                {t(
-                  "Shown beneath the PIN keypad to help them guess.",
-                  "PIN အောက်မှာပြပါမယ် — ကုဒ်မပေးဘဲလမ်းပြပေးပါ။",
-                )}
-              </p>
             </div>
           </div>
         )}
@@ -702,8 +704,8 @@ export const GiftStep = ({
               )}
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "The correct answer is verified securely on the server — never visible in the browser code.",
-                  "မှန်တဲ့အဖြေကို server ဘက်မှာပဲ သိမ်းထားပါတယ် — လက်ခံသူတွေ page source ထဲမှာ မမြင်ရပါဘူး။",
+                  "The correct answer is verified securely on the server — the recipient cannot see it.",
+                  "မှန်တဲ့အဖြေကို server ဘက်မှာပဲ သိမ်းထားပါတယ် — လက်ခံမယ့်သူက မမြင်ရပါဘူး။",
                 )}
               </p>
             </fieldset>
@@ -715,9 +717,9 @@ export const GiftStep = ({
             <div className="space-y-2">
               <div className="flex items-center gap-1">
                 <Label htmlFor="hc-hearts">
-                  {t("Hearts to catch", "ဖမ်းရမယ့်အသည်းလေးတွေ")}
+                  {t("Hearts to catch", "ဖမ်းရမယ့် အသည်းအရေအတွက်")}
                 </Label>
-                <FieldHelp title={t("Hearts to catch", "ဖမ်းရမယ့်အသည်းလေးတွေ")}>
+                <FieldHelp title={t("Hearts to catch", "ဖမ်းရမယ့် အသည်းအရေအတွက်")}>
                   {t(
                     "How many falling hearts the recipient must catch by sliding the bottom bar before the gift opens.",
                     "လက်ဆောင်မဖွင့်ခင် ဂိမ်းထဲမှာ ဘားလေးကိုရွှေ့ပြီး အသည်းလေး ဘယ်နှစ်လုံး ဖမ်းရမလဲ။",
@@ -940,67 +942,62 @@ export const GiftStep = ({
             </p>
           )}
 
-          {/* Playful "Do you like it?" question option */}
-          <div className="space-y-3 rounded-lg border p-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-0.5">
-                <div className="flex items-center gap-1">
-                  <Label htmlFor="ask-like-question" className="text-xs font-medium cursor-pointer">
-                    {t(
-                      "Add a playful \"Do you like it?\" question",
-                      "\"သဘောကျရဲ့လား\" စနောက်မည့် မေးခွန်းထည့်မည်",
-                    )}
-                  </Label>
-                  <FieldHelp title={t("\"Do you like it?\" question", "\"သဘောကျရဲ့လား\" မေးခွန်း")}>
-                    {t(
-                      "When enabled, asks the recipient if they love their gift with a playful interactive twist (tapping 'Dislike' shrinks the button until they happily choose 'I love it!').",
-                      "ဖွင့်ထားပါက လက်ခံမယ့်သူထံ လက်ဆောင်ကို သဘောကျရဲ့လားဟု စနောက်ကျီစယ်သည့် အမေးအဖြေ (သဘောမကျဘူး နှိပ်လေ ခလုတ်သေးသွားလေ စနောက်မည့် interaction) ပြသပေးပါမည်။",
-                    )}
-                  </FieldHelp>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  {t(
-                    "A lighthearted interactive tease displayed right after the gift is revealed.",
-                    "လက်ဆောင်ဖွင့်ကြည့်ပြီးချိန်တွင် ပြသမည့် အပြန်အလှန် စနောက် interaction ဖြစ်ပါသည်။",
-                  )}
-                </p>
-              </div>
-              <input
-                id="ask-like-question"
-                type="checkbox"
-                checked={gift.askDoYouLikeIt ?? true}
-                onChange={(e) =>
-                  setGift({
-                    askDoYouLikeIt: e.target.checked,
-                  })
-                }
-                className="mt-1 h-4 w-4 rounded border-gray-300 text-pink-600 focus:ring-pink-500"
-              />
-            </div>
-
-            {(gift.askDoYouLikeIt ?? true) && (
-              <div className="space-y-1.5 pt-1 border-t">
+          {/* Message shown before advancing to bonus games */}
+          <div className="space-y-2 rounded-lg border p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
                 <Label htmlFor="like-question-text" className="text-xs font-medium">
-                  {t("Question prompt shown to recipient", "လက်ခံမယ့်သူထံ မေးမည့် စာသား")}
+                  {t(
+                    "Message before bonus games",
+                    "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
+                  )}
                 </Label>
-                <Input
-                  id="like-question-text"
-                  value={
-                    gift.doYouLikeItQuestion !== undefined
-                      ? injectNicknamesIntoText(gift.doYouLikeItQuestion, rn, sn)
-                      : defaultLikeQuestion
-                  }
-                  onChange={(e) =>
-                    setGift({
-                      doYouLikeItQuestion: e.target.value,
-                    })
-                  }
-                  placeholder={defaultLikeQuestion}
-                  className="text-xs"
-                  maxLength={150}
-                />
+                <FieldHelp
+                  title={t(
+                    "Message before bonus games",
+                    "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
+                  )}
+                >
+                  {t(
+                    "Shown right below your main gift to let the recipient know bonus games are waiting next. (Default: Not done yet! Bonus rewards are waiting next — go try your luck!)",
+                    "အဓိကလက်ဆောင်အောက်မှာ နောက်တစ်ဆင့် ဘောနပ်စ်ဂိမ်းတွေ ကျန်သေးကြောင်း အသိပေးမယ့် စာသားပါ။",
+                  )}
+                </FieldHelp>
               </div>
-            )}
+              {bonusTeaserCustomized && (
+                <button
+                  type="button"
+                  onClick={() => setGift({ doYouLikeItQuestion: undefined })}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  {t("Reset", "မူလအတိုင်း")}
+                </button>
+              )}
+            </div>
+            <Textarea
+              id="like-question-text"
+              rows={2}
+              value={bonusTeaserValue}
+              onChange={(e) =>
+                setGift({
+                  askDoYouLikeIt: true,
+                  doYouLikeItQuestion: e.target.value,
+                })
+              }
+              placeholder={t(
+                "Not done yet! Bonus rewards are waiting next — go try your luck!",
+                defaultBonusTeaser,
+              )}
+              className="text-xs"
+              maxLength={200}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              {t(
+                "Editable message shown right above the Continue button.",
+                "ဆက်သွားမယ် ခလုတ်အပေါ်မှာ ပြသမယ့် စာသား (စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါတယ်)။",
+              )}
+            </p>
           </div>
         </div>
       </section>
@@ -1019,31 +1016,79 @@ export const GiftStep = ({
               )}
             </p>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant={miniGame ? "outline" : "default"}
-            onClick={() =>
-              miniGame
-                ? setGift({ miniGame: undefined })
-                : setMiniGame({})
-            }
-          >
-            {miniGame
-              ? t("Remove", "ဖယ်မယ်")
-              : t("Add spin wheel", "Spin Wheel ထည့်မယ်")}
-          </Button>
+          {miniGame ? (
+            !confirmRemoveSpin && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setConfirmRemoveSpin(true)}
+              >
+                {t("Remove", "ဖယ်မယ်")}
+              </Button>
+            )
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setConfirmRemoveSpin(false);
+                setMiniGame({});
+              }}
+            >
+              {t("Add spin wheel", "Spin Wheel ထည့်မယ်")}
+            </Button>
+          )}
         </div>
+
+        {miniGame && confirmRemoveSpin && (
+          <div
+            role="alertdialog"
+            aria-label={t("Confirm remove Spin Wheel", "Spin Wheel ဖယ်ရှားရန် အတည်ပြုပါ")}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-xs"
+          >
+            <div className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="font-medium">
+                {t(
+                  "Remove Spin Wheel? All configured prizes will be removed.",
+                  "Spin Wheel ကို ဖယ်ရှားမှာသေချာပါသလား? ထည့်ထားတဲ့ ဆုတွေ ပျက်သွားပါမယ်။",
+                )}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setConfirmRemoveSpin(false)}
+              >
+                {t("Cancel", "မဖယ်တော့ဘူး")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  setConfirmRemoveSpin(false);
+                  setGift({ miniGame: undefined });
+                }}
+              >
+                {t("Yes, Remove", "ဖယ်ရှားမယ်")}
+              </Button>
+            </div>
+          </div>
+        )}
 
         {miniGame && (
           <div className="space-y-4 rounded-lg border p-4">
-            <div className="sm:max-w-[180px]">
+            <div className="sm:max-w-[240px]">
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
                   <Label htmlFor="spin-attempts">
-                    {t("Spins per recipient", "လက်ခံသူတစ်ဦးချင်းစီ ကြိုးစားခွင့်")}
+                    {t("Spins per recipient", "Spin Wheel လှည့်ခွင့်အရေအတွက်")}
                   </Label>
-                  <FieldHelp title={t("Spins per recipient", "လက်ခံသူတစ်ဦးချင်းစီ ကြိုးစားခွင့်")}>
+                  <FieldHelp title={t("Spins per recipient", "Spin Wheel လှည့်ခွင့်အရေအတွက်")}>
                     {t(
                       "How many times the recipient can spin the wheel to win prizes.",
                       "ဆုရမခင် သူတို့ ဘယ်နှစ်ကြိမ် လှည့်ခွင့်ရမလဲ။",
@@ -1063,14 +1108,14 @@ export const GiftStep = ({
               </div>
             </div>
 
-            <fieldset className="space-y-2">
+            <fieldset className="space-y-3">
               <legend className="text-sm font-medium">
                 <span className="flex items-center gap-1">
                   {t("Prizes & win chances", "ဆုပစ္စည်းများ")}
                   <FieldHelp title={t("Prizes & win chances", "ဆုပစ္စည်းများ")}>
                     {t(
-                      "Prizes the recipient can win. Probabilities represent percentage chances and must sum to 100%.",
-                      "လက်ခံသူ ကျရောက်နိုင်တဲ့ ဆုတွေ။ weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — များလေ ဖြစ်နိုင်လေ။",
+                      "Prizes the recipient may win. Probabilities represent percentage chances and must sum to 100% — higher % means higher chance to win.",
+                      "လက်ခံမယ့်သူ ရနိုင်ခြေရှိတဲ့ဆုတွေ။ weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — %များလေ ရနိုင်ခြေများလေ။",
                     )}
                   </FieldHelp>
                 </span>
@@ -1078,56 +1123,95 @@ export const GiftStep = ({
               {miniGame.items.map((item, index) => (
                 <div
                   key={item.id}
-                  className="grid gap-2 rounded-md border p-3 sm:grid-cols-[64px_1fr_90px_auto]"
+                  className="space-y-2.5 rounded-lg border bg-muted/20 p-3.5"
                 >
-                  <Input
-                    value={item.emoji}
-                    onChange={(e) => {
-                      const items = [...miniGame.items];
-                      items[index] = { ...item, emoji: e.target.value };
-                      setMiniGame({ items });
-                    }}
-                    maxLength={4}
-                    aria-label={`Prize ${index + 1} emoji`}
-                    className="text-center"
-                  />
-                  <Input
-                    id={`spin-item-label-${index}`}
-                    value={item.label}
-                    onChange={(e) => {
-                      const items = [...miniGame.items];
-                      items[index] = { ...item, label: e.target.value };
-                      setMiniGame({ items });
-                    }}
-                    placeholder={t("Prize label", "ဆုအမည်")}
-                    maxLength={50}
-                    aria-label={`Prize ${index + 1} label`}
-                  />
-                  <div className="relative">
-                    <WeightInput
-                      value={item.probability}
-                      max={100 - (miniGame.items.length - 1)}
-                      ariaLabel={`Prize ${index + 1} weight`}
-                      className="pr-7 text-center"
-                      onCommit={(next) => commitWeight(index, next)}
-                    />
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
-                    >
-                      %
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t(`Prize #${index + 1}`, `ဆု #${index + 1}`)}
                     </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove prize ${index + 1}`}
+                      disabled={miniGame.items.length <= 1}
+                      onClick={() => removePrize(index)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove prize ${index + 1}`}
-                    disabled={miniGame.items.length <= 1}
-                    onClick={() => removePrize(index)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+
+                  <div className="grid gap-3 sm:grid-cols-[110px_1fr_170px]">
+                    <div className="space-y-1">
+                      <Label htmlFor={`spin-item-emoji-${index}`} className="text-xs">
+                        {t("Emoji", "အီမိုဂျီ")}
+                      </Label>
+                      <Input
+                        id={`spin-item-emoji-${index}`}
+                        value={item.emoji}
+                        onChange={(e) => {
+                          const items = [...miniGame.items];
+                          items[index] = { ...item, emoji: e.target.value };
+                          setMiniGame({ items });
+                        }}
+                        maxLength={4}
+                        aria-label={`Prize ${index + 1} emoji`}
+                        className="text-center"
+                      />
+                      <p className="text-[11px] text-muted-foreground">
+                        {t("Shown on the wheel.", "Wheel ပေါ်မှာပြမယ့်ပုံ။")}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label htmlFor={`spin-item-label-${index}`} className="text-xs">
+                        {t("Prize name", "ဆုအမည်")}
+                        <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
+                      </Label>
+                      <Input
+                        id={`spin-item-label-${index}`}
+                        value={item.label}
+                        onChange={(e) => {
+                          const items = [...miniGame.items];
+                          items[index] = { ...item, label: e.target.value };
+                          setMiniGame({ items });
+                        }}
+                        placeholder={t("Prize label", "ဆုအမည်")}
+                        maxLength={50}
+                        aria-label={`Prize ${index + 1} label`}
+                      />
+                      <p className="text-[11px] text-muted-foreground">
+                        {t(
+                          "Reward name won when landing on this slice.",
+                          "ဒီအကွက်ကျရင် ရမယ့် ဆုနာမည်။",
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label htmlFor={`spin-item-weight-${index}`} className="text-xs">
+                        {t("Win chance (%)", "ရနိုင်ခြေရာခိုင်နှုန်း(Weight)")}
+                      </Label>
+                      <div className="relative">
+                        <WeightInput
+                          value={item.probability}
+                          max={100 - (miniGame.items.length - 1)}
+                          ariaLabel={`Prize ${index + 1} weight`}
+                          className="pr-7 text-center"
+                          onCommit={(next) => commitWeight(index, next)}
+                        />
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
+                        >
+                          %
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        {t("% chance (sum = 100%).", "%များလေ ရနိုင်ခြေများလေ။")}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               ))}
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1169,8 +1253,8 @@ export const GiftStep = ({
               </div>
               <p className="text-xs text-muted-foreground">
                 {t(
-                  "Percentage chances must add up to exactly 100% — higher percentages are more likely to land.",
-                  "Weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — များလေ ပိုဖြစ်နိုင်လေ။",
+                  "Percentage chances must add up to exactly 100% — higher % means higher chance to win.",
+                  "Weight တွေက ရာခိုင်နှုန်းဖြစ်ပြီး စုစုပေါင်း 100% ဖြစ်ရပါမယ် — %များလေ ရနိုင်ခြေများလေ။",
                 )}
               </p>
             </fieldset>
@@ -1187,26 +1271,74 @@ export const GiftStep = ({
             </h3>
             <p className="text-xs text-muted-foreground">
               {t(
-                "Add mystery gift boxes containing nice prizes, normal prizes, or empty boxes. Works solo or alongside the Spin Wheel.",
-                "အထူးဆု၊ ပုံမှန်ဆုနဲ့ ဗလာဘူးတွေပါဝင်တဲ့ လက်ဆောင်ဘူးလေးတွေထည့်မယ်။ Spin Wheel နဲ့အတူတူပါ ထည့်သုံးလို့ရတယ်။",
+                "Add mystery gift boxes containing nice prizes, normal prizes, or empty boxes.",
+                "အထူးဆု၊ ပုံမှန်ဆုနဲ့ ဗလာဘူးတွေပါဝင်တဲ့ လက်ဆောင်ဘူးလေးတွေထည့်မယ်။",
               )}
             </p>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant={giftBoxPicking ? "outline" : "default"}
-            onClick={() =>
-              giftBoxPicking
-                ? setGift({ giftBoxPicking: undefined })
-                : setGiftBoxPicking({})
-            }
-          >
-            {giftBoxPicking
-              ? t("Remove", "ဖယ်မယ်")
-              : t("Add gift boxes", "လက်ဆောင်ဘူး ထည့်မယ်")}
-          </Button>
+          {giftBoxPicking ? (
+            !confirmRemoveBoxes && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setConfirmRemoveBoxes(true)}
+              >
+                {t("Remove", "ဖယ်မယ်")}
+              </Button>
+            )
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setConfirmRemoveBoxes(false);
+                setGiftBoxPicking({});
+              }}
+            >
+              {t("Add gift boxes", "လက်ဆောင်ဘူး ထည့်မယ်")}
+            </Button>
+          )}
         </div>
+
+        {giftBoxPicking && confirmRemoveBoxes && (
+          <div
+            role="alertdialog"
+            aria-label={t("Confirm remove gift boxes", "လက်ဆောင်ဘူး ဖယ်ရှားရန် အတည်ပြုပါ")}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-xs"
+          >
+            <div className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="font-medium">
+                {t(
+                  "Remove Mystery Gift Boxes? All configured boxes will be removed.",
+                  "လက်ဆောင်ဘူး ရွေးချယ်ခြင်းကို ဖယ်ရှားမှာသေချာပါသလား? ထည့်ထားတဲ့ ဘူးတွေ ပျက်သွားပါမယ်။",
+                )}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setConfirmRemoveBoxes(false)}
+              >
+                {t("Cancel", "မဖယ်တော့ဘူး")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  setConfirmRemoveBoxes(false);
+                  setGift({ giftBoxPicking: undefined });
+                }}
+              >
+                {t("Yes, Remove", "ဖယ်ရှားမယ်")}
+              </Button>
+            </div>
+          </div>
+        )}
 
         {giftBoxPicking && (
           <div className="space-y-4 rounded-lg border p-4">
@@ -1329,7 +1461,7 @@ export const GiftStep = ({
                     </span>
                   </div>
 
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-3 sm:grid-cols-3">
                     <div className="space-y-1">
                       <Label htmlFor={`gb-tier-${box.id}`} className="text-xs">
                         {t("Box Type", "ဘူးအမျိုးအစား")}
@@ -1428,34 +1560,6 @@ export const GiftStep = ({
                               "Name of the reward shown in the prize pool & reward ticket.",
                               "ဆုစာရင်းနဲ့ ဆုလက်မှတ်ပေါ်မှာ ပေါ်မယ့် ဆုနာမည်။",
                             )}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label htmlFor={`gb-desc-${box.id}`} className="text-xs">
-                        {t("Short Note (Optional)", "အကြောင်းအရာ (ထည့်ချင်ရင်)")}
-                      </Label>
-                      <Input
-                        id={`gb-desc-${box.id}`}
-                        value={box.description}
-                        onChange={(e) => {
-                          const boxes = [...giftBoxPicking.boxes];
-                          boxes[index] = { ...box, description: e.target.value };
-                          setGiftBoxPicking({ boxes });
-                        }}
-                        placeholder={
-                          box.tier === "empty"
-                            ? t("e.g. Better luck next box!", "ဥပမာ - နောက်တစ်ဘူး ထပ်စမ်းကြည့်နော်")
-                            : t("e.g. Redeem anytime this weekend", "ဥပမာ - ဒီအပတ်ထဲ ကြိုက်တဲ့နေ့ လာယူနော်")
-                        }
-                        maxLength={80}
-                        aria-label={`Box ${index + 1} description`}
-                      />
-                      <p className="text-[11px] text-muted-foreground">
-                        {t(
-                          "Extra detail shown on the popup card when they open this box.",
-                          "ဒီဘူးကို ဖွင့်လိုက်တဲ့အခါ ပေါ်လာမယ့် အသေးစိတ်စာသား။",
-                        )}
                       </p>
                     </div>
                   </div>

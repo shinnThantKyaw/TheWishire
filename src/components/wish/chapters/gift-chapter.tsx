@@ -320,6 +320,7 @@ const PinGate = ({
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const pinLen = Math.max(1, pin.length);
 
   const submit = useCallback(() => {
     if (input === pin) {
@@ -335,10 +336,10 @@ const PinGate = ({
   }, [input, pin, onComplete]);
 
   const handleDigit = (digit: string) => {
-    if (input.length >= 4 || success || submitting) return;
+    if (input.length >= pinLen || success || submitting) return;
     const next = input + digit;
     setInput(next);
-    if (next.length === 4) {
+    if (next.length === pinLen) {
       setTimeout(() => {
         if (next === pin) {
           setSuccess(true);
@@ -358,6 +359,13 @@ const PinGate = ({
     setInput((prev) => prev.slice(0, -1));
   };
 
+  const slotSizeClass =
+    pinLen <= 5
+      ? "h-14 w-12 text-2xl"
+      : pinLen <= 7
+        ? "h-12 w-10 text-xl"
+        : "h-10 w-8 text-base";
+
   return (
     <motion.div
       className="mt-6 flex flex-col items-center"
@@ -367,7 +375,7 @@ const PinGate = ({
     >
       {/* Hint card */}
       <motion.div
-        className="mb-6 rounded-2xl px-5 py-3"
+        className="mb-4 rounded-2xl px-5 py-3 text-center"
         style={{
           background: `linear-gradient(135deg, ${primaryColor}10, ${primaryColor}08)`,
           border: `1px solid ${primaryColor}20`,
@@ -384,18 +392,37 @@ const PinGate = ({
         </p>
       </motion.div>
 
+      {/* PIN digit length indicator badge */}
+      <div
+        className="mb-3 inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold"
+        style={{
+          borderColor: `${primaryColor}35`,
+          background: `${primaryColor}12`,
+          color: primaryColor,
+        }}
+      >
+        <span>🔑 {interpolate(copy.chapters.gift.pinDigitsBadge, { count: pinLen })}</span>
+        <span className="opacity-70 tabular-nums">
+          ({input.length}/{pinLen})
+        </span>
+      </div>
+
       {/* PIN display */}
-      <div className="mb-6 flex gap-3" role="group" aria-label={copy.chapters.gift.pinDisplayAria}>
-        {[0, 1, 2, 3].map((i) => (
+      <div
+        className="mb-6 flex flex-wrap justify-center gap-2 sm:gap-3"
+        role="group"
+        aria-label={copy.chapters.gift.pinDisplayAria}
+      >
+        {Array.from({ length: pinLen }, (_, i) => i).map((i) => (
           <motion.div
             key={i}
-            className="flex h-14 w-12 items-center justify-center rounded-xl text-2xl font-bold"
+            className={`flex items-center justify-center rounded-xl font-bold ${slotSizeClass}`}
             style={{
               background: input[i]
                 ? `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`
                 : `${foregroundColor}08`,
-              border: `2px solid ${input[i] ? primaryColor : `${foregroundColor}15`}`,
-              color: input[i] ? "white" : `${foregroundColor}30`,
+              border: `2px solid ${input[i] ? primaryColor : `${foregroundColor}18`}`,
+              color: input[i] ? "white" : `${foregroundColor}35`,
               boxShadow: input[i] ? `0 4px 12px ${primaryColor}30` : "none",
             }}
             animate={
@@ -1127,33 +1154,12 @@ const MainGiftReveal = ({
       : defaultGiftMessage;
   const [continuing, setContinuing] = useState(false);
 
-  const askDoYouLikeIt = config?.askDoYouLikeIt ?? true;
-  const rawQuestion =
+  const bonusTeaserRaw =
     config?.doYouLikeItQuestion?.trim() ||
     customLikeQuestion?.trim() ||
-    copy.chapters.gift.doYouLikeItQuestion;
-  const likeQuestion = injectNicknamesIntoText(rawQuestion, rn, sn);
-
-  // Playful "do you like it?" exchange — one click = one step:
-  // dislike shrinks a notch, like grows a notch, next tease line appears.
-  // The final step removes the dislike button and reveals the last line.
-  const [teaseCount, setTeaseCount] = useState(0);
+    copy.chapters.gift.bonusTeaser;
+  const bonusTeaser = injectNicknamesIntoText(bonusTeaserRaw, rn, sn);
   const prefersReducedMotion = useReducedMotion();
-
-  const teaseLines = [
-    copy.chapters.gift.teaseReal,
-    interpolate(copy.chapters.gift.teaseDisappointed, { senderNickname }),
-    copy.chapters.gift.teaseKidding,
-    copy.chapters.gift.teasePlease,
-  ];
-
-  const handleDislike = () => {
-    setTeaseCount((c) => Math.min(c + 1, teaseLines.length));
-  };
-
-  const denyGone = teaseCount >= teaseLines.length;
-  const denyScale = [1, 0.82, 0.66, 0.52][Math.min(teaseCount, 3)];
-  const agreeScale = 1 + teaseCount * 0.06;
 
   // Pre-compute celebration particles (stable across renders)
   const confettiWave1 = useMemo(
@@ -1539,117 +1545,37 @@ const MainGiftReveal = ({
         </motion.p>
       )}
 
-      {/* Question & Tease line */}
-      {askDoYouLikeIt && (
-        <div className="mt-2 flex min-h-[3rem] w-full max-w-xs flex-col items-center justify-center">
-          <AnimatePresence mode="wait">
-            {teaseCount === 0 ? (
-              <motion.p
-                key="question"
-                className="text-center text-sm font-medium leading-relaxed"
-                style={{ color: foregroundColor }}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 0.9, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
-              >
-                {likeQuestion}
-              </motion.p>
-            ) : (
-              <motion.p
-                key={teaseCount}
-                className="text-center text-sm leading-relaxed"
-                style={{ color: foregroundColor }}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 0.75, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
-              >
-                {teaseLines[teaseCount - 1]}
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </div>
+      {/* Bonus games invitation message */}
+      {bonusTeaser && (
+        <motion.p
+          className="mt-2 mb-3 max-w-xs px-4 text-center text-sm font-medium leading-relaxed"
+          style={{ color: foregroundColor }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+          animate={{ opacity: 0.9, y: 0 }}
+          transition={{ delay: 0.65, duration: prefersReducedMotion ? 0 : 0.35 }}
+        >
+          {bonusTeaser}
+        </motion.p>
       )}
 
-      {/* Playful response buttons */}
+      {/* Continue CTA */}
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-        {askDoYouLikeIt ? (
-          <>
-            <AnimatePresence>
-              {!denyGone && (
-                <motion.button
-                  onClick={handleDislike}
-                  className="rounded-full border px-6 py-3 text-sm font-medium"
-                  style={{
-                    borderColor: `${foregroundColor}25`,
-                    color: foregroundColor,
-                    background: `${foregroundColor}08`,
-                  }}
-                  animate={{ scale: prefersReducedMotion ? 1 : denyScale }}
-                  exit={
-                    prefersReducedMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }
-                  }
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : { type: "spring", stiffness: 260, damping: 18 }
-                  }
-                  whileHover={!prefersReducedMotion ? { scale: denyScale * 1.05 } : {}}
-                  whileTap={!prefersReducedMotion ? { scale: denyScale * 0.95 } : {}}
-                >
-                  {copy.chapters.gift.dislike}
-                </motion.button>
-              )}
-            </AnimatePresence>
-
-            <motion.button
-              onClick={handleContinue}
-              disabled={continuing}
-              className="rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg disabled:opacity-70"
-              style={{
-                background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
-                boxShadow: `0 6px 20px ${primaryColor}40`,
-              }}
-              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
-              animate={{
-                opacity: 1,
-                y: 0,
-                scale: prefersReducedMotion ? 1 : agreeScale,
-              }}
-              transition={{
-                opacity: { delay: 0.8, duration: 0.4 },
-                y: { delay: 0.8, duration: 0.4 },
-                scale: prefersReducedMotion
-                  ? { duration: 0 }
-                  : { type: "spring", stiffness: 240, damping: 16 },
-              }}
-              whileHover={!prefersReducedMotion && !continuing ? { scale: agreeScale * 1.05, boxShadow: `0 8px 28px ${primaryColor}50` } : {}}
-              whileTap={!prefersReducedMotion && !continuing ? { scale: agreeScale * 0.95 } : {}}
-            >
-              {continuing
-                ? copy.chapters.gift.opening
-                : teaseCount === 0
-                  ? copy.chapters.gift.like
-                  : copy.chapters.gift.likeKidding}
-            </motion.button>
-          </>
-        ) : (
-          <motion.button
-            onClick={handleContinue}
-            disabled={continuing}
-            className="rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg disabled:opacity-70"
-            style={{
-              background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
-              boxShadow: `0 6px 20px ${primaryColor}40`,
-            }}
-            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.8, duration: 0.4 }}
-          >
-            {continuing ? copy.chapters.gift.opening : copy.chapters.gift.continue}
-          </motion.button>
-        )}
+        <motion.button
+          onClick={handleContinue}
+          disabled={continuing}
+          className="rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg disabled:opacity-70"
+          style={{
+            background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
+            boxShadow: `0 6px 20px ${primaryColor}40`,
+          }}
+          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8, duration: 0.4 }}
+          whileHover={!prefersReducedMotion && !continuing ? { scale: 1.05, boxShadow: `0 8px 28px ${primaryColor}50` } : {}}
+          whileTap={!prefersReducedMotion && !continuing ? { scale: 0.95 } : {}}
+        >
+          {continuing ? copy.chapters.gift.opening : copy.chapters.gift.continue}
+        </motion.button>
       </div>
     </motion.div>
   );

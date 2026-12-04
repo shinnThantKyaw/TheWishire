@@ -64,8 +64,8 @@ export const SongStep = ({
       <StepHeader
         title={t("Song", "သီချင်း")}
         description={t(
-          "Add a YouTube link for the song you chose — optional.",
-          "သီချင်းရဲ့ YouTube link ကိုထည့်ပါ။ မထည့်လည်းရပါတယ်။",
+          "Add a YouTube link for the song you chose.",
+          "သီချင်းရဲ့ YouTube link ကိုထည့်ပါ။",
         )}
       />
 

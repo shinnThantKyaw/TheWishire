@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, cleanup } from "@testing-library/react";
 import { GiftChapter } from "./gift-chapter";
 import type { GiftChallengeConfig } from "@/types/wish";
 
@@ -46,86 +46,15 @@ const renderMainGift = () =>
     />,
   );
 
-const getDislikeButton = () =>
-  screen.getByRole("button", { name: "သဘောမကျဘူး" });
-
-describe("MainGiftReveal tease interaction", () => {
-  it("shows tease line 1 only after first dislike click, keeping both buttons", () => {
+describe("MainGiftReveal bonus teaser", () => {
+  it("shows the bonus teaser message and continue button without dislike tease buttons", () => {
     renderMainGift();
 
-    expect(getDislikeButton()).toBeDefined();
-    expect(screen.queryByText(/တကယ်သဘောမကျဘူးလားဟင်/)).toBeNull();
-
-    fireEvent.click(getDislikeButton());
-
-    expect(screen.getByText(/တကယ်သဘောမကျဘူးလားဟင်/)).toBeDefined();
-    expect(getDislikeButton()).toBeDefined();
-  });
-
-  it("replaces the previous tease line when the next one appears", async () => {
-    renderMainGift();
-
-    fireEvent.click(getDislikeButton()); // → line 1
-    expect(screen.getByText(/တကယ်သဘောမကျဘူးလားဟင်/)).toBeDefined();
-
-    fireEvent.click(getDislikeButton()); // → line 2 replaces line 1
-    await waitFor(
-      () => {
-        expect(
-          screen.getByText(/ကိုကိုကတော့ စိတ်မကောင်းဖြစ်သွားပြီ/),
-        ).toBeDefined();
-        expect(screen.queryByText(/တကယ်သဘောမကျဘူးလားဟင်/)).toBeNull();
-      },
-      { timeout: 3000 },
-    );
-    expect(screen.queryByText(/စနေတာ မလားဟင်/)).toBeNull();
-    expect(getDislikeButton()).toBeDefined();
-
-    fireEvent.click(getDislikeButton()); // → line 3 replaces line 2
-    await waitFor(
-      () => {
-        expect(screen.getByText(/စနေတာ မလားဟင်/)).toBeDefined();
-        expect(
-          screen.queryByText(/ကိုကိုကတော့ စိတ်မကောင်းဖြစ်သွားပြီ/),
-        ).toBeNull();
-      },
-      { timeout: 3000 },
-    );
-    expect(getDislikeButton()).toBeDefined();
-  });
-
-  it("removes the dislike button and shows the final line on the last click", async () => {
-    renderMainGift();
-
-    fireEvent.click(getDislikeButton());
-    fireEvent.click(getDislikeButton());
-    fireEvent.click(getDislikeButton());
-    fireEvent.click(getDislikeButton()); // → line 4, deny exits
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/သဘောကျလိုက်ပေါနော်/)).toBeDefined();
-        // exit animation keeps the button mounted until AnimatePresence finishes
-        expect(
-          screen.queryByRole("button", { name: "သဘောမကျဘူး" }),
-        ).toBeNull();
-      },
-      { timeout: 3000 },
-    );
-    // agree button (kidding label) still available to continue
     expect(
-      screen.getByRole("button", { name: "စတာပါ သဘောကျတယ်နော်" }),
+      screen.getByText(/မပြီးသေးဘူးနော်။ နောက်မှာ ဘောနပ်စ်တွေကျန်သေးတယ်။/),
     ).toBeDefined();
-  });
-
-  it("flips the agree button label after the first dislike click", () => {
-    renderMainGift();
-
-    expect(screen.getByRole("button", { name: "အရမ်းသဘောကျတယ်" })).toBeDefined();
-    fireEvent.click(getDislikeButton());
-    expect(
-      screen.getByRole("button", { name: "စတာပါ သဘောကျတယ်နော်" }),
-    ).toBeDefined();
+    expect(screen.queryByRole("button", { name: "သဘောမကျဘူး" })).toBeNull();
+    expect(screen.getByRole("button", { name: /ဆက်သွားမယ်/ })).toBeDefined();
   });
 });
 
@@ -152,7 +81,7 @@ describe("GiftGate challenge instruction", () => {
     });
 
     expect(
-      screen.getByText(/ဘာလဲသိချင်ရင် အောက်ကအဖြေကိုမှန်အောင်ရွေးနော်/),
+      screen.getByText(/ဘာလဲသိချင်ရင် အောက်က အဖြေလေးကို မှန်အောင်ရွေးနော်/),
     ).toBeDefined();
     expect(screen.queryByText(/passcode/)).toBeNull();
   });
@@ -161,7 +90,7 @@ describe("GiftGate challenge instruction", () => {
     renderGate({ type: "heart-catch", heartsToCatch: 8, timeLimitSeconds: 15 });
 
     expect(
-      screen.getByText(/ဘာလဲသိချင်ရင် အောက်ကဂိမ်းလေးကိုနိုင်အောင်ဆော့နော်/),
+      screen.getByText(/ဘာလဲသိချင်ရင် အောက်က အသည်းလေးတွေကို ဖမ်းပေးနော်/),
     ).toBeDefined();
     expect(screen.queryByText(/passcode/)).toBeNull();
   });
@@ -170,5 +99,11 @@ describe("GiftGate challenge instruction", () => {
     renderGate({ type: "pin", pin: "1609", hint: "ချစ်သူ့မွေးနေ့" });
 
     expect(screen.getByText(/passcode လေးကို မှန်အောင်ဖြေနော်/)).toBeDefined();
+  });
+
+  it("shows dynamic PIN digit count and slots for custom PIN lengths", () => {
+    renderGate({ type: "pin", pin: "12345", hint: "Five digits" });
+
+    expect(screen.getByText(/PIN ဂဏန်း 5 လုံး ထည့်ပါ/)).toBeDefined();
   });
 });

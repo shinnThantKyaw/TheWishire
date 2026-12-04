@@ -104,10 +104,9 @@ export const MessagesStep = ({
               { recipientNickname: rn, senderNickname: sn },
             );
 
-  const defaultMainGiftLikeQuestion = interpolate(
-    copy.chapters.gift.doYouLikeItQuestion ?? "{recipientNickname} လက်ဆောင်လေးကို သဘောကျရဲ့လားဟင်? ❤️",
-    { recipientNickname: rn, senderNickname: sn },
-  );
+  const defaultMainGiftLikeQuestion =
+    copy.chapters.gift.bonusTeaser ??
+    "မပြီးသေးဘူးနော်။ နောက်မှာ ဘောနပ်စ်တွေကျန်သေးတယ်။ သွားပြီး ကံစမ်းလိုက်ဦးနော်";
 
   return (
     <div className="space-y-6">
@@ -441,21 +440,30 @@ export const MessagesStep = ({
           />
         </div>
 
-        {(config.settings.giftChapter?.askDoYouLikeIt ?? true) && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1">
-                <Label htmlFor="main-gift-like-q" className="text-xs font-medium">
-                  {t("Playful \"Do you like it?\" question", "Playful \"Do you like it?\" question")}
-                </Label>
-                <FieldHelp title={t("\"Do you like it?\" question", "\"သဘောကျရဲ့လား\" မေးခွန်း")}>
-                  {t(
-                    "The lighthearted question shown above the interactive buttons once the gift is revealed.",
-                    "ကြိုက်လား မကြိုက်လားမေးမယ့် question လေးပါ။ ပုံထဲမှာကြည့်ပါ။",
-                  )}
-                </FieldHelp>
-              </div>
-              {cc.mainGiftLikeQuestion !== undefined && getFieldValue("mainGiftLikeQuestion", defaultMainGiftLikeQuestion) !== defaultMainGiftLikeQuestion && (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1">
+              <Label htmlFor="main-gift-like-q" className="text-xs font-medium">
+                {t(
+                  "Message before bonus games",
+                  "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
+                )}
+              </Label>
+              <FieldHelp
+                title={t(
+                  "Message before bonus games",
+                  "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
+                )}
+              >
+                {t(
+                  "Shown right below the main gift to invite them into the bonus games (default: Not done yet! Bonus rewards are waiting next — go try your luck!).",
+                  "အဓိကလက်ဆောင်အောက်မှာ ဘောနပ်စ်ဂိမ်းဆီ ဖိတ်ခေါ်တဲ့ စာသားလေးပါ။",
+                )}
+              </FieldHelp>
+            </div>
+            {cc.mainGiftLikeQuestion !== undefined &&
+              getFieldValue("mainGiftLikeQuestion", defaultMainGiftLikeQuestion) !==
+                defaultMainGiftLikeQuestion && (
                 <button
                   type="button"
                   onClick={() => clear("mainGiftLikeQuestion")}
@@ -465,16 +473,16 @@ export const MessagesStep = ({
                   {t("Reset to default", "မူလအတိုင်းထားမယ်")}
                 </button>
               )}
-            </div>
-            <Input
-              id="main-gift-like-q"
-              value={getFieldValue("mainGiftLikeQuestion", defaultMainGiftLikeQuestion)}
-              onChange={(e) => update({ mainGiftLikeQuestion: e.target.value })}
-              className="text-sm"
-              maxLength={150}
-            />
           </div>
-        )}
+          <Textarea
+            id="main-gift-like-q"
+            rows={2}
+            value={getFieldValue("mainGiftLikeQuestion", defaultMainGiftLikeQuestion)}
+            onChange={(e) => update({ mainGiftLikeQuestion: e.target.value })}
+            className="resize-y text-sm"
+            maxLength={200}
+          />
+        </div>
       </section>
     </div>
   );
