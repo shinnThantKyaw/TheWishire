@@ -37,13 +37,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: copy.route.notFoundTitle };
   }
 
+  const metaTitle = interpolate(copy.route.metaTitle, {
+    title: wish.title,
+    sender: wish.senderName,
+    recipient: wish.recipientName,
+  });
+  const metaDescription = interpolate(copy.route.metaDescription, {
+    sender: wish.senderName,
+  });
+
   return {
-    title: interpolate(copy.route.metaTitle, {
-      title: wish.title,
-      sender: wish.senderName,
-      recipient: wish.recipientName,
-    }),
-    description: interpolate(copy.route.metaDescription, { sender: wish.senderName }),
+    title: metaTitle,
+    description: metaDescription,
+    openGraph: {
+      type: "website",
+      siteName: "Wishire",
+      url: `/w/${slug}`,
+      title: metaTitle,
+      description: metaDescription,
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "Wishire — Digital Gift Website Platform",
+          type: "image/png",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: metaTitle,
+      description: metaDescription,
+      images: ["/og-image.png"],
+    },
   };
 }
 

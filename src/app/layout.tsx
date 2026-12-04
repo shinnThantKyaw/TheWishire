@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Geist,
   Geist_Mono,
@@ -42,10 +42,62 @@ const greatVibes = Great_Vibes({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "https://the-wishire.vercel.app");
+
+const SITE_TITLE =
+  "Wishire — လှပနွေးထွေးပြီး ချစ်ခြင်းမေတ္တာလွှမ်းခြုံတဲ့ အမှတ်တရများ မွေးဖွားရာ";
+const SITE_DESCRIPTION =
+  "Wishire မှာ Digital Gift Website လေးတွေဖန်တီးပြီး သင်ရဲ့ ချစ်ခြင်းမေတ္တာနဲ့နွေးထွေးမှုကို ချစ်ရသူတွေဆီမျှဝေလိုက်ပါ";
+
+export const viewport: Viewport = {
+  themeColor: "#F43F5E",
+};
+
 export const metadata: Metadata = {
-  title: "Wishire — Create Interactive Surprise Experiences",
-  description:
-    "Create personalized, interactive surprise websites for special occasions. Make someone you love feel like they're opening a special gift.",
+  metadataBase: new URL(SITE_URL),
+  applicationName: "Wishire",
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/Logo/Logo.png", type: "image/png", sizes: "500x500" },
+    ],
+    apple: [{ url: "/Logo/Logo.png", sizes: "500x500", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "my_MM",
+    alternateLocale: ["en_US"],
+    siteName: "Wishire",
+    url: "/",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Wishire — Digital Gift Website Platform",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/og-image.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
