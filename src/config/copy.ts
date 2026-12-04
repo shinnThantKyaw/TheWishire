@@ -347,7 +347,7 @@ export const copy = {
   /** Screen 12 — Closing finale. `{name}` slots are filled with recipient name or empty. Sender voice. */
   closing: {
     headlines: {
-      birthday: { withName: "Happy Birthday ပါ {name}ရေ!", plain: "Happy Birthday!" },
+      birthday: { withName: "ပျော်ရွှင်ဖွယ်နေ့ရက်လေးဖြစ်ပါစေ {name} ရေ", plain: "ပျော်ရွှင်ဖွယ်နေ့ရက်လေးဖြစ်ပါစေ!" },
       anniversary: { withName: "ချစ်ခြင်းမေတ္တာဖြင့် {name}", plain: "ချစ်ခြင်းမေတ္တာဖြင့်" },
       valentine: { withName: "ချစ်ခြင်းမေတ္တာဖြင့် {name}", plain: "ချစ်ခြင်းမေတ္တာဖြင့်" },
       "girlfriend-day": {
@@ -366,9 +366,10 @@ export const copy = {
       "Thank you for being part of this beautiful journey. Every chapter was written with love — just for you. May all your wishes come true!",
     theEnd: "The End",
     withLoveFrom: "ချစ်ခြင်း‌ မေတ္တာဖြင့်",
-    madeWithLoveBy: "Made with love by",
+    madeWithLoveBy: "Powered by",
+    poweredBy: "Powered by",
     experienceAgain: "✨ အစကပြန်သွားမယ်",
-    createOwn: "🎁 သင့်ကိုယ်ပိုင် Wish ဖန်တီးရန်",
+    createOwn: "🎁 Wish တစ်ခုကိုယ်တိုင်ဖန်တီးမယ်",
   },
 
   stages: {
@@ -407,7 +408,8 @@ export const copy = {
 
   /** Screen — Fancy Facts sample content (birthday demo set, see inventory flag). */
   facts: {
-    subtitle: "ပျော်စရာအချက်များ၊ ကံကောင်းလက်ဆောင်များနှင့် မွေးနေ့မှော်",
+    subtitle: "ဒါကတော့ သင်နဲ့ပတ်သက်တဲ့ Fun Facts လေးတွေပါ။",
+    subtitleEn: "Here are some fun facts all about you ✨",
     sample: [
       {
         id: "zodiac",
@@ -415,13 +417,25 @@ export const copy = {
         title: "Born under a lucky star",
         detail:
           "သင်ရဲ့ရာသီခွင်က ပြောပြနေတဲ့ သင့်ရဲ့အားသာချက်များ — စူးစမ်းလိုစိတ်ရှိခြင်း၊ ဖန်တီးနိုင်စွမ်းကောင်းမွန်ခြင်း၊ ရဲရင့်တက်ကြွခြင်း",
+        en: {
+          category: "Zodiac",
+          title: "Born under a lucky star",
+          detail:
+            "Your cosmic strengths revealed by the stars — endless curiosity, bright creativity, and fearless warmth.",
+        },
       },
       {
         id: "birthstone",
-        category: "Birthstone",
+        category: "Birth Stone",
         title: "Diamond — April's gem",
         detail:
           "Symbol of eternal love and inner strength. Like you — unbreakable, brilliant, and one of a kind.",
+        en: {
+          category: "Birth Stone",
+          title: "Diamond — April's gem",
+          detail:
+            "Symbol of eternal love and inner strength. Like you — unbreakable, brilliant, and one of a kind.",
+        },
       },
       {
         id: "birthFlower",
@@ -429,6 +443,12 @@ export const copy = {
         title: "Sweet Pea & Daisy",
         detail:
           "Delicate, joyful, and full of life — just like the memories we've shared together.",
+        en: {
+          category: "Birth Flower",
+          title: "Sweet Pea & Daisy",
+          detail:
+            "Delicate, joyful, and full of life — just like the memories we've shared together.",
+        },
       },
       {
         id: "funFact",
@@ -436,6 +456,12 @@ export const copy = {
         title: "Birthday number meaning",
         detail:
           "The 25th birthday is known as the 'Silver Jubilee' — a milestone marking a quarter century of making the world brighter.",
+        en: {
+          category: "Fun Fact",
+          title: "Birthday number meaning",
+          detail:
+            "The 25th birthday is known as the 'Silver Jubilee' — a milestone marking a quarter century of making the world brighter.",
+        },
       },
       {
         id: "luckyColor",
@@ -443,13 +469,25 @@ export const copy = {
         title: "Rose Gold & Lavender",
         detail:
           "These colors represent warmth, grace, and a touch of magic — your birthday palette for the year ahead.",
+        en: {
+          category: "Lucky Color",
+          title: "Rose Gold & Lavender",
+          detail:
+            "These colors represent warmth, grace, and a touch of magic — your birthday palette for the year ahead.",
+        },
       },
       {
         id: "birthdayWish",
         category: "Birthday Wish",
         title: "Make it count",
         detail:
-          "They say the first birthday wish whispered while blowing out candles always comes true. So make it a good one.",
+          "ပထမဆုံးအနေနဲ့ ဖယောင်းတိုင်မှုတ်ပြီး တောင်းတဲ့ မွေးနေ့ဆုတောင်းဟာ တကယ်ပြည့်တယ်လို့ ပြောကြပါတယ်။ ဒါကြောင့် ယုံယုံကြည်ကြည်နဲ့ ကိုယ်ဆန္ဒရှိတာကို တောင်းကြည့်ပါနော်။",
+        en: {
+          category: "Birthday Wish",
+          title: "Make it count",
+          detail:
+            "They say the very first birthday wish whispered while blowing out the candles always comes true. Close your eyes, believe, and make a wish with all your heart.",
+        },
       },
     ],
   },

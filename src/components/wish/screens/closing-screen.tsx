@@ -1,11 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 
 import { copy, interpolate } from "@/config/copy";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
-import { FunFactsGrid } from "../stages/fun-facts-grid";
+import {
+  FunFactsGrid,
+  FunFactsLanguageToggle,
+  type FactsLanguage,
+} from "../stages/fun-facts-grid";
 import type { FactItem } from "@/lib/fun-facts";
 
 interface ClosingScreenProps {
@@ -56,6 +60,7 @@ export const ClosingScreen = ({
   foregroundColor = "#1A1A2E",
 }: ClosingScreenProps) => {
   const reduceMotion = useReducedMotion();
+  const [factsLang, setFactsLang] = useState<FactsLanguage>("my");
 
   const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
   const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
@@ -203,7 +208,7 @@ export const ClosingScreen = ({
         >
           {customHeadline
             ? injectNicknamesIntoText(customHeadline, rn, sn)
-            : finaleHeadline(occasion, rn)}
+            : finaleHeadline(occasion, recipientName?.trim() || rn)}
         </h2>
 
         {/* Decorative divider */}
@@ -244,21 +249,12 @@ export const ClosingScreen = ({
           </p>
         </motion.div>
 
-        {/* Branding — sender attribution from old closing + Wishire mark */}
+        {/* Branding — Wishire mark */}
         <p
           className="text-xs"
           style={{ color: foregroundColor, opacity: 0.45 }}
         >
-          {senderName && (
-            <>
-              {copy.closing.withLoveFrom}{" "}
-              <span className="font-bold not-italic" style={{ color: primaryColor }}>
-                {senderName}
-              </span>
-              <br />
-            </>
-          )}
-          {copy.closing.madeWithLoveBy}{" "}
+          {copy.closing.poweredBy}{" "}
           <span className="font-bold" style={{ color: primaryColor }}>
             Wishire
           </span>
@@ -290,10 +286,16 @@ export const ClosingScreen = ({
                 className="mt-1 text-xs sm:text-sm"
                 style={{ color: foregroundColor, opacity: 0.6 }}
               >
-                {copy.facts.subtitle}
+                {factsLang === "en" ? copy.facts.subtitleEn : copy.facts.subtitle}
               </p>
+              <FunFactsLanguageToggle
+                lang={factsLang}
+                onChange={setFactsLang}
+                primaryColor={primaryColor}
+                foregroundColor={foregroundColor}
+              />
             </div>
-            <FunFactsGrid facts={facts} />
+            <FunFactsGrid facts={facts} lang={factsLang} />
           </section>
         )}
 

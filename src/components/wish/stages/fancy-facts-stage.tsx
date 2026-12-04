@@ -1,8 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "motion/react";
 import { StageContainer } from "../stage-container";
-import { FunFactsGrid } from "./fun-facts-grid";
+import {
+  FunFactsGrid,
+  FunFactsLanguageToggle,
+  type FactsLanguage,
+} from "./fun-facts-grid";
 import { copy } from "@/config/copy";
 import type { AnimationConfig } from "@/types/template";
 import type { FlowMode } from "@/types/wish";
@@ -33,6 +38,7 @@ export const FancyFactsStage = ({
   facts,
 }: FancyFactsStageProps) => {
   const isButtonMode = flowMode === "buttons";
+  const [factsLang, setFactsLang] = useState<FactsLanguage>("my");
 
   return (
     <StageContainer animation={animation} className="flex-col px-4 sm:px-6">
@@ -57,12 +63,19 @@ export const FancyFactsStage = ({
             className="mt-2 text-sm"
             style={{ color: "var(--wish-foreground, #1A1A2E)", opacity: 0.5 }}
           >
-            {copy.facts.subtitle}
+            {factsLang === "en" ? copy.facts.subtitleEn : copy.facts.subtitle}
           </p>
+          <FunFactsLanguageToggle
+            lang={factsLang}
+            onChange={setFactsLang}
+            primaryColor="var(--wish-primary, #E91E63)"
+            foregroundColor="var(--wish-foreground, #1A1A2E)"
+            layoutId="fancy-facts-lang-pill"
+          />
         </motion.div>
 
         {/* Facts grid */}
-        <FunFactsGrid facts={facts} />
+        <FunFactsGrid facts={facts} lang={factsLang} />
 
         {/* Navigation buttons */}
         {!isButtonMode && (
