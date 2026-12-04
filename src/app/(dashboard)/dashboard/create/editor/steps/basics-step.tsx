@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { getAvailableOccasions } from "@/config/occasions";
-import { getAllTemplates, getTemplatesByOccasion } from "@/templates/registry";
+import { THEME_COLOR_PALETTES, themeColorsMatch } from "@/config/theme-palettes";
+import { getAllTemplates, getTemplate, getTemplatesByOccasion } from "@/templates/registry";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
 import { useBuilderText } from "@/lib/builder-text";
@@ -37,6 +38,8 @@ export const BasicsStep = ({
     getTemplatesByOccasion(wish.occasion).length > 0
       ? getTemplatesByOccasion(wish.occasion)
       : getAllTemplates();
+  const currentTemplate = getTemplate(wish.templateId) ?? templates[0];
+  const activeColors = config.settings.themeColors ?? currentTemplate?.theme.colors;
 
   const valid =
     title.trim().length > 0 &&
@@ -181,13 +184,13 @@ export const BasicsStep = ({
             aria-label={t("Theme colors", "အရောင်ပုံစံ")}
             className="flex flex-wrap gap-2.5 pt-0.5"
           >
-            {templates.map((tpl, idx) => {
-              const selected = wish.templateId === tpl.id;
+            {THEME_COLOR_PALETTES.map((palette, idx) => {
+              const selected = themeColorsMatch(activeColors, palette.colors);
               const { primary, secondary, accent, background, foreground } =
-                tpl.theme.colors;
+                palette.colors;
               return (
                 <button
-                  key={tpl.id}
+                  key={palette.id}
                   type="button"
                   role="radio"
                   aria-checked={selected}
@@ -195,7 +198,14 @@ export const BasicsStep = ({
                     `Color theme ${idx + 1}`,
                     `အရောင်ပုံစံ ${idx + 1}`,
                   )}
-                  onClick={() => updateBasics({ templateId: tpl.id })}
+                  onClick={() =>
+                    updateConfig({
+                      settings: {
+                        ...config.settings,
+                        themeColors: palette.colors,
+                      },
+                    })
+                  }
                   className={cn(
                     "group relative flex min-h-[42px] items-center gap-2 rounded-xl border px-3 py-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     selected
@@ -205,9 +215,11 @@ export const BasicsStep = ({
                   style={{ backgroundColor: background }}
                 >
                   <div className="flex items-center -space-x-1.5">
-                    {[primary, secondary, accent, foreground].map((hex, cIdx) => (
+                    {Array.from(
+                      new Set([primary, secondary, accent, foreground].map((c) => c.toLowerCase())),
+                    ).map((hex, cIdx) => (
                       <span
-                        key={`${tpl.id}-c-${cIdx}`}
+                        key={`${palette.id}-c-${cIdx}`}
                         className="h-5 w-5 rounded-full border border-white/85 shadow-xs"
                         style={{ backgroundColor: hex }}
                       />

@@ -177,6 +177,8 @@ export interface WishSettings {
   boxOpenMethod?: BoxOpenMethod;
   giftChapter?: GiftChapterConfig;
   materialTheme?: MaterialTheme;
+  /** Optional color palette override chosen by the creator in BasicsStep. */
+  themeColors?: ThemeConfig["colors"];
 }
 
 /**
@@ -252,7 +254,7 @@ export interface Wish {
 // Produced by mergeWishWithTemplate — combines template structure
 // with wish content into a render-ready shape for client components.
 
-import type { StageType, AnimationConfig } from "./template";
+import type { StageType, AnimationConfig, ThemeConfig } from "./template";
 
 export interface MergedStage {
   type: StageType;

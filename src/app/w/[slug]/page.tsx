@@ -87,6 +87,9 @@ export default async function WishPage({ params, searchParams }: Props) {
 
   // Merge template structure with wish content into render-ready stages
   const stages = mergeWishWithTemplate(config, template, wish.media);
+  const resolvedTheme = config.settings.themeColors
+    ? { ...template.theme, colors: config.settings.themeColors }
+    : template.theme;
 
   // Birthdate fun facts (zodiac, birthstone, …) — [] hides the facts screen
   const facts = computeFunFacts(config.content.birthdate);
@@ -103,7 +106,7 @@ export default async function WishPage({ params, searchParams }: Props) {
       )}
       <ExperienceOrchestrator
         stages={stages}
-        theme={template.theme}
+        theme={resolvedTheme}
         senderName={wish.senderName}
         recipientName={wish.recipientName}
         senderNickname={config.senderNickname?.trim() || wish.senderName?.trim() || "ကိုကို"}

@@ -227,6 +227,16 @@ export const GiftChapterConfigSchema = z.object({
   doYouLikeItQuestion: z.string().optional(),
 });
 
+const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+export const ThemeColorsSchema = z.object({
+  primary: HexColorSchema,
+  secondary: HexColorSchema,
+  accent: HexColorSchema,
+  background: HexColorSchema,
+  foreground: HexColorSchema,
+});
+
 export const WishSettingsSchema = z.object({
   intensity: z.enum(["subtle", "celebration"]),
   flowMode: FlowModeSchema,
@@ -234,6 +244,7 @@ export const WishSettingsSchema = z.object({
   startAction: StartActionSchema.optional(),
   boxOpenMethod: z.enum(["tap", "ribbon-cut", "shake"]).optional(),
   giftChapter: GiftChapterConfigSchema.optional(),
+  themeColors: ThemeColorsSchema.optional(),
   enableGiftBox: z.boolean(),
   enableCake: z.boolean(),
   enableRibbon: z.boolean(),
