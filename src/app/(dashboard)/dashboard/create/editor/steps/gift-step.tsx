@@ -623,8 +623,8 @@ export const GiftStep = ({
                 </Label>
                 <FieldHelp title={t("Hearts to catch", "ဖမ်းရမယ့်အသည်းလေးတွေ")}>
                   {t(
-                    "How many flying hearts the recipient must tap before the gift opens.",
-                    "လက်ဆောင်မဖွင့်ခင် ဂိမ်းထဲမှာ အသည်းလေး ဘယ်နှစ်လုံး ဖမ်းရမလဲ။",
+                    "How many falling hearts the recipient must catch by sliding the bottom bar before the gift opens.",
+                    "လက်ဆောင်မဖွင့်ခင် ဂိမ်းထဲမှာ ဘားလေးကိုရွှေ့ပြီး အသည်းလေး ဘယ်နှစ်လုံး ဖမ်းရမလဲ။",
                   )}
                 </FieldHelp>
               </div>

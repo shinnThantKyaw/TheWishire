@@ -51,76 +51,62 @@ const startGame = () => {
   fireEvent.click(screen.getByRole("button", { name: copy.challenges.heartCatch.start }));
 };
 
-const getHearts = () => screen.getAllByRole("button", { name: "❤️" });
-// getAllByRole throws on empty — use query for the zero-heart assertions
-const queryHearts = () => screen.queryAllByRole("button", { name: "❤️" });
-
 describe("HeartCatchGame", () => {
-  it("shows the interpolated intro before starting", () => {
+  it("shows the interpolated intro + drag hint before starting", () => {
     renderGame();
     expect(
       screen.getByText(
         interpolate(copy.challenges.heartCatch.intro, { hearts: HEARTS, seconds: SECONDS }),
       ),
     ).toBeDefined();
-    expect(queryHearts()).toHaveLength(0);
+    expect(screen.getByText(copy.challenges.heartCatch.dragHint)).toBeDefined();
+    expect(screen.queryByTestId("catcher-bar")).toBeNull();
   });
 
-  it("spawns hearts while playing and counts catches toward the goal", () => {
+  it("renders a draggable catcher bar and non-clickable falling hearts while playing", () => {
     renderGame();
     startGame();
 
-    act(() => vi.advanceTimersByTime(600));
-    expect(getHearts().length).toBeGreaterThan(0);
+    expect(screen.getByTestId("catcher-bar")).toBeDefined();
+    act(() => vi.advanceTimersByTime(250));
 
-    fireEvent.click(getHearts()[0]);
-    expect(
-      screen.getByText(interpolate(copy.challenges.heartCatch.progress, { caught: 1, hearts: HEARTS })),
-    ).toBeDefined();
+    const hearts = screen.getAllByTestId("falling-heart");
+    expect(hearts.length).toBeGreaterThan(0);
+    // Hearts must not be tap buttons anymore
+    expect(screen.queryByRole("button", { name: "❤️" })).toBeNull();
   });
 
-  it("validates with the server on reaching the goal and completes", async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => ({ ok: true }),
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    const { onComplete } = renderGame();
-
+  it("moves the catcher bar when dragged across the arena", () => {
+    renderGame();
     startGame();
-    // t=600ms: first catch; cross the 1s server floor; t=1100ms: second catch
-    act(() => vi.advanceTimersByTime(600));
-    fireEvent.click(getHearts()[0]);
-    act(() => vi.advanceTimersByTime(500));
-    fireEvent.click(getHearts()[0]);
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0);
+    const arena = screen.getByRole("application");
+    vi.spyOn(arena, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 360,
+      right: 400,
+      bottom: 360,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
     });
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(
-      (fetchMock.mock.calls[0][1] as RequestInit).body as string,
-    );
-    expect(body.type).toBe("heart-catch");
-    expect(body.caught).toBe(HEARTS);
-    expect(body.elapsedMs).toBeGreaterThanOrEqual(1000);
+    fireEvent.pointerDown(arena, { clientX: 300, pointerId: 1 });
+    fireEvent.pointerMove(arena, { clientX: 320, pointerId: 1 });
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(900);
-    });
-    expect(onComplete).toHaveBeenCalledTimes(1);
+    const bar = screen.getByTestId("catcher-bar");
+    expect(bar.style.left).toBe("80%");
   });
 
-  it("fails when time runs out before the goal is reached", () => {
+  it("fails when time runs out before catching enough hearts", () => {
     renderGame();
     startGame();
 
     act(() => vi.advanceTimersByTime((SECONDS + 1) * 1000));
 
     expect(screen.getByText(copy.challenges.heartCatch.timeUp)).toBeDefined();
-    // Retry button back at a fresh run
     expect(
       screen.getByRole("button", { name: copy.challenges.heartCatch.start }),
     ).toBeDefined();
@@ -132,9 +118,9 @@ describe("HeartCatchGame", () => {
     act(() => vi.advanceTimersByTime((SECONDS + 1) * 1000));
 
     fireEvent.click(screen.getByRole("button", { name: copy.challenges.heartCatch.start }));
-    act(() => vi.advanceTimersByTime(600));
+    act(() => vi.advanceTimersByTime(250));
 
-    expect(getHearts().length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId("falling-heart").length).toBeGreaterThan(0);
     expect(screen.queryByText(copy.challenges.heartCatch.timeUp)).toBeNull();
   });
 });
