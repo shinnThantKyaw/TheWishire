@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Eye, EyeOff, Maximize2, Minimize2, Move, X } from "lucide-react";
+import { Eye, EyeOff, Maximize2, Minimize2, MoreHorizontal, Move, X } from "lucide-react";
 
 import { copy } from "@/config/copy";
 
@@ -34,12 +34,6 @@ const TAIL_ALIGN: Record<"left" | "right" | "center", string> = {
   center: "left-1/2 -translate-x-1/2",
 };
 
-/**
- * DraggableMascotGif — shared floating, viewport-constrained draggable GIF
- * with an interactive speech-bubble callout letting recipients know they can
- * move it anywhere on the screen. Dismisses as soon as the recipient drags
- * the GIF or taps close.
- */
 type GifSize = "small" | "medium" | "big";
 
 const GIF_SIZE_CLASSES: Record<GifSize, string> = {
@@ -50,6 +44,11 @@ const GIF_SIZE_CLASSES: Record<GifSize, string> = {
 
 const GIF_SIZE_ORDER: GifSize[] = ["small", "medium", "big"];
 
+/**
+ * DraggableMascotGif — unobstructed floating draggable music GIF.
+ * Controls stay tucked away until hovered (desktop) or tapped (mobile/touch),
+ * keeping the experience visually clean while still allowing resize & hide.
+ */
 export const DraggableMascotGif = ({
   src,
   alt,
@@ -59,7 +58,11 @@ export const DraggableMascotGif = ({
   imgAriaHidden = false,
 }: DraggableMascotGifProps) => {
   const boundsRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const draggingRef = useRef(false);
+
   const [showHint, setShowHint] = useState(false);
+  const [showControls, setShowControls] = useState(false);
   const [hiddenByViewer, setHiddenByViewer] = useState(false);
   const [gifSize, setGifSize] = useState<GifSize>("medium");
 
@@ -91,17 +94,32 @@ export const DraggableMascotGif = ({
     return () => clearTimeout(showTimer);
   }, []);
 
+  // Dismiss opened mobile controls when tapping anywhere outside the GIF
+  useEffect(() => {
+    if (!showControls) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setShowControls(false);
+      }
+    };
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [showControls]);
+
   if (hiddenByViewer) {
     return (
       <div className={`pointer-events-auto fixed z-[45] ${positionClass}`}>
         <button
           type="button"
-          onClick={() => setHiddenByViewer(false)}
+          onClick={() => {
+            setHiddenByViewer(false);
+            setShowControls(false);
+          }}
           aria-label="Show GIF"
           title="Show GIF"
-          className="flex h-9 items-center gap-1.5 rounded-full border border-rose-200/80 bg-white/90 px-3 text-xs font-medium text-rose-600 shadow-md backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+          className="flex h-8 items-center gap-1 rounded-full border border-rose-200/70 bg-white/80 px-2.5 text-[11px] font-medium text-rose-600 shadow-sm backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
         >
-          <Eye className="h-3.5 w-3.5" aria-hidden />
+          <Eye className="h-3 w-3" aria-hidden />
           <span>GIF</span>
         </button>
       </div>
@@ -111,13 +129,28 @@ export const DraggableMascotGif = ({
   return (
     <div ref={boundsRef} className="pointer-events-none fixed inset-3 z-[45]">
       <motion.div
+        ref={containerRef}
         drag
         dragConstraints={boundsRef}
         dragMomentum={false}
         dragElastic={0.05}
         whileDrag={{ scale: 1.06 }}
         onDragStart={() => {
+          draggingRef.current = true;
           if (showHint) dismissHint();
+        }}
+        onDragEnd={() => {
+          setTimeout(() => {
+            draggingRef.current = false;
+          }, 120);
+        }}
+        onMouseEnter={() => setShowControls(true)}
+        onMouseLeave={() => setShowControls(false)}
+        onClick={() => {
+          if (showHint) dismissHint();
+          if (!draggingRef.current) {
+            setShowControls((prev) => !prev);
+          }
         }}
         title={copy.characterGif.dragHintTitle}
         aria-label={copy.characterGif.dragAriaLabel}
@@ -126,45 +159,71 @@ export const DraggableMascotGif = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.45, type: "spring", stiffness: 130 }}
       >
-        {/* Compact size & visibility toolbar */}
-        <div
-          onPointerDown={(e) => e.stopPropagation()}
-          className="absolute -right-1 -top-2 z-10 flex items-center gap-0.5 rounded-full border border-rose-200/80 bg-white/95 p-0.5 shadow-sm backdrop-blur-sm"
-        >
+        {/* Ultra-subtle dot trigger (desktop & mobile) — fades out cleanly once controls open */}
+        {!showControls && (
           <button
             type="button"
-            onClick={shrinkGif}
-            disabled={sizeIdx === 0}
-            aria-label="Make GIF smaller"
-            title="Smaller"
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <Minimize2 className="h-3 w-3" aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={enlargeGif}
-            disabled={sizeIdx === GIF_SIZE_ORDER.length - 1}
-            aria-label="Make GIF bigger"
-            title="Bigger"
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <Maximize2 className="h-3 w-3" aria-hidden />
-          </button>
-          <span className="h-3.5 w-px bg-rose-200/70" aria-hidden />
-          <button
-            type="button"
-            onClick={() => {
-              dismissHint();
-              setHiddenByViewer(true);
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowControls(true);
             }}
-            aria-label="Hide GIF"
-            title="Hide GIF"
-            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
+            aria-label="GIF options"
+            className="absolute bottom-0 right-0 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white/55 text-slate-600/70 opacity-60 shadow-xs backdrop-blur-xs transition-opacity hover:bg-white/90 hover:opacity-100"
           >
-            <EyeOff className="h-3.5 w-3.5" aria-hidden />
+            <MoreHorizontal className="h-3 w-3" aria-hidden />
           </button>
-        </div>
+        )}
+
+        {/* Petite popover toolbar — visible only when tapped/hovered */}
+        <AnimatePresence>
+          {showControls && (
+            <motion.div
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0, scale: 0.85, y: 4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, y: 4 }}
+              transition={{ duration: 0.15 }}
+              className="absolute -top-7 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-rose-200/80 bg-white/92 p-0.5 shadow-md backdrop-blur-md"
+            >
+              <button
+                type="button"
+                onClick={shrinkGif}
+                disabled={sizeIdx === 0}
+                aria-label="Make GIF smaller"
+                title="Smaller"
+                className="flex h-5 w-5 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <Minimize2 className="h-2.5 w-2.5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={enlargeGif}
+                disabled={sizeIdx === GIF_SIZE_ORDER.length - 1}
+                aria-label="Make GIF bigger"
+                title="Bigger"
+                className="flex h-5 w-5 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <Maximize2 className="h-2.5 w-2.5" aria-hidden />
+              </button>
+              <span className="h-3 w-px bg-rose-200/70" aria-hidden />
+              <button
+                type="button"
+                onClick={() => {
+                  dismissHint();
+                  setHiddenByViewer(true);
+                }}
+                aria-label="Hide GIF"
+                title="Hide GIF"
+                className="flex h-5 w-5 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-600"
+              >
+                <EyeOff className="h-2.5 w-2.5" aria-hidden />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Onboarding speech-bubble callout */}
         <AnimatePresence>
           {showHint && (
@@ -175,6 +234,7 @@ export const DraggableMascotGif = ({
               exit={{ opacity: 0, y: 4, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 260, damping: 22 }}
               onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
               className={`absolute bottom-full mb-3 w-60 rounded-2xl border border-rose-200/90 bg-white/95 px-3.5 py-3 text-left text-slate-800 shadow-[0_12px_32px_-8px_rgba(244,63,94,0.3)] backdrop-blur-md sm:w-64 ${BUBBLE_ALIGN[align]}`}
             >
               <div className="flex items-start gap-2.5">
