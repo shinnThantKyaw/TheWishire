@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Music, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,7 +9,8 @@ import { extractYouTubeId, youTubeThumbnail } from "@/lib/youtube";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
 import { useBuilderText } from "@/lib/builder-text";
-import type { StepProps } from "../types";
+import { useLandingLanguage } from "@/components/landing/language-provider";
+import type { StepProps, StepValidationIssue } from "../types";
 
 /**
  * Step 4 — Song (4.7): YouTube URL with live validation + thumbnail
@@ -22,6 +23,7 @@ export const SongStep = ({
   onValidityChange,
 }: StepProps) => {
   const t = useBuilderText();
+  const { lang } = useLandingLanguage();
   const song = config.content.song;
   const [url, setUrl] = useState(song?.youtubeUrl ?? "");
   const [touched, setTouched] = useState(false);
@@ -29,9 +31,22 @@ export const SongStep = ({
   const videoId = extractYouTubeId(url);
   const valid = url.trim() === "" || videoId !== null;
 
+  const issues = useMemo<StepValidationIssue[]>(() => {
+    if (valid) return [];
+    return [
+      {
+        fieldId: "song-url",
+        message:
+          lang === "my"
+            ? "မှန်ကန်သော YouTube link ထည့်ပါ (သို့) ဖျက်ပါ"
+            : "Enter a valid YouTube link (or clear it)",
+      },
+    ];
+  }, [lang, valid]);
+
   useEffect(() => {
-    onValidityChange(valid);
-  }, [valid, onValidityChange]);
+    onValidityChange(valid, issues);
+  }, [valid, issues, onValidityChange]);
 
   const commit = (value: string) => {
     setUrl(value);

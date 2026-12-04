@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,8 +12,9 @@ import { getAllTemplates, getTemplate, getTemplatesByOccasion } from "@/template
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
 import { useBuilderText } from "@/lib/builder-text";
+import { useLandingLanguage } from "@/components/landing/language-provider";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
-import type { StepProps } from "../types";
+import type { StepProps, StepValidationIssue } from "../types";
 
 /**
  * Step 1 — Basics (4.4): title, occasion, template, recipient/sender
@@ -41,14 +42,38 @@ export const BasicsStep = ({
   const currentTemplate = getTemplate(wish.templateId) ?? templates[0];
   const activeColors = config.settings.themeColors ?? currentTemplate?.theme.colors;
 
+  const { lang } = useLandingLanguage();
   const valid =
     title.trim().length > 0 &&
     recipientName.trim().length > 0 &&
     senderName.trim().length > 0;
 
+  const issues = useMemo<StepValidationIssue[]>(() => {
+    const list: StepValidationIssue[] = [];
+    if (!title.trim()) {
+      list.push({
+        fieldId: "wish-title",
+        message: lang === "my" ? "Wish ခေါင်းစဉ်" : "Wish title",
+      });
+    }
+    if (!recipientName.trim()) {
+      list.push({
+        fieldId: "recipient-name",
+        message: lang === "my" ? "လက်ခံမယ့်သူရဲ့ နာမည်" : "Recipient's name",
+      });
+    }
+    if (!senderName.trim()) {
+      list.push({
+        fieldId: "sender-name",
+        message: lang === "my" ? "သင့်ရဲ့နာမည်" : "Your name",
+      });
+    }
+    return list;
+  }, [lang, recipientName, senderName, title]);
+
   useEffect(() => {
-    onValidityChange(valid);
-  }, [valid, onValidityChange]);
+    onValidityChange(valid, issues);
+  }, [valid, issues, onValidityChange]);
 
   // Local state only mirrors DB values loaded on mount; edits flow out
   // through updateBasics on change (immediate PATCH per field group).
@@ -122,7 +147,10 @@ export const BasicsStep = ({
 
       <div className="space-y-2">
         <div className="flex items-center gap-1">
-          <Label htmlFor="wish-title">{t("Wish title", "Wish ခေါင်းစဉ်")}</Label>
+          <Label htmlFor="wish-title">
+            {t("Wish title", "Wish ခေါင်းစဉ်")}
+            <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
+          </Label>
           <FieldHelp title={t("Wish title", "Wish ခေါင်းစဉ်")}>
             {t(
               "Your wishes are listed on the dashboard under their titles, so they're easy to find and manage.",
@@ -242,6 +270,7 @@ export const BasicsStep = ({
           <div className="flex items-center gap-1">
             <Label htmlFor="recipient-name">
               {t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}
+              <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
             </Label>
             <FieldHelp title={t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}>
               {t(
@@ -263,6 +292,7 @@ export const BasicsStep = ({
           <div className="flex items-center gap-1">
             <Label htmlFor="sender-name">
               {t("Your name", "သင့်ရဲ့နာမည်")}
+              <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
             </Label>
             <FieldHelp title={t("Your name", "သင့်ရဲ့နာမည်")}>
               {t(

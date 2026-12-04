@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
+  AlertCircle,
+  ArrowUpRight,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +20,13 @@ import { getTemplate, getAllTemplates } from "@/templates/registry";
 import { createDefaultConfig, mergeConfig, type WishConfigPatch } from "@/lib/wish-config";
 import type { WishConfig } from "@/types/wish";
 import type { CreateWishInput } from "@/lib/validators";
-import { STEPS, type StepId, type StepProps, type WishRow } from "./types";
+import {
+  STEPS,
+  type StepId,
+  type StepProps,
+  type StepValidationIssue,
+  type WishRow,
+} from "./types";
 import { startNavigationProgress } from "@/components/navigation-progress";
 import { useBuilderText } from "@/lib/builder-text";
 import { useLandingLanguage } from "@/components/landing/language-provider";
@@ -71,6 +79,8 @@ export const WishEditor = ({ id }: { id: string }) => {
   saveStateRef.current = saveState;
 
   const [stepValid, setStepValid] = useState(true);
+  const [stepIssues, setStepIssues] = useState<StepValidationIssue[]>([]);
+  const [pulseIssues, setPulseIssues] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -329,19 +339,47 @@ export const WishEditor = ({ id }: { id: string }) => {
   const goTo = (target: StepId) => {
     setStep(target);
     setStepValid(true);
+    setStepIssues([]);
     window.scrollTo({ top: 0 });
   };
 
+  const focusIssueField = useCallback((fieldId?: string) => {
+    if (!fieldId) return;
+    const el = document.getElementById(fieldId);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => {
+      if (typeof (el as HTMLElement).focus === "function") {
+        (el as HTMLElement).focus({ preventScroll: true });
+      }
+    }, 180);
+    el.classList.add("ring-2", "ring-amber-500", "ring-offset-2");
+    setTimeout(() => {
+      el.classList.remove("ring-2", "ring-amber-500", "ring-offset-2");
+    }, 1700);
+  }, []);
+
   const goNext = () => {
+    if (!stepValid) {
+      setPulseIssues(true);
+      setTimeout(() => setPulseIssues(false), 600);
+      const firstWithField = stepIssues.find((issue) => Boolean(issue.fieldId));
+      focusIssueField(firstWithField?.fieldId);
+      return;
+    }
     if (stepIndex < STEPS.length - 1) goTo(STEPS[stepIndex + 1].id);
   };
   const goPrev = () => {
     if (stepIndex > 0) goTo(STEPS[stepIndex - 1].id);
   };
 
-  const onValidityChange = useCallback((valid: boolean) => {
-    setStepValid(valid);
-  }, []);
+  const onValidityChange = useCallback(
+    (valid: boolean, issues: StepValidationIssue[] = []) => {
+      setStepValid(valid);
+      setStepIssues(valid ? [] : issues);
+    },
+    [],
+  );
 
   const refreshWish = useCallback(async () => {
     try {
@@ -628,33 +666,87 @@ export const WishEditor = ({ id }: { id: string }) => {
       </motion.div>
 
       {/* ── Sticky footer nav ──────────────────────── */}
-      <div className="sticky bottom-0 z-30 -mx-4 flex items-center justify-between gap-3 border-t border-border/60 bg-background/85 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-        <Button variant="outline" onClick={goPrev} disabled={stepIndex === 0}>
-          <ChevronLeft className="mr-1 h-4 w-4" />
-          {t("Back", "နောက်သို့")}
-        </Button>
-        <p
-          className="hidden text-xs text-muted-foreground sm:block"
-          role="status"
-        >
-          {!stepValid
-            ? t(
-                "Please complete the required fields to continue",
-                "ရှေ့ဆက်ရန် လိုအပ်သည့်အချက်များ ဖြည့်ပေးပါ",
-              )
-            : t(
-                `Step ${stepIndex + 1} of ${STEPS.length}`,
-                `အဆင့် ${stepIndex + 1} / ${STEPS.length}`,
+      <div className="sticky bottom-0 z-30 -mx-4 border-t border-border/60 bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+        {!stepValid && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "border-b border-amber-200/80 bg-amber-50/95 px-4 py-2.5 text-xs transition-transform dark:border-amber-900/50 dark:bg-amber-950/55",
+              pulseIssues && "scale-[1.01] bg-amber-100/95 dark:bg-amber-900/65",
+            )}
+          >
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                {t(
+                  "Fill in to continue:",
+                  "ရှေ့ဆက်ရန် ဖြည့်ပေးရမည့်အချက်များ-",
+                )}
+              </span>
+              {stepIssues.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {stepIssues.map((issue, idx) =>
+                    issue.fieldId ? (
+                      <button
+                        key={`${issue.fieldId}-${idx}`}
+                        type="button"
+                        onClick={() => focusIssueField(issue.fieldId)}
+                        className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-white px-2.5 py-0.5 text-[11px] font-medium text-amber-900 shadow-xs transition-colors hover:border-amber-500 hover:bg-amber-50 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100 dark:hover:bg-amber-900"
+                      >
+                        <span>{issue.message}</span>
+                        <ArrowUpRight className="h-3 w-3 opacity-70" aria-hidden />
+                      </button>
+                    ) : (
+                      <span
+                        key={`${issue.message}-${idx}`}
+                        className="inline-flex items-center rounded-full border border-amber-300/80 bg-white/80 px-2.5 py-0.5 text-[11px] font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950/70 dark:text-amber-100"
+                      >
+                        {issue.message}
+                      </span>
+                    ),
+                  )}
+                </div>
+              ) : (
+                <span className="text-amber-800/80 dark:text-amber-200/80">
+                  {t(
+                    "Please complete the required fields above.",
+                    "အပေါ်မှ လိုအပ်သည့်အချက်များ ဖြည့်ပေးပါ။",
+                  )}
+                </span>
               )}
-        </p>
-        <Button
-          onClick={goNext}
-          disabled={stepIndex === STEPS.length - 1 || !stepValid}
-          className="bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25 hover:from-rose-600 hover:to-pink-700 hover:shadow-lg hover:shadow-rose-500/30"
-        >
-          {t("Next", "ရှေ့သို့")}
-          <ChevronRight className="ml-1 h-4 w-4" />
-        </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <Button variant="outline" onClick={goPrev} disabled={stepIndex === 0}>
+            <ChevronLeft className="mr-1 h-4 w-4" />
+            {t("Back", "နောက်သို့")}
+          </Button>
+          <p
+            className="hidden text-xs text-muted-foreground sm:block"
+            role="status"
+          >
+            {t(
+              `Step ${stepIndex + 1} of ${STEPS.length}`,
+              `အဆင့် ${stepIndex + 1} / ${STEPS.length}`,
+            )}
+          </p>
+          <Button
+            onClick={goNext}
+            disabled={stepIndex === STEPS.length - 1}
+            aria-disabled={stepIndex === STEPS.length - 1 || !stepValid}
+            className={cn(
+              "bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/25 hover:from-rose-600 hover:to-pink-700 hover:shadow-lg hover:shadow-rose-500/30",
+              !stepValid &&
+                "cursor-not-allowed opacity-55 shadow-none hover:from-rose-500 hover:to-pink-600 hover:shadow-none",
+            )}
+          >
+            {t("Next", "ရှေ့သို့")}
+            <ChevronRight className="ml-1 h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { ArrowDown, ArrowUp, CalendarHeart, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useBuilderText } from "@/lib/builder-text";
+import { useLandingLanguage } from "@/components/landing/language-provider";
 import type { MemoryTimelineEntry } from "@/types/wish";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
-import type { StepProps } from "../types";
+import type { StepProps, StepValidationIssue } from "../types";
 
 const MAX_ENTRIES = 20;
 
@@ -25,15 +26,42 @@ export const TimelineStep = ({
   onValidityChange,
 }: StepProps) => {
   const t = useBuilderText();
-  const entries = config.content.memoryTimeline ?? [];
-
-  const valid = entries.every(
-    (e) => e.date.trim().length > 0 && e.title.trim().length > 0,
+  const { lang } = useLandingLanguage();
+  const entries = useMemo(
+    () => config.content.memoryTimeline ?? [],
+    [config.content.memoryTimeline],
   );
 
+  const issues = useMemo<StepValidationIssue[]>(() => {
+    const list: StepValidationIssue[] = [];
+    entries.forEach((e, idx) => {
+      if (!e.date.trim()) {
+        list.push({
+          fieldId: `entry-date-${idx}`,
+          message:
+            lang === "my"
+              ? `အမှတ်တရ #${idx + 1}: ရက်စွဲ`
+              : `Memory #${idx + 1}: Date`,
+        });
+      }
+      if (!e.title.trim()) {
+        list.push({
+          fieldId: `entry-title-${idx}`,
+          message:
+            lang === "my"
+              ? `အမှတ်တရ #${idx + 1}: ခေါင်းစဉ်`
+              : `Memory #${idx + 1}: Title`,
+        });
+      }
+    });
+    return list;
+  }, [entries, lang]);
+
+  const valid = issues.length === 0;
+
   useEffect(() => {
-    onValidityChange(valid);
-  }, [valid, onValidityChange]);
+    onValidityChange(valid, issues);
+  }, [valid, issues, onValidityChange]);
 
   const setEntries = (next: MemoryTimelineEntry[]) => {
     updateConfig({
@@ -191,6 +219,7 @@ export const TimelineStep = ({
                   <div className="space-y-1.5">
                     <Label htmlFor={`entry-date-${index}`}>
                       {t("Date", "ရက်စွဲ")}
+                      <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
                     </Label>
                     <Input
                       id={`entry-date-${index}`}
@@ -204,6 +233,7 @@ export const TimelineStep = ({
                   <div className="space-y-1.5">
                     <Label htmlFor={`entry-title-${index}`}>
                       {t("Title", "ခေါင်းစဉ်")}
+                      <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
                     </Label>
                     <Input
                       id={`entry-title-${index}`}

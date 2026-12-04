@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
 import { useBuilderText } from "@/lib/builder-text";
-import type { StepProps } from "../types";
+import { useLandingLanguage } from "@/components/landing/language-provider";
+import type { StepProps, StepValidationIssue } from "../types";
 
 const LETTER_MAX = 5000;
 
@@ -23,15 +24,29 @@ export const StoryStep = ({
   onValidityChange,
 }: StepProps) => {
   const t = useBuilderText();
+  const { lang } = useLandingLanguage();
   const letter = config.content.letter ?? "";
   const poem = config.content.poem;
   const [poemOpen, setPoemOpen] = useState(Boolean(poem));
 
   const valid = letter.length <= LETTER_MAX;
 
+  const issues = useMemo<StepValidationIssue[]>(() => {
+    if (valid) return [];
+    return [
+      {
+        fieldId: "letter-body",
+        message:
+          lang === "my"
+            ? `စာသား ${LETTER_MAX} လုံးထက် ကျော်နေပါသည်`
+            : `Letter must be under ${LETTER_MAX} characters`,
+      },
+    ];
+  }, [lang, valid]);
+
   useEffect(() => {
-    onValidityChange(valid);
-  }, [valid, onValidityChange]);
+    onValidityChange(valid, issues);
+  }, [valid, issues, onValidityChange]);
 
   const updateLetter = (value: string) => {
     updateConfig({ content: { ...config.content, letter: value || undefined } });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, Trash2, Upload, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { copy, interpolate } from "@/config/copy";
 import { resolveNicknames, injectNicknamesIntoText } from "@/lib/nickname-sync";
 import { useBuilderText } from "@/lib/builder-text";
+import { useLandingLanguage } from "@/components/landing/language-provider";
 import { uploadFile } from "@/lib/supabase/storage";
 import { MAX_FILE_BYTES, formatBytes } from "@/lib/media-limits";
 import { removeOptionAt } from "@/lib/challenge-options";
@@ -24,7 +25,7 @@ import type {
 } from "@/types/experience";
 import { StepHeader } from "../step-header";
 import { FieldHelp } from "../field-help";
-import type { StepProps } from "../types";
+import type { StepProps, StepValidationIssue } from "../types";
 
 type ChallengeType = "none" | GiftChallengeConfig["type"];
 
@@ -149,6 +150,7 @@ export const GiftStep = ({
   onValidityChange,
 }: StepProps) => {
   const t = useBuilderText();
+  const { lang } = useLandingLanguage();
   const gift: GiftChapterConfig = config.settings.giftChapter ?? {};
   const challenge = gift.challenge;
   const miniGame = gift.miniGame;
@@ -323,42 +325,135 @@ export const GiftStep = ({
   };
 
   // ── Validity ─────────────────────────────────────────
-  let valid = true;
-  if (challenge?.type === "pin") {
-    valid = challenge.pin.trim().length >= 4 && challenge.hint.trim().length > 0;
-  } else if (challenge?.type === "multiple-choice") {
-    const filled = challenge.options.filter((o) => o.trim().length > 0);
-    valid =
-      challenge.question.trim().length > 0 &&
-      filled.length >= 2 &&
-      challenge.correctIndex < challenge.options.length &&
-      challenge.options[challenge.correctIndex]?.trim().length > 0;
-  } else if (challenge?.type === "heart-catch") {
-    valid = challenge.heartsToCatch >= 1 && challenge.timeLimitSeconds >= 3;
-  }
-  if (miniGame) {
-    valid =
-      valid &&
-      miniGame.attempts >= 1 &&
-      miniGame.items.length >= 1 &&
-      weightsBalanced &&
-      miniGame.items.every((i) => i.label.trim().length > 0 && i.probability >= 1);
-  }
-  if (giftBoxPicking) {
-    valid =
-      valid &&
-      giftBoxPicking.boxes.length >= 2 &&
-      giftBoxPicking.boxes.length <= 12 &&
-      giftBoxPicking.attempts >= 1 &&
-      giftBoxPicking.attempts <= giftBoxPicking.boxes.length &&
-      giftBoxPicking.boxes.every(
-        (b) => b.tier === "empty" || b.label.trim().length > 0,
-      );
-  }
+  const issues = useMemo<StepValidationIssue[]>(() => {
+    const list: StepValidationIssue[] = [];
+    if (challenge?.type === "pin") {
+      if (challenge.pin.trim().length < 4) {
+        list.push({
+          fieldId: "pin-code",
+          message:
+            lang === "my"
+              ? "PIN ကုဒ် (အနည်းဆုံး ၄ လုံး)"
+              : "PIN passcode (at least 4 characters)",
+        });
+      }
+      if (!challenge.hint.trim()) {
+        list.push({
+          fieldId: "pin-hint",
+          message:
+            lang === "my" ? "PIN Hint (အရိပ်အမြွက်)" : "PIN hint",
+        });
+      }
+    } else if (challenge?.type === "multiple-choice") {
+      if (!challenge.question.trim()) {
+        list.push({
+          fieldId: "mc-question",
+          message: lang === "my" ? "Quiz မေးခွန်း" : "Quiz question",
+        });
+      }
+      const filled = challenge.options.filter((o) => o.trim().length > 0);
+      if (filled.length < 2) {
+        list.push({
+          fieldId: "mc-option-0",
+          message:
+            lang === "my"
+              ? "ရွေးစရာအဖြေ အနည်းဆုံး ၂ ခု"
+              : "At least 2 answer options",
+        });
+      }
+      if (
+        challenge.correctIndex >= challenge.options.length ||
+        !challenge.options[challenge.correctIndex]?.trim()
+      ) {
+        list.push({
+          fieldId: `mc-option-${challenge.correctIndex}`,
+          message:
+            lang === "my"
+              ? "မှန်သောအဖြေအကွက်ကို ဖြည့်ပါ"
+              : "Selected correct answer option",
+        });
+      }
+    } else if (challenge?.type === "heart-catch") {
+      if (challenge.heartsToCatch < 1) {
+        list.push({
+          fieldId: "hc-hearts",
+          message:
+            lang === "my" ? "ဖမ်းရမယ့်အသည်း (အနည်းဆုံး ၁)" : "Hearts to catch (>= 1)",
+        });
+      }
+      if (challenge.timeLimitSeconds < 3) {
+        list.push({
+          fieldId: "hc-time",
+          message:
+            lang === "my"
+              ? "အချိန်ကန့်သတ်ချက် (အနည်းဆုံး ၃ စက္ကန့်)"
+              : "Time limit (>= 3s)",
+        });
+      }
+    }
+
+    if (miniGame) {
+      if (miniGame.attempts < 1) {
+        list.push({
+          fieldId: "spin-attempts",
+          message:
+            lang === "my"
+              ? "Spin Wheel လှည့်ခွင့် (အနည်းဆုံး ၁)"
+              : "Spins per recipient (>= 1)",
+        });
+      }
+      if (!weightsBalanced) {
+        list.push({
+          message:
+            lang === "my"
+              ? "Spin Wheel % စုစုပေါင်း 100% ဖြစ်ရပါမယ်"
+              : "Spin wheel probabilities must total 100%",
+        });
+      }
+      miniGame.items.forEach((item, idx) => {
+        if (!item.label.trim()) {
+          list.push({
+            fieldId: `spin-item-label-${idx}`,
+            message:
+              lang === "my"
+                ? `Spin Wheel ဆု #${idx + 1} အမည်`
+                : `Spin prize #${idx + 1} label`,
+          });
+        }
+      });
+    }
+
+    if (giftBoxPicking) {
+      giftBoxPicking.boxes.forEach((box, idx) => {
+        if (box.tier !== "empty" && !box.label.trim()) {
+          list.push({
+            fieldId: `gb-label-${box.id}`,
+            message:
+              lang === "my"
+                ? `လက်ဆောင်ဘူး #${idx + 1}: ဆုအမည်`
+                : `Gift Box #${idx + 1}: Prize title`,
+          });
+        }
+      });
+    }
+
+    return list;
+  }, [challenge, giftBoxPicking, lang, miniGame, weightsBalanced]);
+
+  const valid =
+    issues.length === 0 &&
+    (!miniGame ||
+      (miniGame.items.length >= 1 &&
+        miniGame.items.every((i) => i.probability >= 1))) &&
+    (!giftBoxPicking ||
+      (giftBoxPicking.boxes.length >= 2 &&
+        giftBoxPicking.boxes.length <= 12 &&
+        giftBoxPicking.attempts >= 1 &&
+        giftBoxPicking.attempts <= giftBoxPicking.boxes.length));
 
   useEffect(() => {
-    onValidityChange(valid);
-  }, [valid, onValidityChange]);
+    onValidityChange(valid, issues);
+  }, [valid, issues, onValidityChange]);
 
   // ── Gift photo upload ───────────────────────────────
   const handleGiftPhotos = async (files: FileList | null) => {
@@ -564,6 +659,7 @@ export const GiftStep = ({
                     className="accent-green-600"
                   />
                   <Input
+                    id={`mc-option-${index}`}
                     value={option}
                     onChange={(e) => {
                       const next = [...challenge.options];
@@ -996,6 +1092,7 @@ export const GiftStep = ({
                     className="text-center"
                   />
                   <Input
+                    id={`spin-item-label-${index}`}
                     value={item.label}
                     onChange={(e) => {
                       const items = [...miniGame.items];

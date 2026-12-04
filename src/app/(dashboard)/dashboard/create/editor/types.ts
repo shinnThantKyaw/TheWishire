@@ -58,6 +58,13 @@ export const STEPS: StepMeta[] = [
   { id: "publish", label: "Publish" },
 ];
 
+export interface StepValidationIssue {
+  /** DOM element ID to scroll into view & focus when clicked. */
+  fieldId?: string;
+  /** Human-readable description of what still needs attention. */
+  message: string;
+}
+
 /** Props every step component receives from the shell. */
 export interface StepProps {
   wish: WishRow;
@@ -66,8 +73,8 @@ export interface StepProps {
   updateBasics: (patch: Partial<CreateWishInput>) => void;
   /** Patch the draft config — debounced autosave. */
   updateConfig: (patch: WishConfigPatch) => void;
-  /** Steps gate the Next button (empty required fields, bad URLs, …). */
-  onValidityChange: (valid: boolean) => void;
+  /** Steps gate the Next button (empty required fields, bad URLs, …) and report specific issues. */
+  onValidityChange: (valid: boolean, issues?: StepValidationIssue[]) => void;
   /** Re-fetch the wish row (media uploads/deletes change it server-side). */
   refreshWish: () => void;
 }
