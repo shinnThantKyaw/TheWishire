@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Eye, EyeOff, Move, X } from "lucide-react";
+import { Eye, EyeOff, Maximize2, Minimize2, Move, X } from "lucide-react";
 
 import { copy } from "@/config/copy";
 
@@ -40,6 +40,16 @@ const TAIL_ALIGN: Record<"left" | "right" | "center", string> = {
  * move it anywhere on the screen. Dismisses as soon as the recipient drags
  * the GIF or taps close.
  */
+type GifSize = "small" | "medium" | "big";
+
+const GIF_SIZE_CLASSES: Record<GifSize, string> = {
+  small: "h-16 w-16 sm:h-20 sm:w-20",
+  medium: "h-28 w-28 sm:h-40 sm:w-40",
+  big: "h-40 w-40 sm:h-56 sm:w-56",
+};
+
+const GIF_SIZE_ORDER: GifSize[] = ["small", "medium", "big"];
+
 export const DraggableMascotGif = ({
   src,
   alt,
@@ -51,6 +61,15 @@ export const DraggableMascotGif = ({
   const boundsRef = useRef<HTMLDivElement>(null);
   const [showHint, setShowHint] = useState(false);
   const [hiddenByViewer, setHiddenByViewer] = useState(false);
+  const [gifSize, setGifSize] = useState<GifSize>("medium");
+
+  const sizeIdx = GIF_SIZE_ORDER.indexOf(gifSize);
+  const shrinkGif = () => {
+    if (sizeIdx > 0) setGifSize(GIF_SIZE_ORDER[sizeIdx - 1]);
+  };
+  const enlargeGif = () => {
+    if (sizeIdx < GIF_SIZE_ORDER.length - 1) setGifSize(GIF_SIZE_ORDER[sizeIdx + 1]);
+  };
 
   const dismissHint = () => {
     setShowHint(false);
@@ -107,19 +126,45 @@ export const DraggableMascotGif = ({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4, duration: 0.45, type: "spring", stiffness: 130 }}
       >
-        <button
-          type="button"
+        {/* Compact size & visibility toolbar */}
+        <div
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => {
-            dismissHint();
-            setHiddenByViewer(true);
-          }}
-          aria-label="Hide GIF"
-          title="Hide GIF"
-          className="absolute -right-1 -top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-rose-200/80 bg-white/90 text-slate-500 shadow-sm transition-colors hover:bg-rose-50 hover:text-rose-600"
+          className="absolute -right-1 -top-2 z-10 flex items-center gap-0.5 rounded-full border border-rose-200/80 bg-white/95 p-0.5 shadow-sm backdrop-blur-sm"
         >
-          <EyeOff className="h-3.5 w-3.5" aria-hidden />
-        </button>
+          <button
+            type="button"
+            onClick={shrinkGif}
+            disabled={sizeIdx === 0}
+            aria-label="Make GIF smaller"
+            title="Smaller"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Minimize2 className="h-3 w-3" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={enlargeGif}
+            disabled={sizeIdx === GIF_SIZE_ORDER.length - 1}
+            aria-label="Make GIF bigger"
+            title="Bigger"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            <Maximize2 className="h-3 w-3" aria-hidden />
+          </button>
+          <span className="h-3.5 w-px bg-rose-200/70" aria-hidden />
+          <button
+            type="button"
+            onClick={() => {
+              dismissHint();
+              setHiddenByViewer(true);
+            }}
+            aria-label="Hide GIF"
+            title="Hide GIF"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
+          >
+            <EyeOff className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </div>
         {/* Onboarding speech-bubble callout */}
         <AnimatePresence>
           {showHint && (
@@ -171,7 +216,7 @@ export const DraggableMascotGif = ({
           alt={imgAriaHidden ? "" : alt}
           aria-hidden={imgAriaHidden || undefined}
           draggable={false}
-          className="h-28 w-28 select-none object-contain sm:h-40 sm:w-40"
+          className={`select-none object-contain transition-[width,height] duration-300 ease-out ${GIF_SIZE_CLASSES[gifSize]}`}
           style={{
             filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.12))",
           }}
