@@ -18,8 +18,8 @@ export default function Home() {
         Skip to content
       </a>
       <LandingHeader />
-      <VpnNoticeBanner variant="banner" />
       <LandingContent />
+      <VpnNoticeBanner variant="banner" />
     </LandingShell>
   );
 }

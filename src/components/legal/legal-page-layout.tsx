@@ -1,7 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { LandingShell } from "@/components/landing/landing-shell";
-import { LandingHeader } from "@/components/landing/landing-header";
+import { displayFont } from "@/components/landing/display-font";
 
 interface LegalPageLayoutProps {
   badge: string;
@@ -10,16 +10,50 @@ interface LegalPageLayoutProps {
   children: React.ReactNode;
 }
 
-/** Shared editorial shell for /privacy and /terms. */
+/** Clean public editorial shell for /privacy and /terms (no auth UI clutter). */
 export const LegalPageLayout = ({
   badge,
   title,
   lastUpdated,
   children,
 }: LegalPageLayoutProps) => (
-  <LandingShell>
-    <LandingHeader />
-    <main className="flex-1 bg-gradient-to-b from-rose-50/60 via-background to-background py-10 sm:py-14 dark:from-rose-950/20">
+  <div className="flex min-h-dvh flex-col bg-gradient-to-b from-rose-50/60 via-background to-background dark:from-rose-950/20">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5"
+          aria-label="Wishire home"
+        >
+          <span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-rose-50 to-pink-100 ring-1 ring-rose-200/80 shadow-xs dark:from-rose-950/60 dark:to-pink-950/50 dark:ring-rose-900/70">
+            <Image
+              src="/Logo/Logo.png"
+              alt="Wishire"
+              width={500}
+              height={500}
+              className="size-5"
+            />
+          </span>
+          <span
+            style={displayFont}
+            className="bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-lg font-semibold text-transparent dark:from-rose-400 dark:to-pink-400"
+          >
+            Wishire
+          </span>
+        </Link>
+
+        <nav aria-label="Legal navigation" className="flex items-center gap-4 text-sm text-muted-foreground">
+          <Link href="/privacy" className="transition-colors hover:text-foreground">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="transition-colors hover:text-foreground">
+            Terms of Service
+          </Link>
+        </nav>
+      </div>
+    </header>
+
+    <main className="flex-1 py-10 sm:py-14">
       <div className="mx-auto max-w-3xl px-4">
         <Link
           href="/"
@@ -52,6 +86,9 @@ export const LegalPageLayout = ({
     <footer className="border-t border-border/60 bg-background py-6 text-center text-xs text-muted-foreground">
       <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-4 px-4">
         <span>© {new Date().getFullYear()} Wishire</span>
+        <Link href="/" className="hover:text-foreground hover:underline">
+          Home
+        </Link>
         <Link href="/privacy" className="hover:text-foreground hover:underline">
           Privacy Policy
         </Link>
@@ -60,5 +97,5 @@ export const LegalPageLayout = ({
         </Link>
       </div>
     </footer>
-  </LandingShell>
+  </div>
 );

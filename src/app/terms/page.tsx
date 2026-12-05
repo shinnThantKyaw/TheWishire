@@ -5,6 +5,15 @@ export const metadata: Metadata = {
   title: "Terms of Service — Wishire",
   description:
     "Terms and conditions for creating and sharing digital gift experiences on Wishire.",
+  alternates: {
+    canonical: "/terms",
+  },
+  openGraph: {
+    title: "Terms of Service — Wishire",
+    description:
+      "Terms and conditions for creating and sharing digital gift experiences on Wishire.",
+    url: "/terms",
+  },
 };
 
 export default function TermsOfServicePage() {

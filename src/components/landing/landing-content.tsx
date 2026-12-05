@@ -90,7 +90,9 @@ export const LandingContent = () => {
             />
             <p className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-rose-200/80 bg-white/70 px-4 py-1.5 text-sm font-medium text-rose-600 shadow-sm backdrop-blur dark:border-rose-900/80 dark:bg-rose-950/40 dark:text-rose-300">
               <Sparkles aria-hidden className="h-4 w-4" />
-              {t.hero.badge}
+              <span>
+                <strong className="font-bold">Wishire</strong> · {t.hero.badge}
+              </span>
             </p>
             <h1
               style={headingStyle}
