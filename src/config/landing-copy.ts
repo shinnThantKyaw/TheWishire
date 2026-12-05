@@ -135,6 +135,8 @@ const en = {
     signIn: "Sign in",
     createAccount: "Create account",
     startCreating: "Start creating",
+    privacy: "Privacy Policy",
+    terms: "Terms of Service",
     rights: "All rights reserved.",
   },
   vpnNotice: {
@@ -280,6 +282,8 @@ const my: LandingCopy = {
     signIn: "Sign in",
     createAccount: "Create account",
     startCreating: "စတင်ဖန်တီးမယ်",
+    privacy: "ကိုယ်ရေးအချက်အလက်မူဝါဒ",
+    terms: "ဝန်ဆောင်မှုစည်းကမ်းချက်များ",
     rights: "မူခွင့်အားလုံးထိန်းသိမ်းထားသည်။",
   },
   vpnNotice: {

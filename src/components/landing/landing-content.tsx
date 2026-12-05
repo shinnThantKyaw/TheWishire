@@ -504,7 +504,23 @@ export const LandingContent = () => {
         </div>
 
         <div className="border-t border-border/60 py-4 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Wishire. {t.footer.rights}
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4">
+            <span>
+              © {new Date().getFullYear()} Wishire. {t.footer.rights}
+            </span>
+            <Link
+              href="/privacy"
+              className="transition-colors hover:text-foreground hover:underline"
+            >
+              {t.footer.privacy}
+            </Link>
+            <Link
+              href="/terms"
+              className="transition-colors hover:text-foreground hover:underline"
+            >
+              {t.footer.terms}
+            </Link>
+          </div>
         </div>
       </footer>
     </>
