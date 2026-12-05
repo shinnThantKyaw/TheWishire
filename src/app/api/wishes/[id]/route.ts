@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/db-retry";
 import { ensureUser, ensureUserRow } from "@/lib/auth";
 import { UpdateWishSchema } from "@/lib/validators";
 import { rateLimit } from "@/lib/rate-limit";
@@ -14,10 +15,12 @@ const PATCH_LIMIT = { max: 120, windowMs: 60_000 };
  */
 
 const loadOwnedWish = async (id: string, userId: string) => {
-  const wish = await prisma.wish.findUnique({
-    where: { id },
-    include: { media: { orderBy: { sortOrder: "asc" } } },
-  });
+  const wish = await withDbRetry(() =>
+    prisma.wish.findUnique({
+      where: { id },
+      include: { media: { orderBy: { sortOrder: "asc" } } },
+    }),
+  );
   if (!wish || wish.userId !== userId) return null;
   return wish;
 };

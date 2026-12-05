@@ -1,5 +1,7 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/db-retry";
 import { getSessionUser } from "@/lib/auth";
 import { getTemplate } from "@/templates/registry";
 import { mergeWishWithTemplate } from "@/lib/wish-merge";
@@ -15,6 +17,19 @@ interface Props {
   searchParams: Promise<{ preview?: string }>;
 }
 
+/**
+ * Deduplicate wish lookup between generateMetadata and WishPage so each request
+ * makes one resilient Postgres round-trip instead of two concurrent ones.
+ */
+const getWishBySlug = cache((slug: string) =>
+  withDbRetry(() =>
+    prisma.wish.findUnique({
+      where: { slug },
+      include: { media: { orderBy: { sortOrder: "asc" } } },
+    }),
+  ),
+);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
 
@@ -28,12 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const wish = await prisma.wish.findUnique({
-    where: { slug, published: true },
-    select: { title: true, senderName: true, recipientName: true },
-  });
+  const wish = await getWishBySlug(slug);
 
-  if (!wish) {
+  if (!wish || !wish.published) {
     return { title: copy.route.notFoundTitle };
   }
 
@@ -83,10 +95,7 @@ export default async function WishPage({ params, searchParams }: Props) {
     return <TemplateDemo templateId={slug.slice(DEMO_PREFIX.length)} />;
   }
 
-  const wish = await prisma.wish.findUnique({
-    where: { slug },
-    include: { media: { orderBy: { sortOrder: "asc" } } },
-  });
+  const wish = await getWishBySlug(slug);
 
   // Drafts are invisible except to their owner via ?preview=1 (4.11).
   let isPreview = false;

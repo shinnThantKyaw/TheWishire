@@ -98,6 +98,9 @@ export const ClaimBanner = () => {
       }
 
       if (error) {
+        if (error.message.toLowerCase().includes("not enabled")) {
+          throw error;
+        }
         console.warn("linkIdentity returned error, attempting signInWithOAuth fallback:", error);
         const oauthRes = await supabase.auth.signInWithOAuth({
           provider: "google",
@@ -114,7 +117,10 @@ export const ClaimBanner = () => {
       setStatus("idle");
     } catch (err: unknown) {
       console.error("Google link failed:", err);
-      const message = err instanceof Error ? err.message : "Couldn't start Google sign-in. Try again.";
+      const raw = err instanceof Error ? err.message : "";
+      const message = raw.toLowerCase().includes("not enabled")
+        ? "Google sign-in is not enabled yet in Supabase. Please link your email above instead."
+        : raw || "Couldn't start Google sign-in. Try again.";
       setLinkError(message);
       setStatus("idle");
     }

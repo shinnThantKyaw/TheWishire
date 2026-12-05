@@ -1,6 +1,8 @@
+import { cache } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/db-retry";
 
 /** Placeholder email for anonymous auth users (Prisma users.email is required + unique). */
 const anonPlaceholderEmail = (id: string) => `${id}@anonymous.wishire.local`;
@@ -33,15 +35,22 @@ const isSessionGone = (error: unknown): boolean => {
 
 /**
  * Session user for the current request, or null when signed out.
- * Safe in Server Components (read-only — never sets cookies).
+ * Memoized per request with React `cache` so layout + page share one auth
+ * round-trip, and guarded against transient network errors so Server
+ * Components don't crash on temporary auth hiccups.
  */
-export const getSessionUser = async (): Promise<User | null> => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-};
+export const getSessionUser = cache(async (): Promise<User | null> => {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user;
+  } catch (err) {
+    console.error("getSessionUser failed:", err);
+    return null;
+  }
+});
 
 /**
  * Model C entry point: returns the session user, signing in anonymously
@@ -79,9 +88,11 @@ export const ensureUserRow = async (user: User): Promise<void> => {
   // users. `??` alone would write "" and violate users.email unique —
   // fall back to the placeholder for empty/whitespace-only emails too.
   const email = user.email?.trim() || anonPlaceholderEmail(user.id);
-  await prisma.user.upsert({
-    where: { id: user.id },
-    update: { email },
-    create: { id: user.id, email },
-  });
+  await withDbRetry(() =>
+    prisma.user.upsert({
+      where: { id: user.id },
+      update: { email },
+      create: { id: user.id, email },
+    }),
+  );
 };

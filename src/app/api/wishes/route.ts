@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/db-retry";
 import { ensureUser, ensureUserRow } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { generateSlug } from "@/lib/slug";
@@ -68,18 +69,20 @@ export async function POST(req: Request) {
   let wish;
   for (let attempt = 0; ; attempt++) {
     try {
-      wish = await prisma.wish.create({
-        data: {
-          userId: user.id,
-          title: parsed.data.title,
-          occasion: parsed.data.occasion,
-          templateId: parsed.data.templateId,
-          recipientName: parsed.data.recipientName,
-          senderName: parsed.data.senderName,
-          slug: generateSlug(parsed.data.title),
-          config: {},
-        },
-      });
+      wish = await withDbRetry(() =>
+        prisma.wish.create({
+          data: {
+            userId: user.id,
+            title: parsed.data.title,
+            occasion: parsed.data.occasion,
+            templateId: parsed.data.templateId,
+            recipientName: parsed.data.recipientName,
+            senderName: parsed.data.senderName,
+            slug: generateSlug(parsed.data.title),
+            config: {},
+          },
+        }),
+      );
       break;
     } catch (error) {
       const code = (error as { code?: string }).code;
@@ -98,20 +101,22 @@ export async function GET() {
     return NextResponse.json({ error: "Auth unavailable" }, { status: 401 });
   }
 
-  const wishes = await prisma.wish.findMany({
-    where: { userId: user.id },
-    orderBy: { updatedAt: "desc" },
-    select: {
-      id: true,
-      title: true,
-      occasion: true,
-      templateId: true,
-      published: true,
-      slug: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
+  const wishes = await withDbRetry(() =>
+    prisma.wish.findMany({
+      where: { userId: user.id },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        occasion: true,
+        templateId: true,
+        published: true,
+        slug: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    }),
+  );
 
   return NextResponse.json({ wishes });
 }

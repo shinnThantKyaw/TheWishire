@@ -61,7 +61,10 @@ export const MagicLinkForm = ({ mode }: MagicLinkFormProps) => {
       }
     } catch (err: unknown) {
       console.error("Google sign in failed:", err);
-      const message = err instanceof Error ? err.message : "Unable to start Google sign-in. Please try again.";
+      const raw = err instanceof Error ? err.message : "";
+      const message = raw.toLowerCase().includes("not enabled")
+        ? "Google sign-in is not enabled yet in Supabase Authentication settings. Please sign in with your email below."
+        : raw || "Unable to start Google sign-in. Please try again.";
       setError(message);
       setStatus("idle");
     }
