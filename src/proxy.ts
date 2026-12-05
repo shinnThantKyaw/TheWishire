@@ -13,6 +13,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Exclude Next internals and static assets (incl. /public files)
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|mp4)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|mp3|mp4|html)$).*)",
   ],
 };
