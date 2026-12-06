@@ -121,7 +121,7 @@ const buildMergedStage = (
 
     case "photos":
       stageContent.photos = media.photos;
-      stageContent.videoUrl = content.videoUrl;
+      stageContent.videoUrl = content.videoUrl ?? media.videos[0]?.url;
       break;
 
     case "poem":
@@ -161,7 +161,7 @@ const buildMergedStage = (
       break;
 
     case "video-player":
-      stageContent.videoUrl = content.videoUrl;
+      stageContent.videoUrl = content.videoUrl ?? media.videos[0]?.url;
       break;
 
     case "voice-message":

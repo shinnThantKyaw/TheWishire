@@ -129,7 +129,7 @@ export const PhotosChapter = ({
 
     const [isClosed, setIsClosed] = useState(true);
     const [isOpening, setIsOpening] = useState(false);
-    const [currentPage, setCurrentPage] = useState(0);
+    const [rawPage, setRawPage] = useState(0);
     const [direction, setDirection] = useState<PageDirection>(null);
     const [isTurning, setIsTurning] = useState(false);
     const [isDesktop, setIsDesktop] = useState(false);
@@ -175,9 +175,7 @@ export const PhotosChapter = ({
         [totalViews]
     );
 
-    useEffect(() => {
-        setCurrentPage((p) => clampPage(p));
-    }, [clampPage]);
+    const currentPage = clampPage(rawPage);
 
     const openAlbum = useCallback(() => {
         if (isOpening || !isClosed) return;
@@ -193,7 +191,7 @@ export const PhotosChapter = ({
     const closeAlbum = useCallback(() => {
         if (isTurning || isOpening) return;
         setIsClosed(true);
-        setCurrentPage(0);
+        setRawPage(0);
         setDirection(null);
         setHasFlipped(false);
     }, [isOpening, isTurning]);
@@ -206,11 +204,11 @@ export const PhotosChapter = ({
         setHasFlipped(true);
         const ms = isDesktop ? FLIP_MS_DESKTOP : FLIP_MS_MOBILE;
         window.setTimeout(() => {
-            setCurrentPage((v) => v + 1);
+            setRawPage(clampPage(currentPage + 1));
             setDirection(null);
             setIsTurning(false);
         }, ms);
-    }, [currentPage, isClosed, isDesktop, isOpening, isTurning, totalViews]);
+    }, [clampPage, currentPage, isClosed, isDesktop, isOpening, isTurning, totalViews]);
 
     const goPrev = useCallback(() => {
         if (isClosed || isOpening || isTurning) return;
@@ -220,11 +218,11 @@ export const PhotosChapter = ({
         setHasFlipped(true);
         const ms = isDesktop ? FLIP_MS_DESKTOP : FLIP_MS_MOBILE;
         window.setTimeout(() => {
-            setCurrentPage((v) => v - 1);
+            setRawPage(clampPage(currentPage - 1));
             setDirection(null);
             setIsTurning(false);
         }, ms);
-    }, [currentPage, isClosed, isDesktop, isOpening, isTurning]);
+    }, [clampPage, currentPage, isClosed, isDesktop, isOpening, isTurning]);
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -342,7 +340,7 @@ export const PhotosChapter = ({
 
             {/* Closed album */}
             <AnimatePresence mode="wait">
-                {isClosed && !isOpening && (
+                {photos.length > 0 && isClosed && !isOpening && (
                     <motion.div
                         key="closed"
                         className="relative z-10 mx-auto w-full max-w-[280px] sm:max-w-sm"
@@ -783,10 +781,10 @@ export const PhotosChapter = ({
                 </motion.div>
             )}
 
-            {videoUrl && !isClosed && !isOpening && (
+            {videoUrl && (photos.length === 0 || (!isClosed && !isOpening)) && (
                 <motion.div
                     className="relative z-10 mx-auto max-w-3xl"
-                    style={{ marginTop: "clamp(2rem, 6vh, 4rem)" }}
+                    style={{ marginTop: photos.length > 0 ? "clamp(2rem, 6vh, 4rem)" : "0" }}
                     initial={{ opacity: 0, y: 35 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.25 }}
@@ -827,7 +825,7 @@ export const PhotosChapter = ({
                                 controls
                                 playsInline
                                 preload="metadata"
-                                className="h-full w-full object-cover"
+                                className="h-full w-full object-contain"
                             />
                         </div>
                         <p

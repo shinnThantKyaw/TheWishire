@@ -216,9 +216,19 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
                   className="aspect-square w-full object-cover"
                 />
               ) : (
-                <div className="flex aspect-square w-full flex-col items-center justify-center gap-1 text-muted-foreground">
-                  <Video className="h-6 w-6" aria-hidden />
-                  <span className="px-2 text-center text-xs">Video</span>
+                <div className="relative aspect-square w-full bg-black">
+                  <video
+                    src={item.url}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    aria-label={item.filename ?? "Uploaded video"}
+                    className="h-full w-full object-contain"
+                  />
+                  <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
+                    <Video className="h-3 w-3" aria-hidden />
+                    {t("Video", "ဗီဒီယို")}
+                  </span>
                 </div>
               )}
               <button
@@ -227,7 +237,7 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
                 disabled={deletingId === item.id}
                 aria-label={`Remove ${item.filename ?? item.type}`}
                 title={`Remove ${item.filename ?? item.type}`}
-                className="absolute right-1.5 top-1.5 rounded-md bg-black/70 p-2 text-white shadow-sm transition-colors hover:bg-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 disabled:opacity-60"
+                className="absolute right-1.5 top-1.5 z-10 rounded-md bg-black/70 p-2 text-white shadow-sm transition-colors hover:bg-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 disabled:opacity-60"
               >
                 {deletingId === item.id ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
