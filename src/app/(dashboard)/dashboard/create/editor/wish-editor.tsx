@@ -510,14 +510,14 @@ export const WishEditor = ({ id }: { id: string }) => {
   return (
     <div className="space-y-6 pb-4">
       {/* ── Top Navigation & Action Bar ──────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-rose-200/70 bg-card/90 p-2.5 shadow-sm backdrop-blur-md dark:border-rose-900/45">
+      <div className="flex flex-col gap-2 rounded-2xl border border-rose-200/70 bg-card/90 p-2.5 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:border-rose-900/45">
         <Button
           type="button"
           size="sm"
           variant="outline"
           onClick={() => void handleBackToDashboard()}
           disabled={leavingToDashboard}
-          className="group h-9 rounded-xl border-border/80 bg-background px-3.5 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-rose-300/80 hover:bg-rose-50/70 hover:text-rose-700 sm:text-sm dark:hover:border-rose-800/70 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+          className="group h-10 w-full justify-center rounded-xl border-border/80 bg-background px-3.5 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-rose-300/80 hover:bg-rose-50/70 hover:text-rose-700 sm:h-9 sm:w-auto sm:justify-start sm:text-sm dark:hover:border-rose-800/70 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
         >
           {leavingToDashboard ? (
             <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />
@@ -527,20 +527,22 @@ export const WishEditor = ({ id }: { id: string }) => {
               aria-hidden
             />
           )}
-          {t("Back to Dashboard", "Dashboard သို့ပြန်မယ်")}
+          <span className="truncate">
+            {t("Back to Dashboard", "Dashboard သို့ပြန်မယ်")}
+          </span>
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={handlePreview}
             disabled={!wish.slug}
-            className="h-9 rounded-xl border-rose-200/80 bg-rose-50/60 px-3.5 text-xs font-semibold text-rose-700 shadow-2xs transition-all hover:border-rose-300 hover:bg-rose-100/80 sm:text-sm dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50"
+            className="h-10 w-full justify-center rounded-xl border-rose-200/80 bg-rose-50/60 px-3 text-xs font-semibold text-rose-700 shadow-2xs transition-all hover:border-rose-300 hover:bg-rose-100/80 sm:h-9 sm:w-auto sm:px-3.5 sm:text-sm dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50"
           >
-            <Eye className="mr-1.5 h-4 w-4" />
-            {t("Preview", "အစမ်းကြည့်မယ်")}
+            <Eye className="mr-1.5 h-4 w-4 shrink-0" />
+            <span className="truncate">{t("Preview", "အစမ်းကြည့်မယ်")}</span>
           </Button>
 
           <Button
@@ -549,7 +551,7 @@ export const WishEditor = ({ id }: { id: string }) => {
             onClick={() => void handleManualSave()}
             disabled={saveState === "saving"}
             className={cn(
-              "relative h-9 rounded-xl border-0 px-4 text-xs font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 sm:text-sm",
+              "relative h-10 w-full justify-center rounded-xl border-0 px-3 text-xs font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 sm:h-9 sm:w-auto sm:px-4 sm:text-sm",
               saveState === "error"
                 ? "bg-destructive shadow-destructive/25 hover:bg-destructive/90"
                 : saveState === "saved"
@@ -558,13 +560,13 @@ export const WishEditor = ({ id }: { id: string }) => {
             )}
           >
             {saveState === "saving" ? (
-              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />
+              <Loader2 className="mr-1.5 h-4 w-4 shrink-0 animate-spin" aria-hidden />
             ) : saveState === "saved" ? (
-              <CheckCircle2 className="mr-1.5 h-4 w-4" aria-hidden />
+              <CheckCircle2 className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
             ) : (
-              <Save className="mr-1.5 h-4 w-4" aria-hidden />
+              <Save className="mr-1.5 h-4 w-4 shrink-0" aria-hidden />
             )}
-            <span>
+            <span className="truncate">
               {saveState === "saving"
                 ? t("Saving…", "သိမ်းနေသည်…")
                 : saveState === "saved"
@@ -576,7 +578,7 @@ export const WishEditor = ({ id }: { id: string }) => {
             {hasUnsavedChanges && (
               <span
                 aria-hidden
-                className="ml-1.5 h-2 w-2 rounded-full bg-amber-300 ring-2 ring-white/60 motion-safe:animate-pulse"
+                className="ml-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-300 ring-2 ring-white/60 motion-safe:animate-pulse"
               />
             )}
           </Button>
