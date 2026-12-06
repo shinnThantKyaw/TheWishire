@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { GiftChapter } from "./gift-chapter";
 import type { GiftChallengeConfig } from "@/types/wish";
 
@@ -75,6 +75,38 @@ describe("MainGiftReveal bonus teaser", () => {
     const img = container.querySelector("img");
     expect(img).not.toBeNull();
     expect(img?.getAttribute("src")).toBe("https://cdn.example.com/gift.jpg");
+  });
+  it("renders all 3 uploaded gift photos with carousel and thumbnail switching", async () => {
+    render(
+      <GiftChapter
+        giftSubScreen="main-gift"
+        recipientName="ဂျူလီယာ"
+        senderName="ကိုသျှား"
+        config={{
+          mainGiftPhotoIds: [
+            "https://cdn.example.com/gift-1.jpg",
+            "https://cdn.example.com/gift-2.jpg",
+            "https://cdn.example.com/gift-3.jpg",
+          ],
+        }}
+        onNextSubScreen={() => {}}
+      />,
+    );
+
+    expect(screen.getByText("1 / 3")).toBeDefined();
+    expect(screen.getByRole("tab", { name: "View gift photo 1" })).toBeDefined();
+    expect(screen.getByRole("tab", { name: "View gift photo 2" })).toBeDefined();
+    expect(screen.getByRole("tab", { name: "View gift photo 3" })).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next gift photo" }));
+    expect(screen.getByText("2 / 3")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("tab", { name: "View gift photo 3" }));
+    expect(screen.getByText("3 / 3")).toBeDefined();
+    await waitFor(() => {
+      const mainImg = screen.getByRole("img", { name: /\(3\/3\)/ });
+      expect(mainImg.getAttribute("src")).toBe("https://cdn.example.com/gift-3.jpg");
+    });
   });
 });
 

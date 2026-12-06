@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react";
-import type { CSSProperties } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import type { CSSProperties, TouchEvent } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { Check, Clover, Download, Gamepad2, Gift, Heart, LockOpen, Play, Sparkle } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Clover, Download, Gamepad2, Gift, Heart, LockOpen, Play, Sparkle } from "lucide-react";
 import { copy, interpolate } from "@/config/copy";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 import { getOrCreateWishPlayerId } from "@/lib/player-id";
@@ -1199,7 +1199,43 @@ const MainGiftReveal = ({
   const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
   const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
 
-  const giftPhoto = config?.mainGiftPhotoIds?.[0];
+  const giftPhotos = (config?.mainGiftPhotoIds ?? []).filter(Boolean);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const safePhotoIndex = activePhotoIndex < giftPhotos.length ? activePhotoIndex : 0;
+  const activeGiftPhoto = giftPhotos[safePhotoIndex];
+  const hasMultipleGiftPhotos = giftPhotos.length > 1;
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  const goPrevGiftPhoto = () => {
+    if (!hasMultipleGiftPhotos) return;
+    setActivePhotoIndex((prev) => (prev - 1 + giftPhotos.length) % giftPhotos.length);
+  };
+
+  const goNextGiftPhoto = () => {
+    if (!hasMultipleGiftPhotos) return;
+    setActivePhotoIndex((prev) => (prev + 1) % giftPhotos.length);
+  };
+
+  const handlePhotoTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t) return;
+    touchStartX.current = t.clientX;
+    touchStartY.current = t.clientY;
+  };
+
+  const handlePhotoTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    const t = e.changedTouches[0];
+    if (!t || touchStartX.current === null || touchStartY.current === null) return;
+    const dx = t.clientX - touchStartX.current;
+    const dy = t.clientY - touchStartY.current;
+    touchStartX.current = null;
+    touchStartY.current = null;
+    if (Math.abs(dx) < 35 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx < 0) goNextGiftPhoto();
+    else goPrevGiftPhoto();
+  };
+
   const defaultGiftMessage = `${rn} သဘောကျမယ်လိုမျှော်လင့်ပါတယ်။`;
   const message =
     config?.mainGiftMessage !== undefined
@@ -1425,165 +1461,271 @@ const MainGiftReveal = ({
         {interpolate(copy.chapters.gift.mainGiftHeading, { recipientNickname })}
       </motion.h3>
 
-      {/* Gift photo with decorative frame — only rendered when a photo was added */}
-      {giftPhoto && (
+      {/* Gift photo showcase (1-3 photos) — only rendered when photos were added */}
+      {activeGiftPhoto && (
         <motion.div
-          className="relative mb-4 mt-6"
+          className="relative mb-5 mt-6 flex flex-col items-center"
           initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.8, rotate: prefersReducedMotion ? 0 : -3 }}
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ delay: 0.4, type: "spring", stiffness: 100, damping: 12 }}
         >
-          {/* Pulsing outer glow */}
-          <motion.div
-            className="absolute -inset-6 rounded-3xl blur-2xl"
-            style={{
-              background: `linear-gradient(135deg, ${primaryColor}50, ${primaryColor}30, ${primaryColor}40)`,
-            }}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 0.5 }
-                : {
-                    opacity: [0.4, 0.7, 0.4],
-                    scale: [1, 1.08, 1],
-                  }
-            }
-            transition={{
-              duration: 2.5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-
-          {/* Decorative corner accents */}
-          <motion.div
-            className="absolute -left-2 -top-2 h-8 w-8 border-l-2 border-t-2 rounded-tl-lg"
-            style={{ borderColor: primaryColor }}
-            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : -10 }}
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 0.6 }}
-          />
-          <motion.div
-            className="absolute -right-2 -top-2 h-8 w-8 border-r-2 border-t-2 rounded-tr-lg"
-            style={{ borderColor: primaryColor }}
-            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : -10 }}
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 0.7 }}
-          />
-          <motion.div
-            className="absolute -bottom-2 -left-2 h-8 w-8 border-b-2 border-l-2 rounded-bl-lg"
-            style={{ borderColor: primaryColor }}
-            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : 10 }}
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 0.8 }}
-          />
-          <motion.div
-            className="absolute -bottom-2 -right-2 h-8 w-8 border-b-2 border-r-2 rounded-br-lg"
-            style={{ borderColor: primaryColor }}
-            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : 10 }}
-            animate={{ opacity: 1, x: 0, y: 0 }}
-            transition={{ delay: 0.9 }}
-          />
-
-          {/* Photo container - responsive */}
           <div
-            className="relative overflow-hidden rounded-2xl"
-            style={{
-              width: "min(260px, 70vw)",
-              height: "min(260px, 70vw)",
-              border: `3px solid ${primaryColor}50`,
-              boxShadow: `0 12px 40px ${primaryColor}30, 0 4px 12px ${primaryColor}20, inset 0 0 20px ${primaryColor}10`,
-            }}
+            className="relative"
+            onTouchStart={handlePhotoTouchStart}
+            onTouchEnd={handlePhotoTouchEnd}
           >
-            <img
-              src={giftPhoto}
-              alt={copy.chapters.gift.giftPhotoAlt}
-              className="h-full w-full object-cover"
+            {/* Pulsing outer glow */}
+            <motion.div
+              className="absolute -inset-6 rounded-3xl blur-2xl"
               style={{
-                filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.15))",
+                background: `linear-gradient(135deg, ${primaryColor}50, ${primaryColor}30, ${primaryColor}40)`,
               }}
-              loading="lazy"
-              width={260}
-              height={260}
+              animate={
+                prefersReducedMotion
+                  ? { opacity: 0.5 }
+                  : {
+                      opacity: [0.4, 0.7, 0.4],
+                      scale: [1, 1.08, 1],
+                    }
+              }
+              transition={{
+                duration: 2.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
             />
 
-            {/* Shine sweep animation */}
-            {!prefersReducedMotion && (
-              <motion.div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%)",
-                }}
-                initial={{ x: "-100%" }}
-                animate={{ x: "200%" }}
-                transition={{
-                  duration: 1.2,
-                  delay: 0.8,
-                  repeat: Infinity,
-                  repeatDelay: 3,
-                  ease: "easeInOut",
-                }}
-              />
+            {/* Stacked card depth edges when 2-3 photos exist */}
+            {hasMultipleGiftPhotos && (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rotate-[4deg] translate-x-2 translate-y-1 rounded-2xl border bg-white/70 shadow-md"
+                  style={{ borderColor: `${primaryColor}35` }}
+                />
+                {giftPhotos.length >= 3 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -rotate-[3.5deg] -translate-x-2 translate-y-1 rounded-2xl border bg-white/55 shadow-sm"
+                    style={{ borderColor: `${primaryColor}25` }}
+                  />
+                )}
+              </>
             )}
 
-            {/* Enhanced sparkle overlay */}
-            {!prefersReducedMotion && (
-              <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-                {[...Array(10)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    className="absolute rounded-full"
-                    style={{
-                      left: `${15 + ((i * 10) % 70)}%`,
-                      top: `${15 + ((i * 13) % 70)}%`,
-                      width: i % 3 === 0 ? 3 : 2,
-                      height: i % 3 === 0 ? 3 : 2,
-                      background: i % 4 === 0 ? "#FFD700" : "#FFFFFF",
-                      boxShadow: i % 4 === 0 ? "0 0 4px #FFD700" : "0 0 4px #FFFFFF",
-                    }}
-                    animate={{
-                      opacity: [0, 1, 0],
-                      scale: [0.5, 1.4, 0.5],
-                    }}
-                    transition={{
-                      duration: 1.2 + (i % 3) * 0.3,
-                      delay: i * 0.2,
-                      repeat: Infinity,
-                      repeatDelay: 0.5,
-                    }}
-                  />
-                ))}
-              </div>
+            {/* Decorative corner accents */}
+            <motion.div
+              className="absolute -left-2 -top-2 z-10 h-8 w-8 rounded-tl-lg border-l-2 border-t-2"
+              style={{ borderColor: primaryColor }}
+              initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : -10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ delay: 0.6 }}
+            />
+            <motion.div
+              className="absolute -right-2 -top-2 z-10 h-8 w-8 rounded-tr-lg border-r-2 border-t-2"
+              style={{ borderColor: primaryColor }}
+              initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : -10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ delay: 0.7 }}
+            />
+            <motion.div
+              className="absolute -bottom-2 -left-2 z-10 h-8 w-8 rounded-bl-lg border-b-2 border-l-2"
+              style={{ borderColor: primaryColor }}
+              initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ delay: 0.8 }}
+            />
+            <motion.div
+              className="absolute -bottom-2 -right-2 z-10 h-8 w-8 rounded-br-lg border-b-2 border-r-2"
+              style={{ borderColor: primaryColor }}
+              initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : 10 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ delay: 0.9 }}
+            />
+
+            {/* Photo container - responsive */}
+            <div
+              className="relative overflow-hidden rounded-2xl bg-black/5"
+              style={{
+                width: "min(272px, 74vw)",
+                height: "min(272px, 74vw)",
+                border: `3px solid ${primaryColor}50`,
+                boxShadow: `0 12px 40px ${primaryColor}30, 0 4px 12px ${primaryColor}20, inset 0 0 20px ${primaryColor}10`,
+              }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeGiftPhoto}
+                  src={activeGiftPhoto}
+                  alt={
+                    hasMultipleGiftPhotos
+                      ? `${copy.chapters.gift.giftPhotoAlt} (${safePhotoIndex + 1}/${giftPhotos.length})`
+                      : copy.chapters.gift.giftPhotoAlt
+                  }
+                  className="h-full w-full object-cover"
+                  style={{
+                    filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.15))",
+                  }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.22 }}
+                  loading="eager"
+                  width={272}
+                  height={272}
+                />
+              </AnimatePresence>
+
+              {/* Shine sweep animation */}
+              {!prefersReducedMotion && (
+                <motion.div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%)",
+                  }}
+                  initial={{ x: "-100%" }}
+                  animate={{ x: "200%" }}
+                  transition={{
+                    duration: 1.2,
+                    delay: 0.8,
+                    repeat: Infinity,
+                    repeatDelay: 3,
+                    ease: "easeInOut",
+                  }}
+                />
+              )}
+
+              {/* Enhanced sparkle overlay */}
+              {!prefersReducedMotion && (
+                <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+                  {[...Array(10)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className="absolute rounded-full"
+                      style={{
+                        left: `${15 + ((i * 10) % 70)}%`,
+                        top: `${15 + ((i * 13) % 70)}%`,
+                        width: i % 3 === 0 ? 3 : 2,
+                        height: i % 3 === 0 ? 3 : 2,
+                        background: i % 4 === 0 ? "#FFD700" : "#FFFFFF",
+                        boxShadow: i % 4 === 0 ? "0 0 4px #FFD700" : "0 0 4px #FFFFFF",
+                      }}
+                      animate={{
+                        opacity: [0, 1, 0],
+                        scale: [0.5, 1.4, 0.5],
+                      }}
+                      transition={{
+                        duration: 1.2 + (i % 3) * 0.3,
+                        delay: i * 0.2,
+                        repeat: Infinity,
+                        repeatDelay: 0.5,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Photo index counter pill when multiple gift photos exist */}
+              {hasMultipleGiftPhotos && (
+                <span
+                  className="pointer-events-none absolute bottom-2.5 right-2.5 z-10 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-white backdrop-blur-xs"
+                >
+                  {safePhotoIndex + 1} / {giftPhotos.length}
+                </span>
+              )}
+            </div>
+
+            {/* Carousel navigation arrows when 2-3 photos exist */}
+            {hasMultipleGiftPhotos && (
+              <>
+                <button
+                  type="button"
+                  onClick={goPrevGiftPhoto}
+                  aria-label="Previous gift photo"
+                  className="absolute -left-3.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border bg-white/95 text-slate-800 shadow-md transition-transform hover:scale-110 active:scale-95"
+                  style={{ borderColor: `${primaryColor}40` }}
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNextGiftPhoto}
+                  aria-label="Next gift photo"
+                  className="absolute -right-3.5 top-1/2 z-20 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border bg-white/95 text-slate-800 shadow-md transition-transform hover:scale-110 active:scale-95"
+                  style={{ borderColor: `${primaryColor}40` }}
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
             )}
+
+            {/* Ribbon on frame — pulsing */}
+            <motion.div
+              className="absolute -top-3 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-1 text-xs font-bold text-white"
+              style={{
+                background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
+                boxShadow: `0 4px 12px ${primaryColor}40`,
+              }}
+              initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -10, scale: prefersReducedMotion ? 1 : 0.8 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                boxShadow: prefersReducedMotion
+                  ? `0 4px 12px ${primaryColor}40`
+                  : [
+                      `0 4px 12px ${primaryColor}40`,
+                      `0 6px 20px ${primaryColor}70`,
+                      `0 4px 12px ${primaryColor}40`,
+                    ],
+              }}
+              transition={{
+                delay: 1,
+                boxShadow: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+              }}
+            >
+              {interpolate(copy.chapters.gift.justForYou, { recipientNickname })}
+            </motion.div>
           </div>
 
-          {/* Ribbon on frame — pulsing */}
-          <motion.div
-            className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold text-white"
-            style={{
-              background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
-              boxShadow: `0 4px 12px ${primaryColor}40`,
-            }}
-            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -10, scale: prefersReducedMotion ? 1 : 0.8 }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              boxShadow: prefersReducedMotion
-                ? `0 4px 12px ${primaryColor}40`
-                : [
-                    `0 4px 12px ${primaryColor}40`,
-                    `0 6px 20px ${primaryColor}70`,
-                    `0 4px 12px ${primaryColor}40`,
-                  ],
-            }}
-            transition={{
-              delay: 1,
-              boxShadow: { duration: 2, repeat: Infinity, ease: "easeInOut" },
-            }}
-          >
-            {interpolate(copy.chapters.gift.justForYou, { recipientNickname })}
-          </motion.div>
+          {/* Interactive thumbnail strip for 2-3 photos */}
+          {hasMultipleGiftPhotos && (
+            <div
+              className="mt-4 flex items-center justify-center gap-2.5"
+              role="tablist"
+              aria-label="Gift photos"
+            >
+              {giftPhotos.map((url, idx) => {
+                const isSelected = idx === safePhotoIndex;
+                return (
+                  <button
+                    key={`${url}-${idx}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    aria-label={`View gift photo ${idx + 1}`}
+                    onClick={() => setActivePhotoIndex(idx)}
+                    className={`relative h-14 w-14 cursor-pointer overflow-hidden rounded-xl border-2 transition-all ${
+                      isSelected
+                        ? "scale-105 shadow-md"
+                        : "opacity-65 hover:opacity-100"
+                    }`}
+                    style={{
+                      borderColor: isSelected ? primaryColor : `${primaryColor}30`,
+                      boxShadow: isSelected ? `0 0 0 2px ${primaryColor}35` : undefined,
+                    }}
+                  >
+                    <img
+                      src={url}
+                      alt={`Gift photo thumbnail ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </motion.div>
       )}
 
