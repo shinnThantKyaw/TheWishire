@@ -6,7 +6,12 @@ import { LanguageProvider } from "@/components/landing/language-provider";
 
 // Language context moved to the root layout — the test renders Home
 // without a layout, so wrap it here.
-const renderHome = () => render(<LanguageProvider><Home /></LanguageProvider>);
+const renderHome = (initialLang: "en" | "my" = "en") =>
+  render(
+    <LanguageProvider initialLang={initialLang}>
+      <Home />
+    </LanguageProvider>,
+  );
 
 // vitest globals are off, so RTL's automatic cleanup never registers.
 afterEach(cleanup);
@@ -70,11 +75,26 @@ vi.mock("next-themes", () => ({
 }));
 
 describe("Landing page", () => {
+  it("defaults to Myanmar language when no preference is stored", () => {
+    window.localStorage.removeItem("wishire_lang");
+    render(
+      <LanguageProvider>
+        <Home />
+      </LanguageProvider>,
+    );
+
+    expect(
+      screen.getByRole("heading", {
+        name: "လှပနွေးထွေးပြီး ချစ်ခြင်းမေတ္တာလွှမ်းခြုံတဲ့ အမှတ်တရများ မွေးဖွားရာ",
+      }),
+    ).toBeDefined();
+  });
+
   it("renders the headline and hero logo", () => {
     renderHome();
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /surprise/i }),
+      screen.getByRole("heading", { level: 1, name: /digital gift websites/i }),
     ).toBeDefined();
     expect(
       screen.getByAltText("Wishire — surprise gift box with a letter"),
@@ -85,19 +105,21 @@ describe("Landing page", () => {
     renderHome();
 
     expect(
-      screen.getByRole("heading", { name: "A gift that lives in a link" }),
+      screen.getByRole("heading", {
+        name: "Where beautiful, warm, love-filled memories are born",
+      }),
     ).toBeDefined();
     expect(
-      screen.getByRole("heading", { name: "Made for the people you care about" }),
+      screen.getByRole("heading", { name: "Made for you and the people you love" }),
     ).toBeDefined();
     expect(
-      screen.getByRole("heading", { name: "From idea to link in four steps" }),
+      screen.getByRole("heading", { name: "Four Simple Steps" }),
     ).toBeDefined();
 
     for (const step of [
       "Start creating",
-      "Tell your story",
-      "Add a surprise gate",
+      "Add your details & memories",
+      "Set up the surprise gift",
       "Publish & share",
     ]) {
       expect(screen.getByRole("heading", { name: step })).toBeDefined();

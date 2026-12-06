@@ -103,7 +103,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="my"
       /* next-themes sets the theme class before hydration */
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${padauk.variable} ${playfair.variable} ${greatVibes.variable} h-full antialiased`}

@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const renderHelp = (props: React.ComponentProps<typeof FieldHelp>) =>
   render(
-    <LanguageProvider>
+    <LanguageProvider initialLang="en">
       <FieldHelp {...props} />
     </LanguageProvider>,
   );

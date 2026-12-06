@@ -28,7 +28,7 @@ export const StartCreatingButton = ({
 }: StartCreatingButtonProps) => {
   const router = useRouter();
   const langCtx = useOptionalLandingLanguage();
-  const isMy = langCtx?.lang === "my";
+  const isMy = (langCtx?.lang ?? "my") === "my";
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
 

@@ -34,20 +34,27 @@ const readStoredLang = (): LandingLang | null => {
 };
 
 /**
- * Landing-page language (EN/မြန်မာ). Starts at "en" so the first
- * client render matches the server HTML (no hydration mismatch), then
- * adopts the stored/browser preference in an effect. Persists to
+ * Landing-page & builder language (မြန်မာ / EN). Defaults to "my" so the
+ * first client render matches the server HTML (<html lang="my">), then adopts
+ * any explicit user preference saved in localStorage. Persists to
  * localStorage and mirrors the choice onto <html lang>.
  */
-export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [lang, setLangState] = useState<LandingLang>("en");
+export const LanguageProvider = ({
+  children,
+  initialLang = "my",
+}: {
+  children: ReactNode;
+  initialLang?: LandingLang;
+}) => {
+  const [lang, setLangState] = useState<LandingLang>(initialLang);
 
   useEffect(() => {
     const stored = readStoredLang();
-    const preferred =
-      stored ?? (navigator.language.toLowerCase().startsWith("my") ? "my" : "en");
-    if (preferred !== "en") setLangState(preferred);
-  }, []);
+    if (stored && stored !== initialLang) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLangState(stored);
+    }
+  }, [initialLang]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
