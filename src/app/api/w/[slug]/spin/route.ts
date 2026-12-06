@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/db-retry";
 import {
   DEFAULT_ATTEMPTS,
   DEFAULT_MINI_GAME_ITEMS,
@@ -45,10 +46,12 @@ export async function POST(
     return NextResponse.json({ error: "Invalid playerId" }, { status: 400 });
   }
 
-  const wish = await prisma.wish.findUnique({
-    where: { slug, published: true },
-    select: { id: true, config: true },
-  });
+  const wish = await withDbRetry(() =>
+    prisma.wish.findUnique({
+      where: { slug, published: true },
+      select: { id: true, config: true },
+    }),
+  );
   if (!wish) {
     return NextResponse.json({ error: "Wish not found" }, { status: 404 });
   }
@@ -64,13 +67,16 @@ export async function POST(
       ? miniGame.attempts
       : DEFAULT_ATTEMPTS;
 
-  const used = await prisma.rewardProof.count({
-    where: {
-      wishId: wish.id,
-      playerId,
-      NOT: { rewardId: { startsWith: "box:" } },
-    },
-  });
+  // Enforce attempts across the wish itself so closing/reopening tabs or
+  // switching browsers never resets exhausted spin chances.
+  const used = await withDbRetry(() =>
+    prisma.rewardProof.count({
+      where: {
+        wishId: wish.id,
+        NOT: { rewardId: { startsWith: "box:" } },
+      },
+    }),
+  );
   if (used >= attempts) {
     return NextResponse.json(
       { error: "No attempts left", remaining: 0 },

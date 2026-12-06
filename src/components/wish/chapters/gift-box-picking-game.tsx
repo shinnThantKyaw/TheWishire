@@ -294,6 +294,7 @@ export const GiftBoxPickingGame = ({
   senderName,
   onComplete,
   onWin,
+  onRemainingChange,
   primaryColor,
   foregroundColor,
   nextButtonLabel,
@@ -302,6 +303,7 @@ export const GiftBoxPickingGame = ({
   senderName?: string;
   onComplete: () => void;
   onWin: (won: WonReward) => void;
+  onRemainingChange?: (remaining: number) => void;
   primaryColor: string;
   foregroundColor: string;
   nextButtonLabel?: string;
@@ -343,6 +345,7 @@ export const GiftBoxPickingGame = ({
         if (!active || !data) return;
         setBoxCount(data.boxCount);
         setRemaining(data.remaining);
+        onRemainingChange?.(data.remaining);
         setPrizePool(data.prizePool);
         const map = new Map<number, PickedBox>();
         for (const p of data.pickedBoxes) {
@@ -363,7 +366,7 @@ export const GiftBoxPickingGame = ({
     return () => {
       active = false;
     };
-  }, [wishSlug]);
+  }, [onRemainingChange, wishSlug]);
 
   const handlePickBox = async (boxIndex: number) => {
     if (loading || pickingIndex !== null || poppingIndex !== null || remaining <= 0) return;
@@ -395,6 +398,7 @@ export const GiftBoxPickingGame = ({
         return next;
       });
       setRemaining(nextRemaining);
+      onRemainingChange?.(nextRemaining);
       if (nextRevealed) {
         setRevealedBoxes(nextRevealed);
       }

@@ -38,12 +38,34 @@ export async function GET(
     return NextResponse.json({ error: "Auth unavailable" }, { status: 401 });
   }
 
-  const wish = await loadOwnedWish(id, user.id);
-  if (!wish) {
+  const wish = await withDbRetry(() =>
+    prisma.wish.findUnique({
+      where: { id },
+      include: {
+        media: { orderBy: { sortOrder: "asc" } },
+        rewardProofs: { select: { rewardId: true } },
+      },
+    }),
+  );
+  if (!wish || wish.userId !== user.id) {
     return NextResponse.json({ error: "Wish not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ wish });
+  const proofs = (wish as { rewardProofs?: Array<{ rewardId: string }> }).rewardProofs ?? [];
+  const giftBoxUsed = proofs.filter((r) => r.rewardId.startsWith("box:")).length;
+  const spinUsed = proofs.length - giftBoxUsed;
+
+  const { rewardProofs: _omitted, ...wishData } = wish as typeof wish & {
+    rewardProofs?: unknown;
+  };
+  void _omitted;
+
+  return NextResponse.json({
+    wish: {
+      ...wishData,
+      bonusUsage: { spinUsed, giftBoxUsed },
+    },
+  });
 }
 
 export async function PATCH(

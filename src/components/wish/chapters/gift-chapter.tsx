@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { Check, Clover, Download, Gamepad2, Gift, Heart, LockOpen, Play, Sparkle } from "lucide-react";
 import { copy, interpolate } from "@/config/copy";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
+import { getOrCreateWishPlayerId } from "@/lib/player-id";
 import type { GiftSubScreen, WonReward } from "@/types/experience";
 import type { GiftChapterConfig } from "@/types/wish";
 import { downloadRewardTicketPng } from "@/lib/reward-ticket";
@@ -48,37 +49,62 @@ export const GiftChapter = ({
   primaryColor = "#E91E63",
   foregroundColor = "#1A1A2E",
 }: GiftChapterProps) => {
-  // Track every prize won on the spin wheel → shown on reward-result tickets
+  // Track every prize won on spin wheel & gift boxes → shown on reward-result tickets
   const [wonItems, setWonItems] = useState<WonReward[]>([]);
-  // Server-restored remaining attempts (undefined until restore fetch resolves)
-  const [initialRemaining, setInitialRemaining] = useState<number | undefined>(undefined);
+  // Server-restored remaining attempts: undefined while loading, null on offline/demo/preview fallback
+  const [spinRemaining, setSpinRemaining] = useState<number | null | undefined>(() =>
+    typeof window !== "undefined" && !window.location.pathname.split("/")[2]
+      ? null
+      : undefined,
+  );
+  const [giftBoxRemaining, setGiftBoxRemaining] = useState<number | null | undefined>(() =>
+    typeof window !== "undefined" && !window.location.pathname.split("/")[2]
+      ? null
+      : undefined,
+  );
 
   const handleWin = useCallback((won: WonReward) => {
-    setWonItems((prev) => [...prev, won]);
+    setWonItems((prev) =>
+      prev.some((existing) => existing.proof.verifyToken === won.proof.verifyToken)
+        ? prev
+        : [...prev, won],
+    );
   }, []);
 
-  // Restore wallet from server on mount — reward proofs survive refresh;
-  // client React state alone lost them (and attempts appeared reset).
+  // Restore wallet & remaining bonus-game chances from server on mount —
+  // server-side proofs stay authoritative across refreshes, tabs, and revisits.
   useEffect(() => {
     const slug = window.location.pathname.split("/")[2];
     if (!slug) return;
-    let playerId = sessionStorage.getItem("wish_player_id");
-    if (!playerId) {
-      playerId = crypto.randomUUID();
-      sessionStorage.setItem("wish_player_id", playerId);
-    }
+    const playerId = getOrCreateWishPlayerId();
     const controller = new AbortController();
     (async () => {
       try {
-        const res = await fetch(`/api/w/${slug}/rewards?playerId=${playerId}`, {
+        const res = await fetch(`/api/w/${slug}/rewards?playerId=${encodeURIComponent(playerId)}`, {
           signal: controller.signal,
         });
-        if (!res.ok) return;
-        const data = (await res.json()) as { won: WonReward[]; remaining: number };
+        if (!res.ok) {
+          setSpinRemaining(null);
+          setGiftBoxRemaining(null);
+          return;
+        }
+        const data = (await res.json()) as {
+          won: WonReward[];
+          remaining: number;
+          giftBoxRemaining?: number;
+        };
         setWonItems(data.won);
-        setInitialRemaining(data.remaining);
+        setSpinRemaining(data.remaining);
+        if (typeof data.giftBoxRemaining === "number") {
+          setGiftBoxRemaining(data.giftBoxRemaining);
+        } else {
+          setGiftBoxRemaining(null);
+        }
       } catch {
-        // offline/aborted — start fresh from local state
+        if (!controller.signal.aborted) {
+          setSpinRemaining(null);
+          setGiftBoxRemaining(null);
+        }
       }
     })();
     return () => controller.abort();
@@ -123,7 +149,8 @@ export const GiftChapter = ({
             recipientName={recipientName}
             recipientNickname={recipientNickname}
             onComplete={onNextSubScreen}
-            attemptsLeft={initialRemaining}
+            spinAttemptsLeft={spinRemaining}
+            giftBoxAttemptsLeft={giftBoxRemaining}
             primaryColor={primaryColor}
             foregroundColor={foregroundColor}
           />
@@ -135,7 +162,9 @@ export const GiftChapter = ({
             senderName={senderName}
             onComplete={onNextSubScreen}
             onWin={handleWin}
-            initialRemaining={initialRemaining}
+            initialRemaining={spinRemaining}
+            onSpinRemainingChange={setSpinRemaining}
+            onGiftBoxRemainingChange={setGiftBoxRemaining}
             primaryColor={primaryColor}
             foregroundColor={foregroundColor}
           />
@@ -1588,7 +1617,8 @@ const BonusIntro = ({
   recipientName,
   recipientNickname = recipientName,
   onComplete,
-  attemptsLeft,
+  spinAttemptsLeft,
+  giftBoxAttemptsLeft,
   primaryColor,
   foregroundColor,
 }: {
@@ -1596,8 +1626,9 @@ const BonusIntro = ({
   recipientName?: string;
   recipientNickname?: string;
   onComplete: () => void;
-  /** Server-restored attempts left — keeps this screen honest vs the wheel. */
-  attemptsLeft?: number;
+  /** Server-restored attempts left — keeps this screen honest vs both mini-games. */
+  spinAttemptsLeft?: number | null;
+  giftBoxAttemptsLeft?: number | null;
   primaryColor: string;
   foregroundColor: string;
 }) => {
@@ -1606,9 +1637,17 @@ const BonusIntro = ({
     config?.giftBoxPicking && config.giftBoxPicking.boxes.length > 0,
   );
   const hasSpinWheel = Boolean(config?.miniGame) || !hasGiftBox;
-  const attempts =
-    (hasSpinWheel ? (attemptsLeft ?? config?.miniGame?.attempts ?? 3) : 0) +
-    (hasGiftBox ? (config?.giftBoxPicking?.attempts ?? 0) : 0);
+  const spinCount = hasSpinWheel
+    ? (typeof spinAttemptsLeft === "number"
+        ? spinAttemptsLeft
+        : (config?.miniGame?.attempts ?? 3))
+    : 0;
+  const boxCount = hasGiftBox
+    ? (typeof giftBoxAttemptsLeft === "number"
+        ? giftBoxAttemptsLeft
+        : Math.min(config?.giftBoxPicking?.attempts ?? 0, config?.giftBoxPicking?.boxes.length ?? 0))
+    : 0;
+  const attempts = spinCount + boxCount;
 
   // Rising sparkle particles — celebratory teaser, none under reduced motion
   const sparkles = useMemo(

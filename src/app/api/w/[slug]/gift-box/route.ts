@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { withDbRetry } from "@/lib/db-retry";
 import { generateSerial, generateVerifyToken, signReward } from "@/lib/rewards";
 import { bonusPointsFor } from "@/lib/rewards-shared";
 import {
@@ -27,18 +27,15 @@ export interface RevealedBoxResponseItem {
 }
 
 const loadWishAndBoxes = async (slug: string) => {
-  const wish = await prisma.wish.findUnique({
-    where: { slug },
-    select: { id: true, config: true, published: true, userId: true },
-  });
+  // Only published wishes persist box picks; draft previews fall back to local
+  // offline mode so creator test-plays never consume recipient chances.
+  const wish = await withDbRetry(() =>
+    prisma.wish.findUnique({
+      where: { slug, published: true },
+      select: { id: true, config: true },
+    }),
+  );
   if (!wish) return { error: NextResponse.json({ error: "Wish not found" }, { status: 404 }) };
-
-  if (!wish.published) {
-    const user = await getSessionUser();
-    if (!user || user.id !== wish.userId) {
-      return { error: NextResponse.json({ error: "Wish not found" }, { status: 404 }) };
-    }
-  }
 
   const wishConfig = wish.config as unknown as WishConfig;
   const giftBoxConfig = wishConfig?.settings?.giftChapter?.giftBoxPicking as
@@ -124,29 +121,33 @@ export async function GET(
   if ("error" in loaded) return loaded.error;
   const { wish, giftBoxConfig } = loaded;
 
-  const shuffled = shuffleBoxesForPlayer(wish.id, playerId, giftBoxConfig.boxes);
+  const shuffled = shuffleBoxesForPlayer(wish.id, wish.id, giftBoxConfig.boxes);
   const picksAllowed = Math.min(Math.max(1, giftBoxConfig.attempts), shuffled.length);
 
-  const rows = await prisma.rewardProof.findMany({
-    where: {
-      wishId: wish.id,
-      playerId,
-      rewardId: { startsWith: GIFT_BOX_PREFIX },
-    },
-    orderBy: { wonAt: "asc" },
-    select: {
-      rewardId: true,
-      verifyToken: true,
-      signature: true,
-      serial: true,
-      bonusPoints: true,
-      wonAt: true,
-    },
-  });
+  // Persist picks across the wish itself so revisiting the link preserves
+  // opened boxes and remaining chances regardless of tab/browser session.
+  const rows = await withDbRetry(() =>
+    prisma.rewardProof.findMany({
+      where: {
+        wishId: wish.id,
+        rewardId: { startsWith: GIFT_BOX_PREFIX },
+      },
+      orderBy: { wonAt: "asc" },
+      select: {
+        rewardId: true,
+        verifyToken: true,
+        signature: true,
+        serial: true,
+        bonusPoints: true,
+        wonAt: true,
+      },
+    }),
+  );
 
   const pickedMap = mapPickedRows(rows, shuffled);
   const pickedBoxes = Array.from(pickedMap.values());
-  const remaining = Math.max(0, picksAllowed - pickedBoxes.length);
+  const usedCount = Math.max(pickedMap.size, rows.length);
+  const remaining = Math.max(0, picksAllowed - usedCount);
 
   return NextResponse.json({
     boxCount: shuffled.length,
@@ -181,34 +182,36 @@ export async function POST(
   if ("error" in loaded) return loaded.error;
   const { wish, giftBoxConfig } = loaded;
 
-  const shuffled = shuffleBoxesForPlayer(wish.id, playerId, giftBoxConfig.boxes);
+  const shuffled = shuffleBoxesForPlayer(wish.id, wish.id, giftBoxConfig.boxes);
   if (boxIndex >= shuffled.length) {
     return NextResponse.json({ error: "Invalid box index" }, { status: 400 });
   }
 
   const picksAllowed = Math.min(Math.max(1, giftBoxConfig.attempts), shuffled.length);
-  const existingRows = await prisma.rewardProof.findMany({
-    where: {
-      wishId: wish.id,
-      playerId,
-      rewardId: { startsWith: GIFT_BOX_PREFIX },
-    },
-    orderBy: { wonAt: "asc" },
-    select: {
-      rewardId: true,
-      verifyToken: true,
-      signature: true,
-      serial: true,
-      bonusPoints: true,
-      wonAt: true,
-    },
-  });
+  const existingRows = await withDbRetry(() =>
+    prisma.rewardProof.findMany({
+      where: {
+        wishId: wish.id,
+        rewardId: { startsWith: GIFT_BOX_PREFIX },
+      },
+      orderBy: { wonAt: "asc" },
+      select: {
+        rewardId: true,
+        verifyToken: true,
+        signature: true,
+        serial: true,
+        bonusPoints: true,
+        wonAt: true,
+      },
+    }),
+  );
 
   const pickedMap = mapPickedRows(existingRows, shuffled);
   if (pickedMap.has(boxIndex)) {
     return NextResponse.json({ error: "Box already picked" }, { status: 409 });
   }
-  if (pickedMap.size >= picksAllowed) {
+  const usedCount = Math.max(pickedMap.size, existingRows.length);
+  if (usedCount >= picksAllowed) {
     return NextResponse.json({ error: "No attempts left", remaining: 0 }, { status: 403 });
   }
 
@@ -253,7 +256,7 @@ export async function POST(
         };
 
   pickedMap.set(boxIndex, { boxIndex, slot, proof });
-  const remaining = Math.max(0, picksAllowed - pickedMap.size);
+  const remaining = Math.max(0, picksAllowed - Math.max(pickedMap.size, usedCount + 1));
 
   return NextResponse.json({
     boxIndex,

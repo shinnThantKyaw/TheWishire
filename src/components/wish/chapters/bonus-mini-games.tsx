@@ -19,6 +19,8 @@ export const BonusMiniGames = ({
   onComplete,
   onWin,
   initialRemaining,
+  onSpinRemainingChange,
+  onGiftBoxRemainingChange,
   primaryColor,
   foregroundColor,
 }: {
@@ -26,7 +28,9 @@ export const BonusMiniGames = ({
   senderName?: string;
   onComplete: () => void;
   onWin: (won: WonReward) => void;
-  initialRemaining?: number;
+  initialRemaining?: number | null;
+  onSpinRemainingChange?: (remaining: number) => void;
+  onGiftBoxRemainingChange?: (remaining: number) => void;
   primaryColor: string;
   foregroundColor: string;
 }) => {
@@ -88,6 +92,7 @@ export const BonusMiniGames = ({
           onComplete={hasGiftBox ? () => setActiveGame("gift-box") : onComplete}
           onWin={onWin}
           initialRemaining={initialRemaining}
+          onRemainingChange={onSpinRemainingChange}
           primaryColor={primaryColor}
           foregroundColor={foregroundColor}
           nextButtonLabel={
@@ -102,6 +107,7 @@ export const BonusMiniGames = ({
           senderName={senderName}
           onComplete={onComplete}
           onWin={onWin}
+          onRemainingChange={onGiftBoxRemainingChange}
           primaryColor={primaryColor}
           foregroundColor={foregroundColor}
         />

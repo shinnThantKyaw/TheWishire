@@ -103,11 +103,13 @@ const WeightInput = ({
   onCommit: (next: number) => void;
 }) => {
   const [text, setText] = useState(() => String(value));
+  const [prevValue, setPrevValue] = useState(value);
 
   // External changes (e.g. the others rebalanced) should update the field.
-  useEffect(() => {
+  if (prevValue !== value) {
+    setPrevValue(value);
     setText(String(value));
-  }, [value]);
+  }
 
   const commit = () => {
     const parsed = Number.parseInt(text, 10);
@@ -148,6 +150,7 @@ export const GiftStep = ({
   config,
   updateConfig,
   onValidityChange,
+  refreshWish,
 }: StepProps) => {
   const t = useBuilderText();
   const { lang } = useLandingLanguage();
@@ -160,6 +163,36 @@ export const GiftStep = ({
   const [giftError, setGiftError] = useState<string | null>(null);
   const [confirmRemoveSpin, setConfirmRemoveSpin] = useState(false);
   const [confirmRemoveBoxes, setConfirmRemoveBoxes] = useState(false);
+  const [confirmResetSpinUsage, setConfirmResetSpinUsage] = useState(false);
+  const [confirmResetBoxUsage, setConfirmResetBoxUsage] = useState(false);
+  const [resettingUsage, setResettingUsage] = useState<"spin" | "gift-box" | null>(null);
+
+  const spinUsed = wish.bonusUsage?.spinUsed ?? 0;
+  const giftBoxUsed = wish.bonusUsage?.giftBoxUsed ?? 0;
+
+  const handleResetBonusUsage = async (game: "spin" | "gift-box") => {
+    setResettingUsage(game);
+    setGiftError(null);
+    try {
+      const res = await fetch(`/api/wishes/${wish.id}/rewards?game=${game}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error(`Reset failed (${res.status})`);
+      if (game === "spin") setConfirmResetSpinUsage(false);
+      else setConfirmResetBoxUsage(false);
+      refreshWish();
+    } catch (err) {
+      console.error(err);
+      setGiftError(
+        t(
+          "Could not reset used chances — please try again.",
+          "သုံးပြီးသားအကြိမ်ရေ ပြန်စ၍မရပါ — ထပ်ကြိုးစားကြည့်ပါ။",
+        ),
+      );
+    } finally {
+      setResettingUsage(null);
+    }
+  };
 
   const challengeType: ChallengeType = challenge?.type ?? "none";
 
@@ -333,10 +366,19 @@ export const GiftStep = ({
   };
 
   // ── Validity ─────────────────────────────────────────
+  const giftChapterConfig = config.settings.giftChapter;
+
   const issues = useMemo<StepValidationIssue[]>(() => {
+    const g = giftChapterConfig ?? {};
+    const c = g.challenge;
+    const mg = g.miniGame;
+    const gbp = g.giftBoxPicking;
+    const mgBalanced = mg
+      ? mg.items.reduce((sum, item) => sum + item.probability, 0) === 100
+      : true;
     const list: StepValidationIssue[] = [];
-    if (challenge?.type === "pin") {
-      if (challenge.pin.trim().length < 4) {
+    if (c?.type === "pin") {
+      if (c.pin.trim().length < 4) {
         list.push({
           fieldId: "pin-code",
           message:
@@ -345,21 +387,21 @@ export const GiftStep = ({
               : "PIN passcode (at least 4 characters)",
         });
       }
-      if (!challenge.hint.trim()) {
+      if (!c.hint.trim()) {
         list.push({
           fieldId: "pin-hint",
           message:
             lang === "my" ? "PIN Hint (အရိပ်အမြွက်)" : "PIN hint",
         });
       }
-    } else if (challenge?.type === "multiple-choice") {
-      if (!challenge.question.trim()) {
+    } else if (c?.type === "multiple-choice") {
+      if (!c.question.trim()) {
         list.push({
           fieldId: "mc-question",
           message: lang === "my" ? "Quiz မေးခွန်း" : "Quiz question",
         });
       }
-      const filled = challenge.options.filter((o) => o.trim().length > 0);
+      const filled = c.options.filter((o) => o.trim().length > 0);
       if (filled.length < 2) {
         list.push({
           fieldId: "mc-option-0",
@@ -370,26 +412,26 @@ export const GiftStep = ({
         });
       }
       if (
-        challenge.correctIndex >= challenge.options.length ||
-        !challenge.options[challenge.correctIndex]?.trim()
+        c.correctIndex >= c.options.length ||
+        !c.options[c.correctIndex]?.trim()
       ) {
         list.push({
-          fieldId: `mc-option-${challenge.correctIndex}`,
+          fieldId: `mc-option-${c.correctIndex}`,
           message:
             lang === "my"
               ? "မှန်သောအဖြေအကွက်ကို ဖြည့်ပါ"
               : "Selected correct answer option",
         });
       }
-    } else if (challenge?.type === "heart-catch") {
-      if (challenge.heartsToCatch < 1) {
+    } else if (c?.type === "heart-catch") {
+      if (c.heartsToCatch < 1) {
         list.push({
           fieldId: "hc-hearts",
           message:
             lang === "my" ? "ဖမ်းရမယ့် အသည်းအရေအတွက် (အနည်းဆုံး ၁)" : "Hearts to catch (>= 1)",
         });
       }
-      if (challenge.timeLimitSeconds < 3) {
+      if (c.timeLimitSeconds < 3) {
         list.push({
           fieldId: "hc-time",
           message:
@@ -400,8 +442,8 @@ export const GiftStep = ({
       }
     }
 
-    if (miniGame) {
-      if (miniGame.attempts < 1) {
+    if (mg) {
+      if (mg.attempts < 1) {
         list.push({
           fieldId: "spin-attempts",
           message:
@@ -410,7 +452,7 @@ export const GiftStep = ({
               : "Spins per recipient (>= 1)",
         });
       }
-      if (!weightsBalanced) {
+      if (!mgBalanced) {
         list.push({
           message:
             lang === "my"
@@ -418,7 +460,7 @@ export const GiftStep = ({
               : "Spin wheel probabilities must total 100%",
         });
       }
-      miniGame.items.forEach((item, idx) => {
+      mg.items.forEach((item, idx) => {
         if (!item.label.trim()) {
           list.push({
             fieldId: `spin-item-label-${idx}`,
@@ -431,8 +473,8 @@ export const GiftStep = ({
       });
     }
 
-    if (giftBoxPicking) {
-      giftBoxPicking.boxes.forEach((box, idx) => {
+    if (gbp) {
+      gbp.boxes.forEach((box, idx) => {
         if (box.tier !== "empty" && !box.label.trim()) {
           list.push({
             fieldId: `gb-label-${box.id}`,
@@ -446,7 +488,7 @@ export const GiftStep = ({
     }
 
     return list;
-  }, [challenge, giftBoxPicking, lang, miniGame, weightsBalanced]);
+  }, [giftChapterConfig, lang]);
 
   const valid =
     issues.length === 0 &&
@@ -1099,14 +1141,127 @@ export const GiftStep = ({
                   id="spin-attempts"
                   type="number"
                   min={1}
-                  max={10}
+                  max={100}
                   value={miniGame.attempts}
                   onChange={(e) =>
-                    setMiniGame({ attempts: Number(e.target.value) || 1 })
+                    setMiniGame({ attempts: Math.max(1, Number(e.target.value) || 1) })
                   }
                 />
               </div>
             </div>
+
+            {(wish.published || spinUsed > 0) && (() => {
+              const spinLeft = miniGame.attempts - spinUsed;
+              return (
+                <div className="space-y-2.5 rounded-lg border border-border/80 bg-muted/30 p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-muted-foreground">
+                        {t("Configured:", "သတ်မှတ်ထားမှု:")}{" "}
+                        <strong className="text-foreground">{miniGame.attempts}</strong>
+                      </span>
+                      <span className="text-muted-foreground">
+                        {t("Used:", "သုံးပြီး:")}{" "}
+                        <strong className="text-foreground">{spinUsed}</strong>
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-semibold ${
+                          spinLeft > 0
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : "bg-destructive/15 text-destructive"
+                        }`}
+                      >
+                        {spinLeft > 0
+                          ? t(`${spinLeft} left`, `ကျန်ရှိ: ${spinLeft} ကြိမ်`)
+                          : spinLeft === 0
+                            ? t("0 left (all used)", "0 ကြိမ် (ကုန်သွားပါပြီ)")
+                            : t(
+                                `${spinLeft} left (0 playable)`,
+                                `${spinLeft} ကြိမ် (ကစားခွင့် ကုန်နေပါပြီ)`,
+                              )}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2.5 text-xs"
+                        onClick={() =>
+                          setMiniGame({
+                            attempts: Math.max(spinUsed + 1, miniGame.attempts + 1),
+                          })
+                        }
+                      >
+                        {t("+1 chance", "+၁ ကြိမ်ထပ်ထည့်မယ်")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2.5 text-xs"
+                        onClick={() =>
+                          setMiniGame({
+                            attempts: Math.max(spinUsed + 2, miniGame.attempts + 2),
+                          })
+                        }
+                      >
+                        {t("+2 chances", "+၂ ကြိမ်")}
+                      </Button>
+                      {spinUsed > 0 && !confirmResetSpinUsage && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2.5 text-xs text-muted-foreground hover:text-destructive"
+                          onClick={() => setConfirmResetSpinUsage(true)}
+                        >
+                          <RotateCcw className="mr-1 h-3 w-3" aria-hidden />
+                          {t("Reset used", "ပြန်စမယ်")}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {confirmResetSpinUsage && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2">
+                      <span className="text-destructive">
+                        {t(
+                          "Clear used spin history so the recipient starts from 0 used?",
+                          "လှည့်ပြီးသားမှတ်တမ်းကို ဖျက်ပြီး 0 မှ ပြန်စမှာသေချာပါသလား?",
+                        )}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2 text-xs"
+                          disabled={resettingUsage === "spin"}
+                          onClick={() => setConfirmResetSpinUsage(false)}
+                        >
+                          {t("Cancel", "မလုပ်တော့ပါ")}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          className="h-7 px-2 text-xs"
+                          disabled={resettingUsage === "spin"}
+                          onClick={() => void handleResetBonusUsage("spin")}
+                        >
+                          {resettingUsage === "spin" && (
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" aria-hidden />
+                          )}
+                          {t("Confirm reset", "ပြန်စမယ်")}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             <fieldset className="space-y-3">
               <legend className="text-sm font-medium">
@@ -1412,6 +1567,135 @@ export const GiftStep = ({
                 </p>
               </div>
             </div>
+
+            {(wish.published || giftBoxUsed > 0) && (() => {
+              const boxLeft = giftBoxPicking.attempts - giftBoxUsed;
+              const nextNeededForOneMore = Math.max(
+                giftBoxUsed + 1,
+                giftBoxPicking.attempts + 1,
+              );
+              const canIncrementAttemptsOnly =
+                nextNeededForOneMore <= giftBoxPicking.boxes.length;
+              const canAddBoxAndPick =
+                !canIncrementAttemptsOnly && giftBoxPicking.boxes.length < 12;
+
+              return (
+                <div className="space-y-2.5 rounded-lg border border-border/80 bg-muted/30 p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-muted-foreground">
+                        {t("Allowed picks:", "ခွင့်ပြုအကြိမ်:")}{" "}
+                        <strong className="text-foreground">{giftBoxPicking.attempts}</strong>
+                      </span>
+                      <span className="text-muted-foreground">
+                        {t("Opened:", "ဖွင့်ပြီး:")}{" "}
+                        <strong className="text-foreground">{giftBoxUsed}</strong>
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-semibold ${
+                          boxLeft > 0
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : "bg-destructive/15 text-destructive"
+                        }`}
+                      >
+                        {boxLeft > 0
+                          ? t(`${boxLeft} left`, `ကျန်ရှိ: ${boxLeft} ကြိမ်`)
+                          : boxLeft === 0
+                            ? t("0 left (all used)", "0 ကြိမ် (ကုန်သွားပါပြီ)")
+                            : t(
+                                `${boxLeft} left (0 playable)`,
+                                `${boxLeft} ကြိမ် (ကစားခွင့် ကုန်နေပါပြီ)`,
+                              )}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {canIncrementAttemptsOnly && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={() =>
+                            setGiftBoxPicking({ attempts: nextNeededForOneMore })
+                          }
+                        >
+                          {t("+1 pick", "+၁ ကြိမ်ထပ်ထည့်မယ်")}
+                        </Button>
+                      )}
+                      {canAddBoxAndPick && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2.5 text-xs"
+                          onClick={() => {
+                            const nextBoxes = [
+                              ...giftBoxPicking.boxes,
+                              makeGiftBox(giftBoxPicking.boxes.length, "normal"),
+                            ];
+                            setGiftBoxPicking({
+                              boxes: nextBoxes,
+                              attempts: Math.min(nextBoxes.length, nextNeededForOneMore),
+                            });
+                          }}
+                        >
+                          {t("+1 box & pick", "ဘူး +၁ ဘူးနဲ့ ရွေးခွင့်ထပ်ထည့်မယ်")}
+                        </Button>
+                      )}
+                      {giftBoxUsed > 0 && !confirmResetBoxUsage && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2.5 text-xs text-muted-foreground hover:text-destructive"
+                          onClick={() => setConfirmResetBoxUsage(true)}
+                        >
+                          <RotateCcw className="mr-1 h-3 w-3" aria-hidden />
+                          {t("Reset picks", "ပြန်စမယ်")}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {confirmResetBoxUsage && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2">
+                      <span className="text-destructive">
+                        {t(
+                          "Clear opened box history so the recipient can pick again from 0?",
+                          "ဖွင့်ပြီးသားဘူးမှတ်တမ်းကို ဖျက်ပြီး 0 မှ ပြန်စမှာသေချာပါသလား?",
+                        )}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2 text-xs"
+                          disabled={resettingUsage === "gift-box"}
+                          onClick={() => setConfirmResetBoxUsage(false)}
+                        >
+                          {t("Cancel", "မလုပ်တော့ပါ")}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="destructive"
+                          className="h-7 px-2 text-xs"
+                          disabled={resettingUsage === "gift-box"}
+                          onClick={() => void handleResetBonusUsage("gift-box")}
+                        >
+                          {resettingUsage === "gift-box" && (
+                            <Loader2 className="mr-1 h-3 w-3 animate-spin" aria-hidden />
+                          )}
+                          {t("Confirm reset", "ပြန်စမယ်")}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Mix summary */}
             <div className="flex flex-wrap gap-2 text-xs">

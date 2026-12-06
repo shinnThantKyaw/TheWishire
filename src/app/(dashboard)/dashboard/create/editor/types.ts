@@ -27,6 +27,11 @@ export interface WishRow {
   createdAt: Date | string;
   updatedAt: Date | string;
   media?: MediaRow[];
+  /** Live recipient consumption counts for Spin Wheel & Mystery Gift Boxes. */
+  bonusUsage?: {
+    spinUsed: number;
+    giftBoxUsed: number;
+  };
 }
 
 export type StepId =

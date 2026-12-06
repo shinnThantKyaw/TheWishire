@@ -72,6 +72,7 @@ export const SpinWheelGame = ({
   onComplete,
   onWin,
   initialRemaining,
+  onRemainingChange,
   primaryColor,
   foregroundColor,
   nextButtonLabel,
@@ -80,7 +81,8 @@ export const SpinWheelGame = ({
   senderName?: string;
   onComplete: () => void;
   onWin: (won: WonReward) => void;
-  initialRemaining?: number;
+  initialRemaining?: number | null;
+  onRemainingChange?: (remaining: number) => void;
   primaryColor: string;
   foregroundColor: string;
   /** Override label for final CTA button (e.g. when followed by Gift Box Picking). */
@@ -93,9 +95,12 @@ export const SpinWheelGame = ({
     [config?.miniGame?.items],
   );
   const attempts = config?.miniGame?.attempts ?? DEFAULT_ATTEMPTS;
+  const isSyncing = initialRemaining === undefined;
 
   const [spinning, setSpinning] = useState(false);
-  const [remaining, setRemaining] = useState(initialRemaining ?? attempts);
+  const [remaining, setRemaining] = useState(
+    typeof initialRemaining === "number" ? initialRemaining : attempts,
+  );
   const [winner, setWinner] = useState<WonReward | null>(null);
   const [winningIndex, setWinningIndex] = useState<number | null>(null);
   const [spinError, setSpinError] = useState<string | null>(null);
@@ -105,7 +110,8 @@ export const SpinWheelGame = ({
   const [adoptedRemaining, setAdoptedRemaining] = useState(initialRemaining);
   if (initialRemaining !== adoptedRemaining) {
     setAdoptedRemaining(initialRemaining);
-    if (initialRemaining !== undefined) setRemaining(initialRemaining);
+    if (typeof initialRemaining === "number") setRemaining(initialRemaining);
+    else if (initialRemaining === null) setRemaining(attempts);
   }
 
   // Imperative DOM refs for 60fps zero-react-render rAF rotation + pointer clacker tick
@@ -192,6 +198,7 @@ export const SpinWheelGame = ({
           apiError = remapError(data.error);
           if (typeof data.remaining === "number" && mountedRef.current) {
             setRemaining(data.remaining);
+            onRemainingChange?.(data.remaining);
           }
         } else {
           apiData = data as SpinApiResponse;
@@ -212,6 +219,7 @@ export const SpinWheelGame = ({
       setWinningIndex(data.index);
       setWinner(won);
       setRemaining(data.remaining);
+      onRemainingChange?.(data.remaining);
       onWin(won);
     };
 
@@ -314,7 +322,7 @@ export const SpinWheelGame = ({
     };
 
     rafRef.current = requestAnimationFrame(tick);
-  }, [applyWheelAngle, onWin, prefersReducedMotion, remaining, sliceAngle, spinning]);
+  }, [applyWheelAngle, onRemainingChange, onWin, prefersReducedMotion, remaining, sliceAngle, spinning]);
 
   const wishSlug =
     typeof window !== "undefined" ? window.location.pathname.split("/")[2] ?? "" : "";
@@ -476,7 +484,7 @@ export const SpinWheelGame = ({
             <button
               type="button"
               onClick={handleSpin}
-              disabled={spinning || remaining <= 0}
+              disabled={spinning || remaining <= 0 || isSyncing}
               aria-label={copy.chapters.gift.spin}
               className="absolute top-1/2 left-1/2 z-20 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white text-xs font-extrabold text-white shadow-xl transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 sm:h-20 sm:w-20 sm:text-sm"
               style={{
@@ -510,7 +518,7 @@ export const SpinWheelGame = ({
           <motion.button
             type="button"
             onClick={handleSpin}
-            disabled={spinning}
+            disabled={spinning || isSyncing}
             className="inline-flex min-h-[46px] items-center gap-2 rounded-full px-8 py-3 text-sm font-bold text-white shadow-lg transition-opacity disabled:cursor-not-allowed disabled:opacity-60 sm:text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[color:var(--btn-ring)]"
             style={
               {

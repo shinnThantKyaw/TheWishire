@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withDbRetry } from "@/lib/db-retry";
 import { DEFAULT_ATTEMPTS } from "@/lib/rewards";
 import type { MiniGameConfig } from "@/types/experience";
 import type { WishConfig } from "@/types/wish";
@@ -24,10 +25,12 @@ export async function GET(
     return NextResponse.json({ error: "Invalid playerId" }, { status: 400 });
   }
 
-  const wish = await prisma.wish.findUnique({
-    where: { slug, published: true },
-    select: { id: true, config: true },
-  });
+  const wish = await withDbRetry(() =>
+    prisma.wish.findUnique({
+      where: { slug, published: true },
+      select: { id: true, config: true },
+    }),
+  );
   if (!wish) {
     return NextResponse.json({ error: "Wish not found" }, { status: 404 });
   }
@@ -39,21 +42,23 @@ export async function GET(
       ? miniGame.attempts
       : DEFAULT_ATTEMPTS;
 
-  const rows = await prisma.rewardProof.findMany({
-    where: { wishId: wish.id, playerId },
-    orderBy: { wonAt: "asc" },
-    select: {
-      rewardId: true,
-      label: true,
-      emoji: true,
-      description: true,
-      verifyToken: true,
-      signature: true,
-      serial: true,
-      bonusPoints: true,
-      wonAt: true,
-    },
-  });
+  const rows = await withDbRetry(() =>
+    prisma.rewardProof.findMany({
+      where: { wishId: wish.id },
+      orderBy: { wonAt: "asc" },
+      select: {
+        rewardId: true,
+        label: true,
+        emoji: true,
+        description: true,
+        verifyToken: true,
+        signature: true,
+        serial: true,
+        bonusPoints: true,
+        wonAt: true,
+      },
+    }),
+  );
 
   const spinRows = rows.filter((r) => !r.rewardId.startsWith("box:"));
   const giftBoxUsed = rows.length - spinRows.length;
@@ -61,11 +66,12 @@ export async function GET(
     (r) => !(r.rewardId.startsWith("box:") && r.rewardId.split(":")[2] === "empty"),
   );
   const giftBoxCfg = wishConfig?.settings?.giftChapter?.giftBoxPicking as
-    | { attempts?: number }
+    | { attempts?: number; boxes?: unknown[] }
     | undefined;
+  const boxCount = Array.isArray(giftBoxCfg?.boxes) ? giftBoxCfg.boxes.length : 0;
   const giftBoxAttempts =
-    typeof giftBoxCfg?.attempts === "number" && giftBoxCfg.attempts > 0
-      ? giftBoxCfg.attempts
+    boxCount > 0 && typeof giftBoxCfg?.attempts === "number" && giftBoxCfg.attempts > 0
+      ? Math.min(giftBoxCfg.attempts, boxCount)
       : 0;
 
   return NextResponse.json({
