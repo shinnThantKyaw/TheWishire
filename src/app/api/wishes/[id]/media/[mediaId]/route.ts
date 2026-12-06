@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { notifyWishChange } from "@/lib/wish-sync-server";
 
 /**
  * DELETE /api/wishes/[id]/media/[mediaId] — owner-only. Removes the
@@ -44,5 +45,11 @@ export async function DELETE(
   }
 
   await prisma.wishMedia.delete({ where: { id: mediaId } });
+  await prisma.wish.update({
+    where: { id },
+    data: { updatedAt: new Date() },
+    select: { id: true },
+  });
+  notifyWishChange(id, "wish", wish.slug);
   return new NextResponse(null, { status: 204 });
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { notifyWishChange } from "@/lib/wish-sync-server";
 import {
   MAX_FILE_BYTES,
   MAX_MEDIA_PER_WISH,
@@ -105,6 +106,13 @@ export async function POST(
       sortOrder: body.sortOrder ?? wish.media.length,
     },
   });
+
+  await prisma.wish.update({
+    where: { id },
+    data: { updatedAt: new Date() },
+    select: { id: true },
+  });
+  notifyWishChange(id, "wish", wish.slug);
 
   return NextResponse.json({ media }, { status: 201 });
 }

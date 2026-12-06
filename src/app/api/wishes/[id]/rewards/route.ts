@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { withDbRetry } from "@/lib/db-retry";
 import { ensureUser } from "@/lib/auth";
 import { GIFT_BOX_PREFIX } from "@/lib/gift-box";
+import { notifyWishChange } from "@/lib/wish-sync-server";
 
 /**
  * DELETE /api/wishes/[id]/rewards?game=spin|gift-box|all — owner-only reset
@@ -23,7 +24,7 @@ export async function DELETE(
   }
 
   const wish = await withDbRetry(() =>
-    prisma.wish.findUnique({ where: { id }, select: { id: true, userId: true } }),
+    prisma.wish.findUnique({ where: { id }, select: { id: true, userId: true, slug: true } }),
   );
   if (!wish || wish.userId !== user.id) {
     return NextResponse.json({ error: "Wish not found" }, { status: 404 });
@@ -42,6 +43,7 @@ export async function DELETE(
         : { wishId: id };
 
   await withDbRetry(() => prisma.rewardProof.deleteMany({ where }));
+  notifyWishChange(id, "rewards", wish.slug);
 
   return NextResponse.json({ ok: true });
 }

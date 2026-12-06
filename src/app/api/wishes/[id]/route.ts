@@ -4,6 +4,7 @@ import { withDbRetry } from "@/lib/db-retry";
 import { ensureUser, ensureUserRow } from "@/lib/auth";
 import { UpdateWishSchema } from "@/lib/validators";
 import { rateLimit } from "@/lib/rate-limit";
+import { NO_STORE_HEADERS, notifyWishChange } from "@/lib/wish-sync-server";
 
 const PATCH_LIMIT = { max: 120, windowMs: 60_000 };
 
@@ -26,16 +27,51 @@ const loadOwnedWish = async (id: string, userId: string) => {
 };
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  const metaOnly = new URL(req.url).searchParams.get("meta") === "1";
 
   let user;
   try {
     user = await ensureUser();
   } catch {
     return NextResponse.json({ error: "Auth unavailable" }, { status: 401 });
+  }
+
+  if (metaOnly) {
+    const meta = await withDbRetry(() =>
+      prisma.wish.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          userId: true,
+          published: true,
+          updatedAt: true,
+          _count: { select: { media: true } },
+          rewardProofs: { select: { rewardId: true } },
+        },
+      }),
+    );
+    if (!meta || meta.userId !== user.id) {
+      return NextResponse.json({ error: "Wish not found" }, { status: 404, headers: NO_STORE_HEADERS });
+    }
+    const proofs = meta.rewardProofs ?? [];
+    const giftBoxUsed = proofs.filter((r) => r.rewardId.startsWith("box:")).length;
+    const spinUsed = proofs.length - giftBoxUsed;
+
+    return NextResponse.json(
+      {
+        meta: {
+          updatedAt: meta.updatedAt.toISOString(),
+          published: meta.published,
+          mediaCount: meta._count.media,
+          bonusUsage: { spinUsed, giftBoxUsed },
+        },
+      },
+      { headers: NO_STORE_HEADERS },
+    );
   }
 
   const wish = await withDbRetry(() =>
@@ -48,7 +84,7 @@ export async function GET(
     }),
   );
   if (!wish || wish.userId !== user.id) {
-    return NextResponse.json({ error: "Wish not found" }, { status: 404 });
+    return NextResponse.json({ error: "Wish not found" }, { status: 404, headers: NO_STORE_HEADERS });
   }
 
   const proofs = (wish as { rewardProofs?: Array<{ rewardId: string }> }).rewardProofs ?? [];
@@ -60,12 +96,15 @@ export async function GET(
   };
   void _omitted;
 
-  return NextResponse.json({
-    wish: {
-      ...wishData,
-      bonusUsage: { spinUsed, giftBoxUsed },
+  return NextResponse.json(
+    {
+      wish: {
+        ...wishData,
+        bonusUsage: { spinUsed, giftBoxUsed },
+      },
     },
-  });
+    { headers: NO_STORE_HEADERS },
+  );
 }
 
 export async function PATCH(
@@ -123,6 +162,8 @@ export async function PATCH(
     select: { id: true },
   });
 
+  notifyWishChange(id, "wish", wish.slug);
+
   return NextResponse.json({ ok: true });
 }
 
@@ -145,5 +186,6 @@ export async function DELETE(
   }
 
   await prisma.wish.delete({ where: { id } });
+  notifyWishChange(id, "all", wish.slug);
   return new NextResponse(null, { status: 204 });
 }

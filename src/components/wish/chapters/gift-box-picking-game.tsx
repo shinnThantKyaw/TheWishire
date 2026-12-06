@@ -6,6 +6,7 @@ import { Check, Download, Gift, Play, Sparkles } from "lucide-react";
 import { copy, interpolate } from "@/config/copy";
 import { getOrCreateWishPlayerId } from "@/lib/player-id";
 import { downloadRewardTicketPng } from "@/lib/reward-ticket";
+import { WISH_SYNC_EVENT } from "@/lib/wish-sync-client";
 import { WinConfetti } from "./win-confetti";
 import type {
   GiftBoxItem,
@@ -329,20 +330,38 @@ export const GiftBoxPickingGame = ({
   const localShuffledRef = useRef<GiftBoxItem[] | null>(null);
   const [offlineMode, setOfflineMode] = useState(false);
 
+  const configAttempts = config.attempts;
+  const configBoxesLength = config.boxes.length;
+
   useEffect(() => {
     let active = true;
+    let activeController: AbortController | null = null;
     const playerId = getOrCreateWishPlayerId();
 
-    fetch(`/api/w/${wishSlug}/gift-box?playerId=${encodeURIComponent(playerId)}`)
-      .then(async (res) => {
+    const loadBoxes = async () => {
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      try {
+        const res = await fetch(
+          `/api/w/${wishSlug}/gift-box?playerId=${encodeURIComponent(playerId)}`,
+          { signal: controller.signal, cache: "no-store" },
+        );
+        if (!active) return;
         if (!res.ok) {
-          if (res.status === 404 && active) setOfflineMode(true);
-          return null;
+          if (res.status === 404) {
+            setOfflineMode(true);
+            setBoxCount(config.boxes.length);
+            setRemaining(Math.min(config.attempts, config.boxes.length));
+            setPrizePool(
+              [...config.boxes].sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]),
+            );
+          }
+          return;
         }
-        return (await res.json()) as GiftBoxStateResponse;
-      })
-      .then((data) => {
-        if (!active || !data) return;
+        const data = (await res.json()) as GiftBoxStateResponse;
+        if (!active) return;
+        setOfflineMode(false);
         setBoxCount(data.boxCount);
         setRemaining(data.remaining);
         onRemainingChange?.(data.remaining);
@@ -352,21 +371,26 @@ export const GiftBoxPickingGame = ({
           map.set(p.boxIndex, p);
         }
         setPickedMap(map);
-        if (data.revealedBoxes) {
-          setRevealedBoxes(data.revealedBoxes);
-        }
-      })
-      .catch(() => {
-        // Keep initial config state cleanly
-      })
-      .finally(() => {
+        setRevealedBoxes(data.revealedBoxes ?? null);
+      } catch {
+        // Keep initial config state cleanly on transient error or abort
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    };
+
+    void loadBoxes();
+    const handleSync = () => {
+      void loadBoxes();
+    };
+    window.addEventListener(WISH_SYNC_EVENT, handleSync);
 
     return () => {
       active = false;
+      activeController?.abort();
+      window.removeEventListener(WISH_SYNC_EVENT, handleSync);
     };
-  }, [onRemainingChange, wishSlug]);
+  }, [onRemainingChange, wishSlug, configAttempts, configBoxesLength, config.attempts, config.boxes]);
 
   const handlePickBox = async (boxIndex: number) => {
     if (loading || pickingIndex !== null || poppingIndex !== null || remaining <= 0) return;

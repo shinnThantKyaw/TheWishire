@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withDbRetry } from "@/lib/db-retry";
 import { DEFAULT_ATTEMPTS } from "@/lib/rewards";
+import { NO_STORE_HEADERS } from "@/lib/wish-sync-server";
 import type { MiniGameConfig } from "@/types/experience";
 import type { WishConfig } from "@/types/wish";
 
@@ -74,26 +75,29 @@ export async function GET(
       ? Math.min(giftBoxCfg.attempts, boxCount)
       : 0;
 
-  return NextResponse.json({
-    won: wonRows.map((r) => ({
-      item: {
-        id: r.rewardId,
-        label: r.label,
-        emoji: r.emoji,
-        description: r.description,
-        probability: 0,
-      },
-      proof: {
-        verifyToken: r.verifyToken,
-        signature: r.signature,
-        serial: r.serial,
-        bonusPoints: r.bonusPoints,
-        wonAt: r.wonAt.toISOString(),
-      },
-    })),
-    remaining: Math.max(0, attempts - spinRows.length),
-    attempts,
-    giftBoxRemaining: Math.max(0, giftBoxAttempts - giftBoxUsed),
-    giftBoxAttempts,
-  });
+  return NextResponse.json(
+    {
+      won: wonRows.map((r) => ({
+        item: {
+          id: r.rewardId,
+          label: r.label,
+          emoji: r.emoji,
+          description: r.description,
+          probability: 0,
+        },
+        proof: {
+          verifyToken: r.verifyToken,
+          signature: r.signature,
+          serial: r.serial,
+          bonusPoints: r.bonusPoints,
+          wonAt: r.wonAt.toISOString(),
+        },
+      })),
+      remaining: Math.max(0, attempts - spinRows.length),
+      attempts,
+      giftBoxRemaining: Math.max(0, giftBoxAttempts - giftBoxUsed),
+      giftBoxAttempts,
+    },
+    { headers: NO_STORE_HEADERS },
+  );
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withDbRetry } from "@/lib/db-retry";
+import { notifyWishChange } from "@/lib/wish-sync-server";
 import {
   DEFAULT_ATTEMPTS,
   DEFAULT_MINI_GAME_ITEMS,
@@ -113,6 +114,8 @@ export async function POST(
       wonAt,
     },
   });
+
+  notifyWishChange(wish.id, "rewards", slug);
 
   return NextResponse.json({
     item: { id: item.id, label: item.label, emoji: item.emoji, description: item.description },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
@@ -32,6 +32,7 @@ import {
 import { occasions } from "@/config/occasions";
 import { useBuilderText } from "@/lib/builder-text";
 import { useLandingLanguage } from "@/components/landing/language-provider";
+import { DASHBOARD_SYNC_CHANNEL } from "@/lib/wish-sync-client";
 import { cn } from "@/lib/utils";
 
 export interface WishSummary {
@@ -80,6 +81,42 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmWish, setConfirmWish] = useState<WishSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const lastRefreshRef = useRef(0);
+
+  // Keep dashboard cards fresh when navigating back from Editor or across open tabs.
+  useEffect(() => {
+    const triggerRefresh = () => {
+      const now = Date.now();
+      if (now - lastRefreshRef.current < 1500) return;
+      lastRefreshRef.current = now;
+      router.refresh();
+    };
+
+    const handleVisible = () => {
+      if (document.visibilityState === "visible") {
+        triggerRefresh();
+      }
+    };
+
+    window.addEventListener("focus", handleVisible);
+    document.addEventListener("visibilitychange", handleVisible);
+
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        bc = new BroadcastChannel(DASHBOARD_SYNC_CHANNEL);
+        bc.onmessage = () => triggerRefresh();
+      } catch {
+        bc = null;
+      }
+    }
+
+    return () => {
+      window.removeEventListener("focus", handleVisible);
+      document.removeEventListener("visibilitychange", handleVisible);
+      bc?.close();
+    };
+  }, [router]);
 
   const counts = useMemo(() => {
     const published = wishes.filter((w) => w.published).length;

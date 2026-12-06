@@ -31,6 +31,10 @@ import {
 } from "./types";
 import { startNavigationProgress } from "@/components/navigation-progress";
 import { useBuilderText } from "@/lib/builder-text";
+import {
+  broadcastSameBrowserWishSync,
+  subscribeWishSync,
+} from "@/lib/wish-sync-client";
 import { useLandingLanguage } from "@/components/landing/language-provider";
 import { BasicsStep } from "./steps/basics-step";
 import { StoryStep } from "./steps/story-step";
@@ -91,6 +95,12 @@ export const WishEditor = ({ id }: { id: string }) => {
   const prefersReducedMotion = useReducedMotion();
 
   const configRef = useRef<WishConfig | null>(null);
+  const wishMetaRef = useRef<{
+    spinUsed: number;
+    giftBoxUsed: number;
+    published: boolean;
+    mediaCount: number;
+  } | null>(null);
   const pendingPatchRef = useRef<
     (Partial<CreateWishInput> & { config?: WishConfig }) | null
   >(null);
@@ -182,6 +192,7 @@ export const WishEditor = ({ id }: { id: string }) => {
           currentSavePromiseRef.current = promise;
           await promise;
           currentSavePromiseRef.current = null;
+          broadcastSameBrowserWishSync(id, "wish");
         } catch (error) {
           console.error("Autosave failed:", error);
           currentSavePromiseRef.current = null;
@@ -265,6 +276,7 @@ export const WishEditor = ({ id }: { id: string }) => {
         keepalive: true,
       });
       if (!res.ok) throw new Error(`Save failed: ${res.status}`);
+      broadcastSameBrowserWishSync(id, "wish");
       updateSaveState("saved");
     } catch (error) {
       console.error("Flush failed:", error);
@@ -394,14 +406,88 @@ export const WishEditor = ({ id }: { id: string }) => {
 
   const refreshWish = useCallback(async () => {
     try {
-      const res = await fetch(`/api/wishes/${id}`);
+      const res = await fetch(`/api/wishes/${id}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`Refresh failed: ${res.status}`);
       const data = (await res.json()) as { wish: WishRow };
       setWish(data.wish);
+      broadcastSameBrowserWishSync(id, "wish");
     } catch (error) {
       console.error(error);
     }
   }, [id]);
+
+  // Keep lightweight snapshot of server state that can change from the recipient
+  // side (bonus chances used) or other creator tabs (media / publish status).
+  useEffect(() => {
+    if (!wish) return;
+    wishMetaRef.current = {
+      spinUsed: wish.bonusUsage?.spinUsed ?? 0,
+      giftBoxUsed: wish.bonusUsage?.giftBoxUsed ?? 0,
+      published: wish.published,
+      mediaCount: wish.media?.length ?? 0,
+    };
+  }, [wish]);
+
+  const checkLiveCreatorMeta = useCallback(async () => {
+    if (typeof document === "undefined" || document.visibilityState === "hidden") return;
+    try {
+      const res = await fetch(`/api/wishes/${id}?meta=1`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        meta?: {
+          published: boolean;
+          mediaCount: number;
+          bonusUsage: { spinUsed: number; giftBoxUsed: number };
+        };
+      };
+      const nextMeta = data.meta;
+      const cur = wishMetaRef.current;
+      if (!nextMeta || !cur) return;
+      if (
+        nextMeta.bonusUsage.spinUsed !== cur.spinUsed ||
+        nextMeta.bonusUsage.giftBoxUsed !== cur.giftBoxUsed ||
+        nextMeta.published !== cur.published ||
+        nextMeta.mediaCount !== cur.mediaCount
+      ) {
+        await refreshWish();
+      }
+    } catch {
+      // Non-fatal; next focus/sync event will catch up.
+    }
+  }, [id, refreshWish]);
+
+  const isWishPublished = Boolean(wish?.published);
+  useEffect(() => {
+    const unsubscribe = subscribeWishSync(id, ({ scope }) => {
+      if (scope === "rewards" || scope === "all") {
+        void refreshWish();
+      }
+    });
+
+    const handleVisible = () => {
+      if (document.visibilityState === "visible") {
+        void checkLiveCreatorMeta();
+      }
+    };
+
+    window.addEventListener("focus", handleVisible);
+    document.addEventListener("visibilitychange", handleVisible);
+
+    const timer = isWishPublished
+      ? window.setInterval(() => {
+          if (document.visibilityState === "visible") {
+            void checkLiveCreatorMeta();
+          }
+        }, 15_000)
+      : null;
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener("focus", handleVisible);
+      document.removeEventListener("visibilitychange", handleVisible);
+      if (timer !== null) window.clearInterval(timer);
+    };
+  }, [id, isWishPublished, refreshWish, checkLiveCreatorMeta]);
 
   // ── Render ────────────────────────────────────────────
   if (loadError) {
@@ -484,6 +570,7 @@ export const WishEditor = ({ id }: { id: string }) => {
     startNavigationProgress();
     await flush();
     router.push("/dashboard");
+    router.refresh();
   };
 
   const handlePreview = async () => {

@@ -4,6 +4,7 @@ import { useMemo, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
 import { preloadPhotoUrls } from "@/lib/photo-preload";
+import { WishLiveSync } from "./wish-live-sync";
 import {
   useExperienceState,
   hasGiftChapterContent,
@@ -40,6 +41,12 @@ import { Decorations } from "./decorations";
 // ─── Props ──────────────────────────────────────────────
 
 interface ExperienceOrchestratorProps {
+  /** Database ID for real-time creator <-> recipient synchronization. */
+  wishId?: string;
+  /** Route slug for lightweight version checks. */
+  wishSlug?: string;
+  /** Initial server-computed version token to avoid redundant refreshes. */
+  wishVersion?: string;
   /** Render-ready stages from mergeWishWithTemplate. */
   stages: MergedStage[];
   /** Theme configuration from the template. */
@@ -111,6 +118,9 @@ const getDefaultStartAction = (occasion: string): StartAction => {
  * This replaces the old WishExperience component.
  */
 export const ExperienceOrchestrator = ({
+  wishId,
+  wishSlug,
+  wishVersion,
   stages,
   theme,
   senderName,
@@ -353,6 +363,13 @@ export const ExperienceOrchestrator = ({
       }}
     >
       {/* ── Overlays ──────────────────────────────── */}
+      {wishId && wishSlug && (
+        <WishLiveSync
+          wishId={wishId}
+          wishSlug={wishSlug}
+          wishVersion={wishVersion}
+        />
+      )}
       {musicUrl && (
         <MusicPlayer
           src={musicUrl}
@@ -377,10 +394,10 @@ export const ExperienceOrchestrator = ({
               ? decorations
               : {
                   elements: [
-                    (theme.decorations.style as import("@/types/wish").DecorationElement) ||
+                    (theme.decorations?.style as import("@/types/wish").DecorationElement) ||
                       "sparkles",
                   ],
-                  density: theme.decorations.density,
+                  density: theme.decorations?.density ?? "subtle",
                 }
           }
         />

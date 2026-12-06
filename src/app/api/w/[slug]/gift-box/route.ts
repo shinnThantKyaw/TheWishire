@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { withDbRetry } from "@/lib/db-retry";
+import { NO_STORE_HEADERS, notifyWishChange } from "@/lib/wish-sync-server";
 import { generateSerial, generateVerifyToken, signReward } from "@/lib/rewards";
 import { bonusPointsFor } from "@/lib/rewards-shared";
 import {
@@ -149,14 +150,17 @@ export async function GET(
   const usedCount = Math.max(pickedMap.size, rows.length);
   const remaining = Math.max(0, picksAllowed - usedCount);
 
-  return NextResponse.json({
-    boxCount: shuffled.length,
-    picksAllowed,
-    remaining,
-    prizePool: sortPrizePool(giftBoxConfig.boxes),
-    pickedBoxes,
-    revealedBoxes: remaining === 0 ? buildRevealedBoxes(shuffled, pickedMap) : undefined,
-  });
+  return NextResponse.json(
+    {
+      boxCount: shuffled.length,
+      picksAllowed,
+      remaining,
+      prizePool: sortPrizePool(giftBoxConfig.boxes),
+      pickedBoxes,
+      revealedBoxes: remaining === 0 ? buildRevealedBoxes(shuffled, pickedMap) : undefined,
+    },
+    { headers: NO_STORE_HEADERS },
+  );
 }
 
 export async function POST(
@@ -257,6 +261,8 @@ export async function POST(
 
   pickedMap.set(boxIndex, { boxIndex, slot, proof });
   const remaining = Math.max(0, picksAllowed - Math.max(pickedMap.size, usedCount + 1));
+
+  notifyWishChange(wish.id, "rewards", slug);
 
   return NextResponse.json({
     boxIndex,

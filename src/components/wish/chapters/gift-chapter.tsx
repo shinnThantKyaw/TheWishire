@@ -7,6 +7,7 @@ import { Check, Clover, Download, Gamepad2, Gift, Heart, LockOpen, Play, Sparkle
 import { copy, interpolate } from "@/config/copy";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 import { getOrCreateWishPlayerId } from "@/lib/player-id";
+import { WISH_SYNC_EVENT } from "@/lib/wish-sync-client";
 import type { GiftSubScreen, WonReward } from "@/types/experience";
 import type { GiftChapterConfig } from "@/types/wish";
 import { downloadRewardTicketPng } from "@/lib/reward-ticket";
@@ -71,18 +72,29 @@ export const GiftChapter = ({
     );
   }, []);
 
-  // Restore wallet & remaining bonus-game chances from server on mount —
-  // server-side proofs stay authoritative across refreshes, tabs, and revisits.
+  // Restore wallet & remaining bonus-game chances from server on mount and
+  // re-sync immediately whenever the creator edits chances or resets rewards.
+  const miniGameAttempts = config?.miniGame?.attempts;
+  const giftBoxAttempts = config?.giftBoxPicking?.attempts;
+  const giftBoxCount = config?.giftBoxPicking?.boxes?.length;
+
   useEffect(() => {
     const slug = window.location.pathname.split("/")[2];
     if (!slug) return;
     const playerId = getOrCreateWishPlayerId();
-    const controller = new AbortController();
-    (async () => {
+    let active = true;
+    let activeController: AbortController | null = null;
+
+    const loadRewards = async () => {
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
       try {
-        const res = await fetch(`/api/w/${slug}/rewards?playerId=${encodeURIComponent(playerId)}`, {
-          signal: controller.signal,
-        });
+        const res = await fetch(
+          `/api/w/${slug}/rewards?playerId=${encodeURIComponent(playerId)}`,
+          { signal: controller.signal, cache: "no-store" },
+        );
+        if (!active) return;
         if (!res.ok) {
           setSpinRemaining(null);
           setGiftBoxRemaining(null);
@@ -93,6 +105,7 @@ export const GiftChapter = ({
           remaining: number;
           giftBoxRemaining?: number;
         };
+        if (!active) return;
         setWonItems(data.won);
         setSpinRemaining(data.remaining);
         if (typeof data.giftBoxRemaining === "number") {
@@ -101,14 +114,25 @@ export const GiftChapter = ({
           setGiftBoxRemaining(null);
         }
       } catch {
-        if (!controller.signal.aborted) {
+        if (active && !controller.signal.aborted) {
           setSpinRemaining(null);
           setGiftBoxRemaining(null);
         }
       }
-    })();
-    return () => controller.abort();
-  }, []);
+    };
+
+    void loadRewards();
+    const handleSync = () => {
+      void loadRewards();
+    };
+    window.addEventListener(WISH_SYNC_EVENT, handleSync);
+
+    return () => {
+      active = false;
+      activeController?.abort();
+      window.removeEventListener(WISH_SYNC_EVENT, handleSync);
+    };
+  }, [miniGameAttempts, giftBoxAttempts, giftBoxCount]);
 
   return (
     <div className="min-h-screen px-4 py-12">

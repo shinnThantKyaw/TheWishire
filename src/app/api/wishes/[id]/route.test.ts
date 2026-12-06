@@ -59,6 +59,36 @@ describe("GET /api/wishes/[id]", () => {
     expect((await res.json()).wish.id).toBe("w1");
   });
 
+  it("returns lightweight meta when ?meta=1 is passed", async () => {
+    vi.mocked(prisma.wish.findUnique).mockResolvedValue({
+      id: "w1",
+      userId: "owner-1",
+      published: true,
+      updatedAt: new Date("2026-12-06T00:00:00Z"),
+      _count: { media: 3 },
+      rewardProofs: [{ rewardId: "spin-1" }, { rewardId: "box:0:nice:1" }],
+    } as never);
+
+    const res = await GET(
+      new Request("http://localhost/api/wishes/w1?meta=1", { method: "GET" }),
+      routeArgs,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store, max-age=0");
+    const data = (await res.json()) as {
+      meta: {
+        published: boolean;
+        mediaCount: number;
+        bonusUsage: { spinUsed: number; giftBoxUsed: number };
+      };
+    };
+    expect(data.meta).toMatchObject({
+      published: true,
+      mediaCount: 3,
+      bonusUsage: { spinUsed: 1, giftBoxUsed: 1 },
+    });
+  });
+
   it("404s for a wish the caller doesn't own", async () => {
     vi.mocked(prisma.wish.findUnique).mockResolvedValue({ ...OWNED_WISH, userId: "someone-else" });
     const res = await GET(jsonRequest("GET"), routeArgs);

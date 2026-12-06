@@ -106,12 +106,19 @@ export const SpinWheelGame = ({
   const [spinError, setSpinError] = useState<string | null>(null);
   const [waitingNotice, setWaitingNotice] = useState(false);
 
-  // Sync restored server count when `/rewards` resolves after mount.
+  // Sync restored server count when `/rewards` resolves, AND sync offline preview
+  // attempts if the creator updates `attempts` live while previewing.
   const [adoptedRemaining, setAdoptedRemaining] = useState(initialRemaining);
+  const [adoptedAttempts, setAdoptedAttempts] = useState(attempts);
   if (initialRemaining !== adoptedRemaining) {
     setAdoptedRemaining(initialRemaining);
     if (typeof initialRemaining === "number") setRemaining(initialRemaining);
     else if (initialRemaining === null) setRemaining(attempts);
+  } else if (attempts !== adoptedAttempts) {
+    setAdoptedAttempts(attempts);
+    if (initialRemaining === null) {
+      setRemaining(attempts);
+    }
   }
 
   // Imperative DOM refs for 60fps zero-react-render rAF rotation + pointer clacker tick

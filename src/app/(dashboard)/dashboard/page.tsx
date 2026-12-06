@@ -10,6 +10,8 @@ import {
 } from "@/components/dashboard/dashboard-views";
 import type { WishConfig } from "@/types/wish";
 
+export const dynamic = "force-dynamic";
+
 const DEFAULT_COLORS = {
   primary: "#E91E63",
   secondary: "#F48FB1",

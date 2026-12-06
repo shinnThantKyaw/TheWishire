@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { ensureUser } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { WishConfigSchema, CreateWishSchema } from "@/lib/validators";
+import { notifyWishChange } from "@/lib/wish-sync-server";
 
 /**
  * POST /api/wishes/[id]/publish — flips published true (or back false
@@ -53,6 +54,7 @@ export async function POST(
       where: { id },
       data: { published: false },
     });
+    notifyWishChange(id, "wish", updated.slug);
     return NextResponse.json({ wish: updated });
   }
 
@@ -87,6 +89,8 @@ export async function POST(
     where: { id },
     data: { published: true, publishedAt: wish.publishedAt ?? new Date() },
   });
+
+  notifyWishChange(id, "wish", updated.slug);
 
   return NextResponse.json({ wish: updated });
 }

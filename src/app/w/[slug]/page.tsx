@@ -9,8 +9,11 @@ import { ExperienceOrchestrator } from "@/components/wish/experience-orchestrato
 import { TemplateDemo, DEMO_PREFIX } from "@/components/wish/template-demo";
 import { copy, interpolate } from "@/config/copy";
 import { computeFunFacts } from "@/lib/fun-facts";
+import { buildWishVersion } from "@/lib/wish-sync-server";
 import type { WishConfig } from "@/types/wish";
 import type { Metadata } from "next";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -25,7 +28,10 @@ const getWishBySlug = cache((slug: string) =>
   withDbRetry(() =>
     prisma.wish.findUnique({
       where: { slug },
-      include: { media: { orderBy: { sortOrder: "asc" } } },
+      include: {
+        media: { orderBy: { sortOrder: "asc" } },
+        _count: { select: { rewardProofs: true } },
+      },
     }),
   ),
 );
@@ -129,6 +135,12 @@ export default async function WishPage({ params, searchParams }: Props) {
 
   // Birthdate fun facts (zodiac, birthstone, …) — [] hides the facts screen
   const facts = computeFunFacts(config.content.birthdate);
+  const wishVersion = buildWishVersion({
+    updatedAt: wish.updatedAt,
+    published: wish.published,
+    mediaCount: wish.media.length,
+    rewardCount: wish._count.rewardProofs,
+  });
 
   return (
     <>
@@ -141,6 +153,9 @@ export default async function WishPage({ params, searchParams }: Props) {
         </div>
       )}
       <ExperienceOrchestrator
+        wishId={wish.id}
+        wishSlug={slug}
+        wishVersion={wishVersion}
         stages={stages}
         theme={resolvedTheme}
         senderName={wish.senderName}
