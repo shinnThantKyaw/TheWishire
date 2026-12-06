@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowUpRight,
   Check,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
@@ -44,7 +46,7 @@ const AUTOSAVE_DELAY_MS = 400;
 const SAVING_INDICATOR_DELAY_MS = 300;
 const SAVED_FADE_DELAY_MS = 2000;
 
-type SaveState = "idle" | "saving" | "saved" | "error";
+type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 
 const STEP_MYANMAR_LABELS: Record<StepId, string> = {
   basics: "အခြေခံ အချက်အလက်များ",
@@ -76,8 +78,12 @@ export const WishEditor = ({ id }: { id: string }) => {
   const [step, setStep] = useState<StepId>("basics");
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const saveStateRef = useRef<SaveState>("idle");
-  saveStateRef.current = saveState;
+  const updateSaveState = useCallback((next: SaveState) => {
+    saveStateRef.current = next;
+    setSaveState(next);
+  }, []);
 
+  const [leavingToDashboard, setLeavingToDashboard] = useState(false);
   const [stepValid, setStepValid] = useState(true);
   const [stepIssues, setStepIssues] = useState<StepValidationIssue[]>([]);
   const [pulseIssues, setPulseIssues] = useState(false);
@@ -155,55 +161,54 @@ export const WishEditor = ({ id }: { id: string }) => {
   // ── Persistence ───────────────────────────────────────
   const executeSave = useCallback(async () => {
     if (isSavingRef.current) return;
-    const toSend = pendingPatchRef.current;
-    if (!toSend || Object.keys(toSend).length === 0) return;
-
-    pendingPatchRef.current = null;
     isSavingRef.current = true;
 
     try {
-      const promise = (async () => {
-        const res = await fetch(`/api/wishes/${id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(toSend),
-        });
-        if (!res.ok) throw new Error(`Save failed: ${res.status}`);
-      })();
+      // Drain coalesced edits sequentially if new changes arrive while a save is in flight.
+      while (pendingPatchRef.current && Object.keys(pendingPatchRef.current).length > 0) {
+        const toSend = pendingPatchRef.current;
+        pendingPatchRef.current = null;
 
-      currentSavePromiseRef.current = promise;
-      await promise;
+        try {
+          const promise = (async () => {
+            const res = await fetch(`/api/wishes/${id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(toSend),
+            });
+            if (!res.ok) throw new Error(`Save failed: ${res.status}`);
+          })();
 
-      isSavingRef.current = false;
-      currentSavePromiseRef.current = null;
-
-      // Coalescing: if new edits arrived while in flight, send immediately
-      if (pendingPatchRef.current && Object.keys(pendingPatchRef.current).length > 0) {
-        void executeSave();
-      } else {
-        if (savingIndicatorTimerRef.current) {
-          clearTimeout(savingIndicatorTimerRef.current);
-          savingIndicatorTimerRef.current = null;
+          currentSavePromiseRef.current = promise;
+          await promise;
+          currentSavePromiseRef.current = null;
+        } catch (error) {
+          console.error("Autosave failed:", error);
+          currentSavePromiseRef.current = null;
+          // Re-queue unsent patch so edits are not lost
+          pendingPatchRef.current = { ...toSend, ...(pendingPatchRef.current ?? {}) };
+          if (savingIndicatorTimerRef.current) {
+            clearTimeout(savingIndicatorTimerRef.current);
+            savingIndicatorTimerRef.current = null;
+          }
+          updateSaveState("error");
+          return;
         }
-        setSaveState("saved");
-        if (savedFadeTimerRef.current) clearTimeout(savedFadeTimerRef.current);
-        savedFadeTimerRef.current = setTimeout(() => {
-          setSaveState("idle");
-        }, SAVED_FADE_DELAY_MS);
       }
-    } catch (error) {
-      console.error("Autosave failed:", error);
-      isSavingRef.current = false;
-      currentSavePromiseRef.current = null;
-      // Re-queue unsent patch so edits are not lost
-      pendingPatchRef.current = { ...toSend, ...(pendingPatchRef.current ?? {}) };
+
       if (savingIndicatorTimerRef.current) {
         clearTimeout(savingIndicatorTimerRef.current);
         savingIndicatorTimerRef.current = null;
       }
-      setSaveState("error");
+      updateSaveState("saved");
+      if (savedFadeTimerRef.current) clearTimeout(savedFadeTimerRef.current);
+      savedFadeTimerRef.current = setTimeout(() => {
+        updateSaveState("idle");
+      }, SAVED_FADE_DELAY_MS);
+    } finally {
+      isSavingRef.current = false;
     }
-  }, [id]);
+  }, [id, updateSaveState]);
 
   const scheduleSave = useCallback(() => {
     if (savedFadeTimerRef.current) {
@@ -211,10 +216,14 @@ export const WishEditor = ({ id }: { id: string }) => {
       savedFadeTimerRef.current = null;
     }
 
+    if (saveStateRef.current !== "saving") {
+      updateSaveState("dirty");
+    }
+
     // Delay showing "Saving…" by ~300ms to eliminate status flicker
     if (!savingIndicatorTimerRef.current && saveStateRef.current !== "saving") {
       savingIndicatorTimerRef.current = setTimeout(() => {
-        setSaveState("saving");
+        updateSaveState("saving");
       }, SAVING_INDICATOR_DELAY_MS);
     }
 
@@ -222,7 +231,7 @@ export const WishEditor = ({ id }: { id: string }) => {
     debounceTimerRef.current = setTimeout(() => {
       void executeSave();
     }, AUTOSAVE_DELAY_MS);
-  }, [executeSave]);
+  }, [executeSave, updateSaveState]);
 
   const flush = useCallback(async () => {
     if (debounceTimerRef.current) {
@@ -246,6 +255,7 @@ export const WishEditor = ({ id }: { id: string }) => {
     const toSend = pendingPatchRef.current;
     if (!toSend || Object.keys(toSend).length === 0) return;
     pendingPatchRef.current = null;
+    updateSaveState("saving");
 
     try {
       const res = await fetch(`/api/wishes/${id}`, {
@@ -254,13 +264,14 @@ export const WishEditor = ({ id }: { id: string }) => {
         body: JSON.stringify(toSend),
         keepalive: true,
       });
-      if (res.ok) {
-        setSaveState("saved");
-      }
+      if (!res.ok) throw new Error(`Save failed: ${res.status}`);
+      updateSaveState("saved");
     } catch (error) {
       console.error("Flush failed:", error);
+      pendingPatchRef.current = { ...toSend, ...(pendingPatchRef.current ?? {}) };
+      updateSaveState("error");
     }
-  }, [id]);
+  }, [id, updateSaveState]);
 
   const updateBasics = useCallback(
     (patch: Partial<CreateWishInput>) => {
@@ -452,28 +463,104 @@ export const WishEditor = ({ id }: { id: string }) => {
     }
   };
 
+  const handleManualSave = async () => {
+    if (saveState === "saving") return;
+    if (pendingPatchRef.current && Object.keys(pendingPatchRef.current).length > 0) {
+      await flush();
+    } else if (saveState !== "error") {
+      updateSaveState("saved");
+    }
+  };
+
+  const handleBackToDashboard = async () => {
+    if (leavingToDashboard) return;
+    setLeavingToDashboard(true);
+    startNavigationProgress();
+    await flush();
+    router.push("/dashboard");
+  };
+
   const handlePreview = async () => {
     startNavigationProgress();
     await flush();
     router.push(`/w/${wish.slug ?? ""}?preview=1`);
   };
 
+  const hasUnsavedChanges = saveState === "dirty";
   const saveLabel =
     saveState === "saving"
-      ? t("Saving…", "သိမ်းဆည်းနေသည်…")
-      : saveState === "saved"
-        ? t("Saved", "သိမ်းဆည်းပြီးပါပြီ")
-        : saveState === "error"
-          ? t(
-              "Save failed — retrying on next change",
-              "သိမ်းဆည်းမရပါ — နောက်တစ်ကြိမ် ထပ်ကြိုးစားပါမည်",
-            )
-          : "";
+      ? t("Saving changes…", "ပြောင်းလဲမှုများကို သိမ်းဆည်းနေသည်…")
+      : saveState === "error"
+        ? t(
+            "Save failed — click Save to retry",
+            "သိမ်းဆည်းမရပါ — Save ကိုနှိပ်ပြီး ထပ်ကြိုးစားပါ",
+          )
+        : saveState === "dirty"
+          ? t("Unsaved changes…", "မသိမ်းရသေးသော ပြောင်းလဲမှုများ…")
+          : t("All changes saved", "ပြောင်းလဲမှုအားလုံး သိမ်းဆည်းပြီးပါပြီ");
 
   const progressPct = ((stepIndex + 1) / STEPS.length) * 100;
 
   return (
     <div className="space-y-6 pb-4">
+      {/* ── Top Navigation & Action Bar ──────────────── */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => void handleBackToDashboard()}
+          disabled={leavingToDashboard}
+          className="-ml-2 rounded-full text-muted-foreground hover:text-foreground"
+        >
+          {leavingToDashboard ? (
+            <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />
+          ) : (
+            <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />
+          )}
+          {t("Back to Dashboard", "Dashboard သို့ပြန်မယ်")}
+        </Button>
+
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={saveState === "error" ? "destructive" : hasUnsavedChanges ? "default" : "outline"}
+            onClick={() => void handleManualSave()}
+            disabled={saveState === "saving"}
+            className={cn(
+              "rounded-full",
+              hasUnsavedChanges &&
+                "border-0 bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-xs",
+            )}
+          >
+            {saveState === "saving" ? (
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
+            ) : saveState === "saved" || saveState === "idle" ? (
+              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden />
+            ) : (
+              <Save className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+            )}
+            {saveState === "saving"
+              ? t("Saving…", "သိမ်းနေသည်…")
+              : saveState === "saved"
+                ? t("Saved", "သိမ်းပြီး")
+                : t("Save", "သိမ်းမယ်")}
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={handlePreview}
+            disabled={!wish.slug}
+            className="rounded-full"
+          >
+            <Eye className="mr-1.5 h-4 w-4" />
+            {t("Preview", "အစမ်းကြည့်မယ်")}
+          </Button>
+        </div>
+      </div>
+
       {/* ── Header ─────────────────────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1.5">
@@ -494,37 +581,30 @@ export const WishEditor = ({ id }: { id: string }) => {
                 : t("Draft", "မူကြမ်းအဆင့်")}
             </span>
           </div>
-          {saveLabel && (
-            <p
-              role="status"
-              aria-live="polite"
-              className={cn(
-                "flex items-center gap-1.5 text-xs",
-                saveState === "error"
-                  ? "text-destructive"
-                  : saveState === "saved"
-                    ? "text-green-600 dark:text-green-400"
-                    : "text-muted-foreground",
-              )}
-            >
-              {saveState === "saving" ? (
-                <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
-              ) : saveState === "saved" ? (
-                <Save className="h-3 w-3" aria-hidden />
-              ) : null}
-              {saveLabel}
-            </p>
-          )}
+          <p
+            role="status"
+            aria-live="polite"
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+              saveState === "error"
+                ? "border-destructive/30 bg-destructive/10 text-destructive"
+                : saveState === "saving" || saveState === "dirty"
+                  ? "border-amber-200 bg-amber-50/70 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-300"
+                  : "border-emerald-200/80 bg-emerald-50/70 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-400",
+            )}
+          >
+            {saveState === "saving" ? (
+              <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
+            ) : saveState === "error" ? (
+              <AlertCircle className="h-3 w-3" aria-hidden />
+            ) : saveState === "dirty" ? (
+              <Save className="h-3 w-3" aria-hidden />
+            ) : (
+              <CheckCircle2 className="h-3 w-3" aria-hidden />
+            )}
+            {saveLabel}
+          </p>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={handlePreview}
-          disabled={!wish.slug}
-        >
-          <Eye className="mr-1.5 h-4 w-4" />
-          {t("Preview", "အစမ်းကြည့်မယ်")}
-        </Button>
       </div>
 
       {/* ── Help affordance callout ─────────────────── */}
