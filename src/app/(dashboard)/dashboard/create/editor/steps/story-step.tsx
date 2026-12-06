@@ -95,7 +95,21 @@ export const StoryStep = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
             <Label htmlFor="letter-body">{t("Letter", "စာရေးပါ")}</Label>
-            <FieldHelp title={t("Letter", "စာရေးပါ")}>
+            <FieldHelp
+              title={t("Letter", "စာရေးပါ")}
+              screenshots={[
+                {
+                  src: "/ExampleScreenShots/WishLetter-1.jpg",
+                  label: "Envelope closed",
+                  labelMy: "စာအိတ်ပိတ်ထားချိန်",
+                },
+                {
+                  src: "/ExampleScreenShots/WishLetter-2.jpg",
+                  label: "Letter opened",
+                  labelMy: "စာဖွင့်ဖတ်ချိန်",
+                },
+              ]}
+            >
               {t(
                 "Write the heartfelt words and wishes you want to share — they'll open and read it like a personal letter.",
                 "သင်သူ့ကို ပြောချင်တဲ့စကားလုံးတွေ၊ ဆုတောင်းစကားလေးတွေကို ရေးပါ။ စာတစ်စောင်လိုမျိုး သူက ဖွင့်ဖတ်ပါလိမ့်မယ်။ ပုံထဲမှာကြည့်လို့ပါတယ်။",
@@ -132,7 +146,10 @@ export const StoryStep = ({
           <div>
             <div className="flex items-center gap-1">
               <h3 className="text-sm font-semibold">{t("Poem", "ကဗျာ")}</h3>
-              <FieldHelp title={t("Poem", "ကဗျာ")}>
+              <FieldHelp
+                title={t("Poem", "ကဗျာ")}
+                screenshots={["/ExampleScreenShots/Poem.jpg"]}
+              >
                 {t(
                   "Pick a lovely poem for them to read — it gets its own presentation in the wish.",
                   "သင်သူ့ကို ဖတ်စေချင်တဲ့ကဗျာလေးတစ်ပုဒ်ရွေးပေးလိုက်ပါ။ ပုံထဲမှာလို ပြပေးပါလိမ့်မယ်။",

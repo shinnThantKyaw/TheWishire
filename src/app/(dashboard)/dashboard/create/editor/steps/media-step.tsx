@@ -136,7 +136,21 @@ export const MediaStep = ({ wish, refreshWish }: StepProps) => {
               ? t("Photo limit reached", "ဓာတ်ပုံအရေအတွက်ပြည့်သွားပါပြီ")
               : t("Add photos", "ပုံထည့်မယ်")}
           </Button>
-          <FieldHelp title={t("Add photos", "ပုံထည့်မယ်")}>
+          <FieldHelp
+            title={t("Add photos", "ပုံထည့်မယ်")}
+            screenshots={[
+              {
+                src: "/ExampleScreenShots/photo-gallery-1.jpg",
+                label: "Gallery view 1",
+                labelMy: "ပုံစံ ၁",
+              },
+              {
+                src: "/ExampleScreenShots/Photo-Gallery-1.2.jpg",
+                label: "Gallery view 2",
+                labelMy: "ပုံစံ ၂",
+              },
+            ]}
+          >
             {t(
               "Add your cherished photos — they'll appear like flipping through a real photo album.",
               "သင်တို့ရဲ့ အမှတ်တရဓာတ်ပုံလေးတွေကိုထည့်ပါ။ ဓာတ်ပုံအယ်လ်ဘမ်လေူတစ်ခုကို ဖွင့်ကြည့်နေရသလို မြင်ရပါလိမ့်မယ်။ ပုံထဲမှာကြည့်ပါ။",

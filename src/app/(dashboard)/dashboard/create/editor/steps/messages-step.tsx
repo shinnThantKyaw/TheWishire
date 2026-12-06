@@ -104,7 +104,10 @@ export const MessagesStep = ({
               <Label htmlFor="start-greeting" className="text-xs font-medium">
                 {t("Greeting message (above the cake)", "ကိတ်ရဲ့အထက်မှာ ပြထားမယ် စာသား")}
               </Label>
-              <FieldHelp title={t("Greeting message", "နှုတ်ခွန်းဆက်စကား")}>
+              <FieldHelp
+                title={t("Greeting message", "နှုတ်ခွန်းဆက်စကား")}
+                screenshots={["/ExampleScreenShots/Greeting-Message(Above-the-cake).jpg"]}
+              >
                 {t(
                   "A small message shown above the cake. See the picture.",
                   "ကိတ်ရဲ့အထက်မှာ ပြထားမယ့်စာသေးလေးပါ။ ပုံထဲမှာကြည့်ပါ။",
@@ -139,7 +142,21 @@ export const MessagesStep = ({
           <h3 className="text-sm font-semibold">
             {t("2. Gift Box Screen", "2. Gift Box Screen")}
           </h3>
-          <FieldHelp title={t("Gift Box Screen", "Gift Box Screen")}>
+          <FieldHelp
+            title={t("Gift Box Screen", "Gift Box Screen")}
+            screenshots={[
+              {
+                src: "/ExampleScreenShots/Gift-Box-intro(Before-opening).jpg",
+                label: "Before opening",
+                labelMy: "ဘူးမဖွင့်ခင်",
+              },
+              {
+                src: "/ExampleScreenShots/Heading-Revealed-When-Box-Open.jpg",
+                label: "When box opens",
+                labelMy: "ဘူးဖွင့်ပြီးချိန်",
+              },
+            ]}
+          >
             {t(
               "The playful gift box reveal presented before your chapters unfold.",
               "လက်ဆောင်ပုံးမဖွင့်ခင် နဲ့ ဖွင့်ပြီးတဲ့အခါတွေမှာပြထားမယ့်စာသားလေးတွေပါ။ ပုံထဲမှာကြည့်ပါ။",
@@ -205,7 +222,10 @@ export const MessagesStep = ({
           <h3 className="text-sm font-semibold">
             {t("3. Photo Chapter", "3. Photo Chapter")}
           </h3>
-          <FieldHelp title={t("Photo Chapter", "Photo Chapter")}>
+          <FieldHelp
+            title={t("Photo Chapter", "Photo Chapter")}
+            screenshots={["/ExampleScreenShots/Photo Chapter(At the messages chapter).jpg"]}
+          >
             {t(
               "The title and heartfelt subtitle displayed on your photo album.",
               "Photo Chapter မှာ မြင်ရမယ့် စာသားတွေပါ။ ပုံထဲမှာကြည့်ပါ။",
@@ -271,7 +291,10 @@ export const MessagesStep = ({
           <h3 className="text-sm font-semibold">
             {t("4. Timeline Chapter", "4. Timeline Chapter")}
           </h3>
-          <FieldHelp title={t("Timeline Chapter", "Timeline Chapter")}>
+          <FieldHelp
+            title={t("Timeline Chapter", "Timeline Chapter")}
+            screenshots={["/ExampleScreenShots/Timeline-Chapter-(At the messages chapter).jpg"]}
+          >
             {t(
               "The title and caption introducing your shared memories timeline.",
               "Timeline Chapter( အမှတ်တရနေ့စွဲများ) မှာ မြင်ရမယ့် စာသားလေးတွေပါ။ ပုံထဲမှာကြည့်ပါ။",

@@ -116,7 +116,10 @@ export const TimelineStep = ({
               </span>
             }
           />
-          <FieldHelp title={t("Timeline", "အမှတ်တရနေ့စွဲများ")}>
+          <FieldHelp
+            title={t("Timeline", "အမှတ်တရနေ့စွဲများ")}
+            screenshots={["/ExampleScreenShots/Memory-Timeline.jpg"]}
+          >
             {t(
               "Add dates that hold special memories for you two — the day you first met, trips you took together, and more. The recipient sees them in the Timeline chapter.",
               "သင်တို့နှစ်ယောက်ကြားမှာ အမှတ်တရဖြစ်နေမယ့် နေ့စွဲတွေကို ထည့်ပါ။ သင်တို့ပထမဆုံး စတွေ့တဲ့ရက်၊ ခရီးတူတူထွက်ခဲ့တဲ့ရက် စသဖြင့်။ လက်ခံရရှိသူဟာ ပုံထဲကလို မြင်ရပါလိမ့်မယ်။",

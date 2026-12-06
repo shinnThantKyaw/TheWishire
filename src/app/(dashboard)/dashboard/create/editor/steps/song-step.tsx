@@ -72,7 +72,10 @@ export const SongStep = ({
       <div className="space-y-2">
         <div className="flex items-center gap-1">
           <Label htmlFor="song-url">{t("YouTube URL", "YouTube link")}</Label>
-          <FieldHelp title={t("YouTube URL", "YouTube link")}>
+          <FieldHelp
+            title={t("YouTube URL", "YouTube link")}
+            screenshots={["/ExampleScreenShots/Song.jpg"]}
+          >
             {t(
               "Pick a song that's special to you two and paste its YouTube link — they'll listen to it in the Song chapter.",
               "သင်တို့ကြားမှာ အမှတ်တရဖြစ်စေမယ့် သီချင်းလေးတစ်ပုဒ်ရွေးလိုက်ပါ။ သူရဲ့ YouTube link ကိုထည့်လိုက်ပါ။ Song Chapter မှာနားထောင်လို့ရပါလိမ့်မယ်။ ပုံထဲကလို မြင်ရပါလိမ့်မယ်။",

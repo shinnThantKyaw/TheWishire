@@ -151,7 +151,10 @@ export const BasicsStep = ({
             {t("Wish title", "Wish ခေါင်းစဉ်")}
             <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
           </Label>
-          <FieldHelp title={t("Wish title", "Wish ခေါင်းစဉ်")}>
+          <FieldHelp
+            title={t("Wish title", "Wish ခေါင်းစဉ်")}
+            screenshots={["/ExampleScreenShots/WishTitle.jpg"]}
+          >
             {t(
               "Your wishes are listed on the dashboard under their titles, so they're easy to find and manage.",
               "သင်ဖန်တီးထားတဲ့ wish တွေကို dashboard မှာ သူတို့ရဲ့ခေါင်းစဉ်တွေနဲ့ပြန်ရှာကြည့်လို့ရမှာဖြစ်ပါတယ်။ ပုံထဲမှာကြည့်ပါ။",
@@ -272,7 +275,10 @@ export const BasicsStep = ({
               {t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}
               <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
             </Label>
-            <FieldHelp title={t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}>
+            <FieldHelp
+              title={t("Recipient's name", "လက်ခံမယ့်သူရဲ့ နာမည်")}
+              screenshots={["/ExampleScreenShots/Recepient's Name.jpg"]}
+            >
               {t(
                 "The name of the person receiving this wish — they'll see it when they open it.",
                 "ဒီ Wish ကို လက်ခံရရှိမယ့်သူရဲ့ နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
@@ -294,7 +300,10 @@ export const BasicsStep = ({
               {t("Your name", "သင့်ရဲ့နာမည်")}
               <span className="ml-0.5 text-rose-500" aria-hidden="true">*</span>
             </Label>
-            <FieldHelp title={t("Your name", "သင့်ရဲ့နာမည်")}>
+            <FieldHelp
+              title={t("Your name", "သင့်ရဲ့နာမည်")}
+              screenshots={["/ExampleScreenShots/Creator's Name.jpg"]}
+            >
               {t(
                 "Your name — the recipient will see it when they open the wish.",
                 "သင့်ရဲ့နာမည်ကိုထည့်ပါ။ Wish ကိုဖွင့်ကြည့်တဲ့အခါကျရင် ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
@@ -326,6 +335,7 @@ export const BasicsStep = ({
                 "Recipient's nickname",
                 "လက်ခံမယ့်သူရဲ့ nickname ကိုထည့်ပါ။",
               )}
+              screenshots={["/ExampleScreenShots/Recepient's Nickname.jpg"]}
             >
               {t(
                 "The affectionate nickname you call them — they'll see it when they open the wish.",
@@ -373,6 +383,7 @@ export const BasicsStep = ({
             </Label>
             <FieldHelp
               title={t("Your nickname", "သင့်ရဲ့ nickname ကိုထည့်ပါ")}
+              screenshots={["/ExampleScreenShots/Creator's Nickname.jpg"]}
             >
               {t(
                 "The nickname they call you — it appears inside the wish when they open it.",
@@ -422,6 +433,7 @@ export const BasicsStep = ({
           </Label>
           <FieldHelp
             title={t("Recipient's birth date", "လက်ခံမယ့်သူရဲ့ မွေးနေ့")}
+            screenshots={["/ExampleScreenShots/Fun Facts.jpg"]}
           >
             {t(
               "Optional — used to show fun facts and milestones based on their birth date.",
