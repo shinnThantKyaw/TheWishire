@@ -40,7 +40,6 @@ export interface WishSummary {
   occasion: string;
   recipientName: string;
   senderName: string;
-  templateName: string;
   published: boolean;
   slug: string | null;
   updatedAt: string;
@@ -101,7 +100,6 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
       return (
         wish.title.toLowerCase().includes(q) ||
         wish.recipientName.toLowerCase().includes(q) ||
-        wish.templateName.toLowerCase().includes(q) ||
         (occasion?.name.toLowerCase().includes(q) ?? false) ||
         (occasion?.myanmar?.includes(q) ?? false)
       );
@@ -373,12 +371,6 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
                             style={{ backgroundColor: wish.colors.foreground }}
                           />
                         </div>
-                        <span
-                          className="truncate text-[9px] font-medium tracking-wide opacity-60"
-                          style={{ color: wish.colors.foreground }}
-                        >
-                          {wish.templateName}
-                        </span>
                       </div>
 
                       <div className="flex items-center gap-1.5">
@@ -446,7 +438,9 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
                     <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                       <Clock className="h-3 w-3 shrink-0" aria-hidden />
                       <span>
-                        {t("Updated", "ပြင်ဆင်မှု")} {formatDate(wish.updatedAt, lang)}
+                        {lang === "my"
+                          ? `${formatDate(wish.updatedAt, lang)}တွင် နောက်ဆုံးပြင်ထားသည်`
+                          : `Updated ${formatDate(wish.updatedAt, lang)}`}
                       </span>
                     </div>
 

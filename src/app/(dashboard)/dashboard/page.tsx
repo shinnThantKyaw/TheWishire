@@ -56,7 +56,6 @@ export default async function DashboardPage() {
       occasion: r.occasion,
       recipientName: r.recipientName || "",
       senderName: r.senderName || "",
-      templateName: template?.name ?? "Custom Theme",
       published: r.published,
       slug: r.slug,
       updatedAt: r.updatedAt.toISOString(),
