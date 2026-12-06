@@ -4,9 +4,16 @@ import { useMemo, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { copy } from "@/config/copy";
 import { preloadPhotoUrls } from "@/lib/photo-preload";
-import { useExperienceState } from "@/lib/experience-state";
-import { normalizeFlowMode, POEM_CHAPTER_INDEX } from "@/types/experience";
-import type { ChapterIndex, FlowMode, GateType, StartAction } from "@/types/experience";
+import {
+  useExperienceState,
+  hasGiftChapterContent,
+} from "@/lib/experience-state";
+import {
+  normalizeFlowMode,
+  POEM_CHAPTER_INDEX,
+  GIFT_CHAPTER_INDEX,
+} from "@/types/experience";
+import type { ChapterIndex, FlowMode, GateType, GiftSubScreen, StartAction } from "@/types/experience";
 import type { ThemeConfig } from "@/types/template";
 import type { MergedStage, GiftChapterConfig, CharacterGifConfig, DecorationConfig, WishCustomCopy } from "@/types/wish";
 
@@ -124,17 +131,30 @@ export const ExperienceOrchestrator = ({
   // Normalize legacy flowMode values ("buttons" → "click-through", "tap-to-reveal" → "interactive")
   const normalizedFlowMode = normalizeFlowMode(flowMode);
 
-  // No poem picked → the poem chapter doesn't exist for this run: nav,
-  // progress, and render modes all skip it instead of showing an empty state.
+  // No poem picked → skip poem chapter. No main gift AND no bonus gifts → skip gift chapter.
   const skippedChapters = useMemo<ChapterIndex[]>(() => {
+    const list: ChapterIndex[] = [];
     const hasPoem = stages.some((s) => s.type === "poem" && !!s.content.poem);
-    return hasPoem ? [] : [POEM_CHAPTER_INDEX];
-  }, [stages]);
+    if (!hasPoem) list.push(POEM_CHAPTER_INDEX);
+    if (!hasGiftChapterContent(giftConfig)) list.push(GIFT_CHAPTER_INDEX);
+    return list;
+  }, [stages, giftConfig]);
+
+  // Creator chose "No main gift" (with bonus gifts) → skip the main-gift sub-screen.
+  const skippedGiftSubScreens = useMemo<GiftSubScreen[]>(
+    () => (giftConfig?.noMainGift ? ["main-gift"] : []),
+    [giftConfig?.noMainGift],
+  );
 
   // Fun facts now live on the final closing page (after all six chapters).
   const hiddenPhases = useMemo(() => ["facts"] as const, []);
 
-  const { state, actions } = useExperienceState(normalizedFlowMode, skippedChapters, hiddenPhases);
+  const { state, actions } = useExperienceState(
+    normalizedFlowMode,
+    skippedChapters,
+    hiddenPhases,
+    skippedGiftSubScreens,
+  );
   const primaryColor = theme.colors.primary;
 
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);

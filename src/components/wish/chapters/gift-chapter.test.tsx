@@ -56,6 +56,26 @@ describe("MainGiftReveal bonus teaser", () => {
     expect(screen.queryByRole("button", { name: "သဘောမကျဘူး" })).toBeNull();
     expect(screen.getByRole("button", { name: /ဆက်သွားမယ်/ })).toBeDefined();
   });
+
+  it("does not render any gift photo or /Gift.jpg fallback when no photo is added", () => {
+    const { container } = renderMainGift();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("renders the uploaded gift photo when mainGiftPhotoIds has a photo", () => {
+    const { container } = render(
+      <GiftChapter
+        giftSubScreen="main-gift"
+        recipientName="ဂျူလီယာ"
+        senderName="ကိုသျှား"
+        config={{ mainGiftPhotoIds: ["https://cdn.example.com/gift.jpg"] }}
+        onNextSubScreen={() => {}}
+      />,
+    );
+    const img = container.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute("src")).toBe("https://cdn.example.com/gift.jpg");
+  });
 });
 
 describe("GiftGate challenge instruction", () => {

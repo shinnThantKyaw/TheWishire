@@ -1175,7 +1175,7 @@ const MainGiftReveal = ({
   const rn = recipientNickname?.trim() || recipientName?.trim() || "ချစ်ရသူ";
   const sn = senderNickname?.trim() || senderName?.trim() || "ကိုကို";
 
-  const giftPhoto = config?.mainGiftPhotoIds?.[0] ?? "/Gift.jpg";
+  const giftPhoto = config?.mainGiftPhotoIds?.[0];
   const defaultGiftMessage = `${rn} သဘောကျမယ်လိုမျှော်လင့်ပါတယ်။`;
   const message =
     config?.mainGiftMessage !== undefined
@@ -1401,165 +1401,167 @@ const MainGiftReveal = ({
         {interpolate(copy.chapters.gift.mainGiftHeading, { recipientNickname })}
       </motion.h3>
 
-      {/* Gift photo with decorative frame */}
-      <motion.div
-        className="relative mb-4 mt-6"
-        initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.8, rotate: prefersReducedMotion ? 0 : -3 }}
-        animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ delay: 0.4, type: "spring", stiffness: 100, damping: 12 }}
-      >
-        {/* Pulsing outer glow */}
+      {/* Gift photo with decorative frame — only rendered when a photo was added */}
+      {giftPhoto && (
         <motion.div
-          className="absolute -inset-6 rounded-3xl blur-2xl"
-          style={{
-            background: `linear-gradient(135deg, ${primaryColor}50, ${primaryColor}30, ${primaryColor}40)`,
-          }}
-          animate={
-            prefersReducedMotion
-              ? { opacity: 0.5 }
-              : {
-                  opacity: [0.4, 0.7, 0.4],
-                  scale: [1, 1.08, 1],
-                }
-          }
-          transition={{
-            duration: 2.5,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        />
-
-        {/* Decorative corner accents */}
-        <motion.div
-          className="absolute -left-2 -top-2 h-8 w-8 border-l-2 border-t-2 rounded-tl-lg"
-          style={{ borderColor: primaryColor }}
-          initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : -10 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ delay: 0.6 }}
-        />
-        <motion.div
-          className="absolute -right-2 -top-2 h-8 w-8 border-r-2 border-t-2 rounded-tr-lg"
-          style={{ borderColor: primaryColor }}
-          initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : -10 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ delay: 0.7 }}
-        />
-        <motion.div
-          className="absolute -bottom-2 -left-2 h-8 w-8 border-b-2 border-l-2 rounded-bl-lg"
-          style={{ borderColor: primaryColor }}
-          initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : 10 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ delay: 0.8 }}
-        />
-        <motion.div
-          className="absolute -bottom-2 -right-2 h-8 w-8 border-b-2 border-r-2 rounded-br-lg"
-          style={{ borderColor: primaryColor }}
-          initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : 10 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ delay: 0.9 }}
-        />
-
-        {/* Photo container - responsive */}
-        <div
-          className="relative overflow-hidden rounded-2xl"
-          style={{
-            width: "min(260px, 70vw)",
-            height: "min(260px, 70vw)",
-            border: `3px solid ${primaryColor}50`,
-            boxShadow: `0 12px 40px ${primaryColor}30, 0 4px 12px ${primaryColor}20, inset 0 0 20px ${primaryColor}10`,
-          }}
+          className="relative mb-4 mt-6"
+          initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 0.8, rotate: prefersReducedMotion ? 0 : -3 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ delay: 0.4, type: "spring", stiffness: 100, damping: 12 }}
         >
-          <img
-            src={giftPhoto}
-            alt={copy.chapters.gift.giftPhotoAlt}
-            className="h-full w-full object-cover"
+          {/* Pulsing outer glow */}
+          <motion.div
+            className="absolute -inset-6 rounded-3xl blur-2xl"
             style={{
-              filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.15))",
+              background: `linear-gradient(135deg, ${primaryColor}50, ${primaryColor}30, ${primaryColor}40)`,
             }}
-            loading="lazy"
-            width={260}
-            height={260}
+            animate={
+              prefersReducedMotion
+                ? { opacity: 0.5 }
+                : {
+                    opacity: [0.4, 0.7, 0.4],
+                    scale: [1, 1.08, 1],
+                  }
+            }
+            transition={{
+              duration: 2.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
           />
 
-          {/* Shine sweep animation */}
-          {!prefersReducedMotion && (
-            <motion.div
-              className="absolute inset-0"
+          {/* Decorative corner accents */}
+          <motion.div
+            className="absolute -left-2 -top-2 h-8 w-8 border-l-2 border-t-2 rounded-tl-lg"
+            style={{ borderColor: primaryColor }}
+            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : -10 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ delay: 0.6 }}
+          />
+          <motion.div
+            className="absolute -right-2 -top-2 h-8 w-8 border-r-2 border-t-2 rounded-tr-lg"
+            style={{ borderColor: primaryColor }}
+            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : -10 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ delay: 0.7 }}
+          />
+          <motion.div
+            className="absolute -bottom-2 -left-2 h-8 w-8 border-b-2 border-l-2 rounded-bl-lg"
+            style={{ borderColor: primaryColor }}
+            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : -10, y: prefersReducedMotion ? 0 : 10 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ delay: 0.8 }}
+          />
+          <motion.div
+            className="absolute -bottom-2 -right-2 h-8 w-8 border-b-2 border-r-2 rounded-br-lg"
+            style={{ borderColor: primaryColor }}
+            initial={{ opacity: 0, x: prefersReducedMotion ? 0 : 10, y: prefersReducedMotion ? 0 : 10 }}
+            animate={{ opacity: 1, x: 0, y: 0 }}
+            transition={{ delay: 0.9 }}
+          />
+
+          {/* Photo container - responsive */}
+          <div
+            className="relative overflow-hidden rounded-2xl"
+            style={{
+              width: "min(260px, 70vw)",
+              height: "min(260px, 70vw)",
+              border: `3px solid ${primaryColor}50`,
+              boxShadow: `0 12px 40px ${primaryColor}30, 0 4px 12px ${primaryColor}20, inset 0 0 20px ${primaryColor}10`,
+            }}
+          >
+            <img
+              src={giftPhoto}
+              alt={copy.chapters.gift.giftPhotoAlt}
+              className="h-full w-full object-cover"
               style={{
-                background:
-                  "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%)",
+                filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.15))",
               }}
-              initial={{ x: "-100%" }}
-              animate={{ x: "200%" }}
-              transition={{
-                duration: 1.2,
-                delay: 0.8,
-                repeat: Infinity,
-                repeatDelay: 3,
-                ease: "easeInOut",
-              }}
+              loading="lazy"
+              width={260}
+              height={260}
             />
-          )}
 
-          {/* Enhanced sparkle overlay */}
-          {!prefersReducedMotion && (
-            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-              {[...Array(10)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  className="absolute rounded-full"
-                  style={{
-                    left: `${15 + ((i * 10) % 70)}%`,
-                    top: `${15 + ((i * 13) % 70)}%`,
-                    width: i % 3 === 0 ? 3 : 2,
-                    height: i % 3 === 0 ? 3 : 2,
-                    background: i % 4 === 0 ? "#FFD700" : "#FFFFFF",
-                    boxShadow: i % 4 === 0 ? "0 0 4px #FFD700" : "0 0 4px #FFFFFF",
-                  }}
-                  animate={{
-                    opacity: [0, 1, 0],
-                    scale: [0.5, 1.4, 0.5],
-                  }}
-                  transition={{
-                    duration: 1.2 + (i % 3) * 0.3,
-                    delay: i * 0.2,
-                    repeat: Infinity,
-                    repeatDelay: 0.5,
-                  }}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+            {/* Shine sweep animation */}
+            {!prefersReducedMotion && (
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%)",
+                }}
+                initial={{ x: "-100%" }}
+                animate={{ x: "200%" }}
+                transition={{
+                  duration: 1.2,
+                  delay: 0.8,
+                  repeat: Infinity,
+                  repeatDelay: 3,
+                  ease: "easeInOut",
+                }}
+              />
+            )}
 
-        {/* Ribbon on frame — pulsing */}
-        <motion.div
-          className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold text-white"
-          style={{
-            background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
-            boxShadow: `0 4px 12px ${primaryColor}40`,
-          }}
-          initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -10, scale: prefersReducedMotion ? 1 : 0.8 }}
-          animate={{
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            boxShadow: prefersReducedMotion
-              ? `0 4px 12px ${primaryColor}40`
-              : [
-                  `0 4px 12px ${primaryColor}40`,
-                  `0 6px 20px ${primaryColor}70`,
-                  `0 4px 12px ${primaryColor}40`,
-                ],
-          }}
-          transition={{
-            delay: 1,
-            boxShadow: { duration: 2, repeat: Infinity, ease: "easeInOut" },
-          }}
-        >
-          {interpolate(copy.chapters.gift.justForYou, { recipientNickname })}
+            {/* Enhanced sparkle overlay */}
+            {!prefersReducedMotion && (
+              <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                {[...Array(10)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute rounded-full"
+                    style={{
+                      left: `${15 + ((i * 10) % 70)}%`,
+                      top: `${15 + ((i * 13) % 70)}%`,
+                      width: i % 3 === 0 ? 3 : 2,
+                      height: i % 3 === 0 ? 3 : 2,
+                      background: i % 4 === 0 ? "#FFD700" : "#FFFFFF",
+                      boxShadow: i % 4 === 0 ? "0 0 4px #FFD700" : "0 0 4px #FFFFFF",
+                    }}
+                    animate={{
+                      opacity: [0, 1, 0],
+                      scale: [0.5, 1.4, 0.5],
+                    }}
+                    transition={{
+                      duration: 1.2 + (i % 3) * 0.3,
+                      delay: i * 0.2,
+                      repeat: Infinity,
+                      repeatDelay: 0.5,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Ribbon on frame — pulsing */}
+          <motion.div
+            className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-bold text-white"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
+              boxShadow: `0 4px 12px ${primaryColor}40`,
+            }}
+            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : -10, scale: prefersReducedMotion ? 1 : 0.8 }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              boxShadow: prefersReducedMotion
+                ? `0 4px 12px ${primaryColor}40`
+                : [
+                    `0 4px 12px ${primaryColor}40`,
+                    `0 6px 20px ${primaryColor}70`,
+                    `0 4px 12px ${primaryColor}40`,
+                  ],
+            }}
+            transition={{
+              delay: 1,
+              boxShadow: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+            }}
+          >
+            {interpolate(copy.chapters.gift.justForYou, { recipientNickname })}
+          </motion.div>
         </motion.div>
-      </motion.div>
+      )}
 
       {/* Message */}
       {message && (

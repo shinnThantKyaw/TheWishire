@@ -217,6 +217,7 @@ export const GiftChallengeConfigSchema = z.discriminatedUnion("type", [
 
 /** Gift & rewards chapter config (GiftChapterConfig in src/types/wish.ts). */
 export const GiftChapterConfigSchema = z.object({
+  noMainGift: z.boolean().optional(),
   gateAction: StartActionSchema.optional(),
   challenge: GiftChallengeConfigSchema.optional(),
   mainGiftMessage: z.string().optional(),
@@ -262,19 +263,32 @@ export const WishSettingsSchema = z.object({
     .optional(),
 });
 
-export const WishConfigSchema = z.object({
-  stages: z.array(
-    z.object({
-      type: z.string(),
-      enabled: z.boolean(),
-      config: z.record(z.string(), z.unknown()),
-    })
-  ),
-  content: WishContentSchema,
-  settings: WishSettingsSchema,
-  recipientNickname: z.string().optional(),
-  senderNickname: z.string().optional(),
-});
+export const WishConfigSchema = z
+  .object({
+    stages: z.array(
+      z.object({
+        type: z.string(),
+        enabled: z.boolean(),
+        config: z.record(z.string(), z.unknown()),
+      }),
+    ),
+    content: WishContentSchema,
+    settings: WishSettingsSchema,
+    recipientNickname: z.string().optional(),
+    senderNickname: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.settings.enableGiftBox !== false) {
+      const gift = data.settings.giftChapter;
+      if (!gift?.noMainGift && (gift?.mainGiftPhotoIds?.length ?? 0) === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["settings", "giftChapter", "mainGiftPhotoIds"],
+          message: "Gift photo is required unless 'No main gift' is selected",
+        });
+      }
+    }
+  });
 
 // ──────────────────────────────────────────────
 // Wish Creation Schema

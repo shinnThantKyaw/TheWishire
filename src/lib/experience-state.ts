@@ -5,7 +5,19 @@ import type {
   GiftSubScreen,
   FlowMode,
 } from "@/types/experience";
+import type { GiftChapterConfig } from "@/types/wish";
 import { getNextPhase, getPrevPhase, TOTAL_CHAPTERS, GIFT_CHAPTER_INDEX } from "@/types/experience";
+
+/** True when the creator configured at least one bonus mini-game (spin wheel or gift boxes). */
+export const hasExplicitBonusGifts = (giftConfig?: GiftChapterConfig): boolean =>
+  Boolean(
+    giftConfig?.miniGame ||
+      (giftConfig?.giftBoxPicking && giftConfig.giftBoxPicking.boxes.length > 0),
+  );
+
+/** True when the gift chapter has content to show (main gift or explicit bonus gifts). */
+export const hasGiftChapterContent = (giftConfig?: GiftChapterConfig): boolean =>
+  !giftConfig?.noMainGift || hasExplicitBonusGifts(giftConfig);
 
 /** Next chapter index strictly after `from`, ignoring skipped chapters. */
 export const nextActiveChapter = (
@@ -85,14 +97,24 @@ const GIFT_SUB_ORDER: GiftSubScreen[] = [
   "reward-result",
 ];
 
-const getNextGiftSubScreen = (current: GiftSubScreen): GiftSubScreen | null => {
-  const index = GIFT_SUB_ORDER.indexOf(current);
-  return index < GIFT_SUB_ORDER.length - 1 ? GIFT_SUB_ORDER[index + 1] : null;
+const getActiveGiftSubOrder = (skipped: readonly GiftSubScreen[] = []): GiftSubScreen[] =>
+  GIFT_SUB_ORDER.filter((s) => !skipped.includes(s));
+
+const getNextGiftSubScreen = (
+  current: GiftSubScreen,
+  skipped: readonly GiftSubScreen[] = [],
+): GiftSubScreen | null => {
+  const order = getActiveGiftSubOrder(skipped);
+  const index = order.indexOf(current);
+  if (index === -1) return null;
+  return index < order.length - 1 ? order[index + 1] : null;
 };
 
-/** True when the gift chapter has no next sub-screen (last = reward-result). */
-export const isFinalGiftSubScreen = (current: GiftSubScreen): boolean =>
-  getNextGiftSubScreen(current) === null;
+/** True when the gift chapter has no next active sub-screen (last = reward-result). */
+export const isFinalGiftSubScreen = (
+  current: GiftSubScreen,
+  skipped: readonly GiftSubScreen[] = [],
+): boolean => getNextGiftSubScreen(current, skipped) === null;
 
 // ─── Progress Calculation ──────────────────────────────
 
@@ -113,6 +135,7 @@ const calculateProgress = (
   chapterIndex: ChapterIndex,
   giftSubScreen: GiftSubScreen,
   skipped: readonly ChapterIndex[] = [],
+  skippedGiftSubScreens: readonly GiftSubScreen[] = [],
 ): number => {
   // Closing = finished
   if (phase === "closing") {
@@ -136,8 +159,10 @@ const calculateProgress = (
 
   // Gift chapter has sub-progress
   if (chapterIndex === GIFT_CHAPTER_INDEX) {
-    const giftIndex = GIFT_SUB_ORDER.indexOf(giftSubScreen);
-    const giftFraction = giftIndex / (GIFT_SUB_ORDER.length - 1);
+    const order = getActiveGiftSubOrder(skippedGiftSubScreens);
+    const giftIndex = order.indexOf(giftSubScreen);
+    const giftFraction =
+      order.length > 1 ? Math.max(0, giftIndex) / (order.length - 1) : 1;
     return chapterBase + giftFraction * slice;
   }
 
@@ -164,10 +189,16 @@ export const useExperienceState = (
   /** Phases with nothing to show this run (e.g. fun-facts without a
    *  birthdate) — next/back step over them like they don't exist. */
   hiddenPhases: readonly ExperiencePhase[] = [],
+  /** Gift chapter sub-screens to skip (e.g. "main-gift" when noMainGift is true). */
+  skippedGiftSubScreens: readonly GiftSubScreen[] = [],
 ) => {
+  const firstGiftSubScreen = useMemo<GiftSubScreen>(
+    () => getActiveGiftSubOrder(skippedGiftSubScreens)[0] ?? "challenge",
+    [skippedGiftSubScreens],
+  );
   const [phase, setPhase] = useState<ExperiencePhase>("introduction");
   const [chapterIndex, setChapterIndex] = useState<ChapterIndex>(0);
-  const [giftSubScreen, setGiftSubScreen] = useState<GiftSubScreen>("challenge");
+  const [giftSubScreen, setGiftSubScreen] = useState<GiftSubScreen>(firstGiftSubScreen);
 
   const next = useCallback(() => {
     if (phase === "chapters") {
@@ -175,7 +206,7 @@ export const useExperienceState = (
       const nextIdx = nextActiveChapter(chapterIndex, skippedChapters);
       if (nextIdx !== null) {
         setChapterIndex(nextIdx);
-        setGiftSubScreen("challenge"); // Reset gift sub-screen for new chapter
+        setGiftSubScreen(firstGiftSubScreen); // Reset gift sub-screen for new chapter
       } else {
         // Last chapter done → closing
         setPhase("closing");
@@ -191,7 +222,7 @@ export const useExperienceState = (
         setPhase(nextPhase);
       }
     }
-  }, [phase, chapterIndex, skippedChapters, hiddenPhases]);
+  }, [phase, chapterIndex, skippedChapters, hiddenPhases, firstGiftSubScreen]);
 
   const back = useCallback(() => {
     if (phase === "chapters") {
@@ -210,9 +241,12 @@ export const useExperienceState = (
       }
       if (prevPhase && !hiddenPhases.includes(prevPhase)) {
         setPhase(prevPhase);
-        // If going back to chapters, reset to last chapter
+        // If going back to chapters, reset to last active chapter
         if (prevPhase === "chapters") {
-          setChapterIndex(GIFT_CHAPTER_INDEX);
+          const lastIdx = !skippedChapters.includes(GIFT_CHAPTER_INDEX)
+            ? GIFT_CHAPTER_INDEX
+            : (prevActiveChapter(GIFT_CHAPTER_INDEX, skippedChapters) ?? 0);
+          setChapterIndex(lastIdx);
         }
       }
     }
@@ -222,11 +256,14 @@ export const useExperienceState = (
     setPhase(target);
   }, []);
 
-  const goToChapter = useCallback((index: ChapterIndex) => {
-    setPhase("chapters");
-    setChapterIndex(index);
-    setGiftSubScreen("challenge");
-  }, []);
+  const goToChapter = useCallback(
+    (index: ChapterIndex) => {
+      setPhase("chapters");
+      setChapterIndex(index);
+      setGiftSubScreen(firstGiftSubScreen);
+    },
+    [firstGiftSubScreen],
+  );
 
   const observeChapter = useCallback((index: ChapterIndex) => {
     setPhase("chapters");
@@ -234,20 +271,20 @@ export const useExperienceState = (
   }, []);
 
   const nextGiftSubScreen = useCallback(() => {
-    const nextSub = getNextGiftSubScreen(giftSubScreen);
+    const nextSub = getNextGiftSubScreen(giftSubScreen, skippedGiftSubScreens);
     if (nextSub) {
       setGiftSubScreen(nextSub);
     } else {
       // Gift chapter complete → advance to next chapter or closing
       next();
     }
-  }, [giftSubScreen, next]);
+  }, [giftSubScreen, skippedGiftSubScreens, next]);
 
   const restart = useCallback(() => {
     setPhase("introduction");
     setChapterIndex(0);
-    setGiftSubScreen("challenge");
-  }, []);
+    setGiftSubScreen(firstGiftSubScreen);
+  }, [firstGiftSubScreen]);
 
   const state: ExperienceState = useMemo(
     () => ({
@@ -257,11 +294,25 @@ export const useExperienceState = (
       flowMode,
       canGoBack:
         phase !== "introduction" &&
-        !(phase === "chapters" && chapterIndex === 0 && giftSubScreen === "challenge"),
+        !(phase === "chapters" && chapterIndex === 0 && giftSubScreen === firstGiftSubScreen),
       canGoForward: phase !== "closing",
-      progress: calculateProgress(phase, chapterIndex, giftSubScreen, skippedChapters),
+      progress: calculateProgress(
+        phase,
+        chapterIndex,
+        giftSubScreen,
+        skippedChapters,
+        skippedGiftSubScreens,
+      ),
     }),
-    [phase, chapterIndex, giftSubScreen, flowMode, skippedChapters],
+    [
+      phase,
+      chapterIndex,
+      giftSubScreen,
+      flowMode,
+      skippedChapters,
+      skippedGiftSubScreens,
+      firstGiftSubScreen,
+    ],
   );
 
   const actions: ExperienceActions = useMemo(

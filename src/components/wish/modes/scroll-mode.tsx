@@ -11,6 +11,7 @@ import { SongChapter } from "../chapters/song-chapter";
 import { TimelineChapter } from "../chapters/timeline-chapter";
 import { GiftChapter } from "../chapters/gift-chapter";
 import { SCROLL_SECTIONS } from "./scroll-sections";
+import { hasGiftChapterContent } from "@/lib/experience-state";
 
 interface ScrollModeProps {
   stages: MergedStage[];
@@ -135,9 +136,12 @@ export const ScrollMode = ({
     }
   };
 
-  // No poem picked → drop the poem section entirely (no empty placeholder).
+  // No poem / no gift content → drop that section entirely (no empty placeholder).
+  const hasGift = hasGiftChapterContent(giftConfig);
   const visibleSections = SCROLL_SECTIONS.filter(
-    (section) => section.id !== "poem" || Boolean(poemStage?.content.poem),
+    (section) =>
+      (section.id !== "poem" || Boolean(poemStage?.content.poem)) &&
+      (section.id !== "gift" || hasGift),
   );
 
   return (

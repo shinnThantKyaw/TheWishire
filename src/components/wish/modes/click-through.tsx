@@ -4,6 +4,7 @@ import { useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import type { ChapterIndex, GiftSubScreen } from "@/types/experience";
 import { CHAPTER_NAMES, TOTAL_CHAPTERS, GIFT_CHAPTER_INDEX, POEM_CHAPTER_INDEX } from "@/types/experience";
+import { hasGiftChapterContent, nextActiveChapter } from "@/lib/experience-state";
 import { LetterChapter } from "../chapters/letter-chapter";
 import { PhotosChapter } from "../chapters/photos-chapter";
 import { PoemChapter } from "../chapters/poem-chapter";
@@ -54,8 +55,24 @@ export const ClickThrough = ({
   onBack,
   onNextGiftSubScreen,
 }: ClickThroughProps) => {
+  const findStage = (type: string) => stages.find((s) => s.type === type);
+  const letterStage = findStage("letter");
+  const photosStage = findStage("photos");
+  const poemStage = findStage("poem");
+  const songStage = findStage("song");
+  const timelineStage = findStage("timeline");
+
+  const chapterNames = Object.values(CHAPTER_NAMES);
+  // No poem picked → no poem dot and no poem chapter render.
+  const hasPoem = Boolean(poemStage?.content.poem);
+  // No main gift & no bonus gifts → no gift dot and no gift chapter render.
+  const hasGift = hasGiftChapterContent(giftConfig);
+  const skippedChapters: ChapterIndex[] = [
+    ...(!hasPoem ? [POEM_CHAPTER_INDEX as ChapterIndex] : []),
+    ...(!hasGift ? [GIFT_CHAPTER_INDEX as ChapterIndex] : []),
+  ];
   const isFirstChapter = chapterIndex === 0;
-  const isLastChapter = chapterIndex === GIFT_CHAPTER_INDEX;
+  const isLastChapter = nextActiveChapter(chapterIndex, skippedChapters) === null;
 
   // Keyboard navigation
   const handleKeyDown = useCallback(
@@ -71,24 +88,13 @@ export const ClickThrough = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
-  // Find stage content by type
-  const findStage = (type: string) => stages.find((s) => s.type === type);
-  const letterStage = findStage("letter");
-  const photosStage = findStage("photos");
-  const poemStage = findStage("poem");
-  const songStage = findStage("song");
-  const timelineStage = findStage("timeline");
-
-  const chapterNames = Object.values(CHAPTER_NAMES);
-  // No poem picked → no poem dot and no poem chapter render.
-  const hasPoem = Boolean(poemStage?.content.poem);
-
   return (
     <div className="flex min-h-screen flex-col">
       {/* ── Progress Dots ────────────────────────── */}
       <div className="fixed left-0 right-0 top-6 z-50 flex justify-center gap-2">
         {chapterNames.map((_, index) => {
           if (index === POEM_CHAPTER_INDEX && !hasPoem) return null;
+          if (index === GIFT_CHAPTER_INDEX && !hasGift) return null;
           const isActive = index === chapterIndex;
           const isPast = index < chapterIndex;
 

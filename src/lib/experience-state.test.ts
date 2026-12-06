@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import { useExperienceState } from "./experience-state";
+import {
+  useExperienceState,
+  hasGiftChapterContent,
+} from "./experience-state";
 
 describe("useExperienceState.observeChapter", () => {
   it("sets chapterIndex without resetting giftSubScreen", () => {
@@ -83,5 +86,40 @@ describe("useExperienceState skipped chapters (poem-less wishes)", () => {
     act(() => result.current.actions.next());
     expect(result.current.state.phase).toBe("closing");
     expect(result.current.state.progress).toBe(1);
+  });
+});
+
+describe("useExperienceState noMainGift / gift sub-screen skipping", () => {
+  it("skips main-gift and goes directly from challenge to bonus-intro", () => {
+    const { result } = renderHook(() =>
+      useExperienceState("click-through", [], ["facts"], ["main-gift"]),
+    );
+
+    act(() => result.current.actions.goToChapter(5));
+    expect(result.current.state.giftSubScreen).toBe("challenge");
+
+    act(() => result.current.actions.nextGiftSubScreen());
+    expect(result.current.state.giftSubScreen).toBe("bonus-intro");
+
+    act(() => result.current.actions.nextGiftSubScreen());
+    expect(result.current.state.giftSubScreen).toBe("mini-game");
+
+    act(() => result.current.actions.nextGiftSubScreen());
+    expect(result.current.state.giftSubScreen).toBe("reward-result");
+  });
+
+  it("reports hasGiftChapterContent false only when noMainGift is true and no bonus gifts exist", () => {
+    expect(hasGiftChapterContent(undefined)).toBe(true);
+    expect(hasGiftChapterContent({ noMainGift: true })).toBe(false);
+    expect(
+      hasGiftChapterContent({
+        noMainGift: true,
+        miniGame: {
+          type: "spin-wheel",
+          attempts: 1,
+          items: [{ id: "1", label: "Prize", emoji: "🎁", description: "", probability: 100 }],
+        },
+      }),
+    ).toBe(true);
   });
 });

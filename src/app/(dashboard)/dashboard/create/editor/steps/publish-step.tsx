@@ -24,12 +24,18 @@ import type { StepProps } from "../types";
  * full server-side validation, flips the status, then reveals the share
  * card: link + copy + QR.
  */
-export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) => {
+export const PublishStep = ({ wish, config, onValidityChange, refreshWish }: StepProps) => {
   const t = useBuilderText();
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [qrDesign, setQrDesign] = useState<QrDesignId>(DEFAULT_QR_DESIGN);
+
+  const giftCfg = config.settings.giftChapter;
+  const missingMainGiftPhoto =
+    config.settings.enableGiftBox !== false &&
+    !giftCfg?.noMainGift &&
+    (giftCfg?.mainGiftPhotoIds?.length ?? 0) === 0;
 
   const shareUrl =
     typeof window !== "undefined" && wish.slug
@@ -167,26 +173,42 @@ export const PublishStep = ({ wish, onValidityChange, refreshWish }: StepProps) 
 
       {/* ── Publish ─────────────────────────────────── */}
       {!wish.published ? (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-          <div>
-            <h3 className="text-sm font-semibold">
-              {t("Publish", "မျှဝေမယ်")}
-            </h3>
-            <p className="text-xs text-muted-foreground">
+        <section className="space-y-3 rounded-lg border p-4">
+          {missingMainGiftPhoto && (
+            <div
+              role="alert"
+              className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+            >
               {t(
-                "Ready to share the surprise? Publish now to generate a shareable link and personalized QR code.",
-                "အားလုံးစိတ်တိုင်းကျပြီဆိုရင် သင်ချစ်ရသူဆီကိုမျှဝေလိုက်ပါ။",
+                "A gift photo is required before publishing. Go back to the Gift step to add a photo, or select \"No main gift\".",
+                "မျှဝေခြင်းမပြုမီ လက်ဆောင်ပုံ ထည့်ပေးရန်လိုပါသည်။ Gift အဆင့်သို့ ပြန်သွားပြီး လက်ဆောင်ပုံ ၁ ပုံထည့်ပါ (သို့မဟုတ်) \"အဓိကလက်ဆောင်မပါပါ\" ကို ရွေးချယ်ပါ။",
               )}
-            </p>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold">
+                {t("Publish", "မျှဝေမယ်")}
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {t(
+                  "Ready to share the surprise? Publish now to generate a shareable link and personalized QR code.",
+                  "အားလုံးစိတ်တိုင်းကျပြီဆိုရင် သင်ချစ်ရသူဆီကိုမျှဝေလိုက်ပါ။",
+                )}
+              </p>
+            </div>
+            <Button
+              onClick={() => void handlePublish()}
+              disabled={publishing || missingMainGiftPhoto}
+            >
+              {publishing ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              ) : (
+                <Rocket className="mr-1.5 h-4 w-4" />
+              )}
+              {t("Publish wish", "မျှဝေမယ်")}
+            </Button>
           </div>
-          <Button onClick={() => void handlePublish()} disabled={publishing}>
-            {publishing ? (
-              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-            ) : (
-              <Rocket className="mr-1.5 h-4 w-4" />
-            )}
-            {t("Publish wish", "မျှဝေမယ်")}
-          </Button>
         </section>
       ) : (
         <section className="space-y-4 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900/50 dark:bg-green-950/30">

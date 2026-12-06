@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { copy } from "@/config/copy";
 import type { MergedStage, GiftChapterConfig, WishCustomCopy } from "@/types/wish";
 import type { ChapterIndex, GiftSubScreen } from "@/types/experience";
-import { POEM_CHAPTER_INDEX } from "@/types/experience";
+import { POEM_CHAPTER_INDEX, GIFT_CHAPTER_INDEX } from "@/types/experience";
 import { LetterChapter } from "../chapters/letter-chapter";
 import { PhotosChapter } from "../chapters/photos-chapter";
 import { PoemChapter } from "../chapters/poem-chapter";
@@ -19,7 +19,10 @@ import {
   interactiveReducer,
   allOpened,
 } from "@/lib/interactive-state";
-import { isFinalGiftSubScreen } from "@/lib/experience-state";
+import {
+  hasGiftChapterContent,
+  isFinalGiftSubScreen,
+} from "@/lib/experience-state";
 
 interface InteractiveModeProps {
   stages: MergedStage[];
@@ -61,17 +64,20 @@ export const InteractiveMode = ({
   observeChapter,
   onComplete,
 }: InteractiveModeProps) => {
-  // No poem picked → the poem material doesn't exist on the grid, and its
-  // opened slot starts true so allOpened() never waits on a hidden chapter.
+  // No poem picked (or no gift content) → omit its material card on the grid,
+  // and mark its opened slot true so allOpened() never waits on a hidden chapter.
   const hasPoemAtMount = stages.some((s) => s.type === "poem" && !!s.content.poem);
+  const hasGiftAtMount = hasGiftChapterContent(giftConfig);
   const [state, dispatch] = useReducer(
     interactiveReducer,
     undefined,
     (): typeof initialInteractiveState => ({
       ...initialInteractiveState,
-      opened: initialInteractiveState.opened.map((opened, index) =>
-        !hasPoemAtMount && index === POEM_CHAPTER_INDEX ? true : opened,
-      ),
+      opened: initialInteractiveState.opened.map((opened, index) => {
+        if (!hasPoemAtMount && index === POEM_CHAPTER_INDEX) return true;
+        if (!hasGiftAtMount && index === GIFT_CHAPTER_INDEX) return true;
+        return opened;
+      }),
     }),
   );
 
@@ -93,8 +99,9 @@ export const InteractiveMode = ({
 
   const visibleMaterials = MATERIALS.filter(
     (material) =>
-      material.chapterIndex !== POEM_CHAPTER_INDEX ||
-      Boolean(poemStage?.content.poem),
+      (material.chapterIndex !== POEM_CHAPTER_INDEX ||
+        Boolean(poemStage?.content.poem)) &&
+      (material.chapterIndex !== GIFT_CHAPTER_INDEX || hasGiftAtMount),
   );
 
   const handleOpen = (index: ChapterIndex) => {

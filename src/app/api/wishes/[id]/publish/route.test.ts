@@ -36,6 +36,9 @@ const validConfig = {
     enableTimeline: true,
     enableGiftChallenge: true,
     enableSpinWheel: true,
+    giftChapter: {
+      mainGiftPhotoIds: ["https://cdn.example.com/gift.jpg"],
+    },
   },
 };
 
@@ -73,6 +76,51 @@ describe("POST /api/wishes/[id]/publish", () => {
     vi.mocked(prisma.wish.findUnique).mockResolvedValue(baseWish);
     vi.mocked(prisma.wish.update).mockResolvedValue({
       ...baseWish,
+      published: true,
+      publishedAt: new Date(),
+    });
+
+    const res = await POST(makeRequest(), routeArgs);
+
+    expect(res.status).toBe(200);
+    expect(prisma.wish.update).toHaveBeenCalledWith({
+      where: { id: "w1" },
+      data: expect.objectContaining({ published: true }),
+    });
+  });
+
+  it("400s when main gift photo is missing and noMainGift is not set", async () => {
+    vi.mocked(prisma.wish.findUnique).mockResolvedValue({
+      ...baseWish,
+      config: {
+        ...validConfig,
+        settings: {
+          ...validConfig.settings,
+          giftChapter: {},
+        },
+      },
+    });
+
+    const res = await POST(makeRequest(), routeArgs);
+
+    expect(res.status).toBe(400);
+    expect(prisma.wish.update).not.toHaveBeenCalled();
+  });
+
+  it("publishes when noMainGift is true without gift photos", async () => {
+    const noGiftWish = {
+      ...baseWish,
+      config: {
+        ...validConfig,
+        settings: {
+          ...validConfig.settings,
+          giftChapter: { noMainGift: true },
+        },
+      },
+    };
+    vi.mocked(prisma.wish.findUnique).mockResolvedValue(noGiftWish);
+    vi.mocked(prisma.wish.update).mockResolvedValue({
+      ...noGiftWish,
       published: true,
       publishedAt: new Date(),
     });

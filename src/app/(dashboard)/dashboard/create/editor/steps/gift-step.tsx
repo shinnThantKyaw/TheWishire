@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Plus, Trash2, Upload, Loader2, RotateCcw } from "lucide-react";
+import { AlertTriangle, Gift, Plus, Trash2, Upload, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -377,6 +378,15 @@ export const GiftStep = ({
       ? mg.items.reduce((sum, item) => sum + item.probability, 0) === 100
       : true;
     const list: StepValidationIssue[] = [];
+    if (!g.noMainGift && (g.mainGiftPhotoIds?.length ?? 0) === 0) {
+      list.push({
+        fieldId: "main-gift-photo-btn",
+        message:
+          lang === "my"
+            ? "လက်ဆောင်ပုံ (အနည်းဆုံး ၁ ပုံ)"
+            : "Gift photo (at least 1 required)",
+      });
+    }
     if (c?.type === "pin") {
       if (c.pin.trim().length < 4) {
         list.push({
@@ -879,169 +889,256 @@ export const GiftStep = ({
 
       {/* ── Main gift ───────────────────────────────── */}
       <section className="space-y-3">
-        <h3 className="text-sm font-semibold">
-          {t("Main gift", "အဓိကလက်ဆောင်")}
-        </h3>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              <Label htmlFor="gift-message">
-                {t(
-                  "Gift message",
-                  "Message ( လက်ဆောင်နဲ့ပတ်သက်ပြီးသင်ပြောချင်တာ)",
-                )}
-              </Label>
-              <FieldHelp title={t("Gift message", "Message")}>
-                {t(
-                  "Share the thought or story behind your gift. It will appear right next to your gift photo.",
-                  "လက်ဆောင်နဲ့ပတ်သက်ပြီး သင်ပြောချင်တာလေးကို ရေးပါ။ ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
-                )}
-              </FieldHelp>
-            </div>
-            {mainGiftMessageCustomized && (
-              <button
-                type="button"
-                onClick={() => setGift({ mainGiftMessage: undefined })}
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
-              >
-                <RotateCcw className="h-3 w-3" />
-                {t("Reset", "မူလအတိုင်း")}
-              </button>
+        <div className="space-y-1">
+          <h3 className="text-sm font-semibold">
+            {t("Main gift", "အဓိကလက်ဆောင်")}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {t(
+              "Choose whether you have a physical or main gift to reveal, or skip straight to bonus gifts.",
+              "အဓိကလက်ဆောင် ထည့်မလား (သို့မဟုတ်) အဓိကလက်ဆောင်မပါဘဲ Bonus ဂိမ်းများသာထားမလား ရွေးချယ်ပါ။",
             )}
-          </div>
-          <Textarea
-            id="gift-message"
-            value={mainGiftMessageValue}
-            onChange={(e) => setGift({ mainGiftMessage: e.target.value })}
-            rows={3}
-            maxLength={1000}
-            placeholder={defaultMainGiftMessage}
-          />
+          </p>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center gap-1">
-            <Label>{t("Gift photos (up to 3)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}</Label>
-            <FieldHelp title={t("Gift photos (up to 3)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}>
-              {t(
-                "Up to 3 photos displayed alongside your message once the gift is unlocked.",
-                "လက်ဆောင်ဖွင့်ပြီးတဲ့အခါ မက်ဆောင့်နဲ့အတူ ပြသမယ့် ဓာတ်ပုံ ၃ပုံအထိ။",
-              )}
-            </FieldHelp>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {(gift.mainGiftPhotoIds ?? []).map((url, index) => (
-              <div key={url} className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={url}
-                  alt={`Gift photo ${index + 1}`}
-                  className="h-20 w-20 rounded-md border object-cover"
-                />
-                <button
-                  type="button"
-                  aria-label={`Remove gift photo ${index + 1}`}
-                  onClick={() =>
-                    setGift({
-                      mainGiftPhotoIds: (gift.mainGiftPhotoIds ?? []).filter(
-                        (_, i) => i !== index,
-                      ),
-                    })
-                  }
-                  className="absolute -right-1.5 -top-1.5 rounded-full bg-destructive p-1 text-destructive-foreground"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => giftPhotoInputRef.current?.click()}
-              disabled={uploadingGift || (gift.mainGiftPhotoIds ?? []).length >= 3}
-            >
-              {uploadingGift ? (
-                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-              ) : (
-                <Upload className="mr-1.5 h-4 w-4" />
-              )}
-              {t("Add photo", "ပုံထည့်မယ်")}
-            </Button>
-            <input
-              ref={giftPhotoInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              aria-label="Upload gift photos"
-              onChange={(e) => void handleGiftPhotos(e.target.files)}
-            />
-          </div>
-          {giftError && (
-            <p className="text-sm text-destructive" role="alert">
-              {giftError}
-            </p>
-          )}
+        <div
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+          role="group"
+          aria-label={t("Main gift option", "အဓိကလက်ဆောင် ရွေးချယ်မှု")}
+        >
+          <button
+            type="button"
+            aria-pressed={!gift.noMainGift}
+            onClick={() => setGift({ noMainGift: false })}
+            className={cn(
+              "flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors",
+              !gift.noMainGift
+                ? "border-rose-500 bg-rose-50/70 dark:border-rose-600 dark:bg-rose-950/30"
+                : "border-border hover:border-foreground/30",
+            )}
+          >
+            <Gift className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-hidden />
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold">
+                {t("Include a main gift", "အဓိကလက်ဆောင် ပါမယ်")}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {t("Photo required (up to 3)", "လက်ဆောင်ပုံ မဖြစ်မနေထည့်ရမည်")}
+              </p>
+            </div>
+          </button>
 
-          {/* Message shown before advancing to bonus games */}
-          <div className="space-y-2 rounded-lg border p-3.5">
-            <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            aria-pressed={Boolean(gift.noMainGift)}
+            onClick={() => setGift({ noMainGift: true })}
+            className={cn(
+              "flex items-start gap-2.5 rounded-lg border p-3 text-left transition-colors",
+              gift.noMainGift
+                ? "border-rose-500 bg-rose-50/70 dark:border-rose-600 dark:bg-rose-950/30"
+                : "border-border hover:border-foreground/30",
+            )}
+          >
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" aria-hidden />
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold">
+                {t("No main gift", "အဓိကလက်ဆောင် မပါပါ")}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {t("Skip main gift — bonus gifts only", "အဓိကလက်ဆောင်ကျော်ပြီး Bonus များသာပြမည်")}
+              </p>
+            </div>
+          </button>
+        </div>
+
+        {gift.noMainGift ? (
+          <div className="rounded-lg border border-dashed bg-muted/30 p-3 text-xs text-muted-foreground">
+            {miniGame || giftBoxPicking
+              ? t(
+                  "Main gift reveal will be skipped. After unlocking the gate, your recipient will go straight to your bonus gifts below.",
+                  "အဓိကလက်ဆောင်ပြသမည့်အဆင့်ကို ကျော်သွားပါမည်။ Gate ဖွင့်ပြီးနောက် အောက်တွင်ထည့်ထားသော Bonus ဂိမ်းများသို့ တိုက်ရိုက်ရောက်သွားပါမည်။",
+                )
+              : t(
+                  "Main gift reveal will be skipped. Add a Spin Wheel or Mystery Gift Boxes below for bonus gifts — otherwise the Gift chapter will be skipped completely.",
+                  "အဓိကလက်ဆောင်ကို ကျော်သွားပါမည်။ Bonus လက်ဆောင်ထည့်ချင်ပါက အောက်တွင် Spin Wheel သို့မဟုတ် Mystery Gift Boxes ထည့်နိုင်ပါသည် (မထည့်ပါက Gift အခန်းတစ်ခုလုံးကို ကျော်သွားပါမည်)။",
+                )}
+          </div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  <Label htmlFor="gift-message">
+                    {t(
+                      "Gift message",
+                      "Message ( လက်ဆောင်နဲ့ပတ်သက်ပြီးသင်ပြောချင်တာ)",
+                    )}
+                  </Label>
+                  <FieldHelp title={t("Gift message", "Message")}>
+                    {t(
+                      "Share the thought or story behind your gift. It will appear right next to your gift photo.",
+                      "လက်ဆောင်နဲ့ပတ်သက်ပြီး သင်ပြောချင်တာလေးကို ရေးပါ။ ပုံထဲကအတိုင်း မြင်ရပါလိမ့်မယ်။",
+                    )}
+                  </FieldHelp>
+                </div>
+                {mainGiftMessageCustomized && (
+                  <button
+                    type="button"
+                    onClick={() => setGift({ mainGiftMessage: undefined })}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    {t("Reset", "မူလအတိုင်း")}
+                  </button>
+                )}
+              </div>
+              <Textarea
+                id="gift-message"
+                value={mainGiftMessageValue}
+                onChange={(e) => setGift({ mainGiftMessage: e.target.value })}
+                rows={3}
+                maxLength={1000}
+                placeholder={defaultMainGiftMessage}
+              />
+            </div>
+
+            <div className="space-y-2">
               <div className="flex items-center gap-1">
-                <Label htmlFor="like-question-text" className="text-xs font-medium">
-                  {t(
-                    "Message before bonus games",
-                    "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
-                  )}
+                <Label>
+                  {t("Gift photos (up to 3)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}{" "}
+                  <span className="text-destructive" aria-hidden="true">*</span>
                 </Label>
-                <FieldHelp
-                  title={t(
-                    "Message before bonus games",
-                    "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
-                  )}
-                >
+                <FieldHelp title={t("Gift photos (up to 3)", "လက်ဆောင်ရဲ့ ပုံ ( ၃ ပုံထိထည့်လို့ရ)")}>
                   {t(
-                    "Shown right below your main gift to let the recipient know bonus games are waiting next. (Default: Not done yet! Bonus rewards are waiting next — go try your luck!)",
-                    "အဓိကလက်ဆောင်အောက်မှာ နောက်တစ်ဆင့် ဘောနပ်စ်ဂိမ်းတွေ ကျန်သေးကြောင်း အသိပေးမယ့် စာသားပါ။",
+                    "At least 1 photo is required when including a main gift (up to 3 photos displayed alongside your message once unlocked).",
+                    "အဓိကလက်ဆောင်ထည့်ပါက ပုံအနည်းဆုံး ၁ ပုံ (၃ ပုံအထိ) မဖြစ်မနေထည့်ရပါမည်။",
                   )}
                 </FieldHelp>
               </div>
-              {bonusTeaserCustomized && (
-                <button
+              <div className="flex flex-wrap items-center gap-3">
+                {(gift.mainGiftPhotoIds ?? []).map((url, index) => (
+                  <div key={url} className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`Gift photo ${index + 1}`}
+                      className="h-20 w-20 rounded-md border object-cover"
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Remove gift photo ${index + 1}`}
+                      onClick={() =>
+                        setGift({
+                          mainGiftPhotoIds: (gift.mainGiftPhotoIds ?? []).filter(
+                            (_, i) => i !== index,
+                          ),
+                        })
+                      }
+                      className="absolute -right-1.5 -top-1.5 rounded-full bg-destructive p-1 text-destructive-foreground"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+                <Button
+                  id="main-gift-photo-btn"
                   type="button"
-                  onClick={() => setGift({ doYouLikeItQuestion: undefined })}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => giftPhotoInputRef.current?.click()}
+                  disabled={uploadingGift || (gift.mainGiftPhotoIds ?? []).length >= 3}
                 >
-                  <RotateCcw className="h-3 w-3" />
-                  {t("Reset", "မူလအတိုင်း")}
-                </button>
+                  {uploadingGift ? (
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Upload className="mr-1.5 h-4 w-4" />
+                  )}
+                  {t("Add photo", "ပုံထည့်မယ်")}
+                </Button>
+                <input
+                  ref={giftPhotoInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  aria-label="Upload gift photos"
+                  onChange={(e) => void handleGiftPhotos(e.target.files)}
+                />
+              </div>
+              {(gift.mainGiftPhotoIds ?? []).length === 0 && (
+                <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                  {t(
+                    "Required — add at least 1 photo of your gift, or select \"No main gift\" above.",
+                    "မဖြစ်မနေထည့်ရန် — လက်ဆောင်ပုံ အနည်းဆုံး ၁ ပုံထည့်ပါ၊ သို့မဟုတ် အပေါ်တွင် \"အဓိကလက်ဆောင် မပါပါ\" ကို ရွေးပါ။",
+                  )}
+                </p>
               )}
+              {giftError && (
+                <p className="text-sm text-destructive" role="alert">
+                  {giftError}
+                </p>
+              )}
+
+              {/* Message shown before advancing to bonus games */}
+              <div className="space-y-2 rounded-lg border p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1">
+                    <Label htmlFor="like-question-text" className="text-xs font-medium">
+                      {t(
+                        "Message before bonus games",
+                        "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
+                      )}
+                    </Label>
+                    <FieldHelp
+                      title={t(
+                        "Message before bonus games",
+                        "ဘောနပ်စ်ဂိမ်းမသွားခင် ပြမည့်စာသား",
+                      )}
+                    >
+                      {t(
+                        "Shown right below your main gift to let the recipient know bonus games are waiting next. (Default: Not done yet! Bonus rewards are waiting next — go try your luck!)",
+                        "အဓိကလက်ဆောင်အောက်မှာ နောက်တစ်ဆင့် ဘောနပ်စ်ဂိမ်းတွေ ကျန်သေးကြောင်း အသိပေးမယ့် စာသားပါ။",
+                      )}
+                    </FieldHelp>
+                  </div>
+                  {bonusTeaserCustomized && (
+                    <button
+                      type="button"
+                      onClick={() => setGift({ doYouLikeItQuestion: undefined })}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      {t("Reset", "မူလအတိုင်း")}
+                    </button>
+                  )}
+                </div>
+                <Textarea
+                  id="like-question-text"
+                  rows={2}
+                  value={bonusTeaserValue}
+                  onChange={(e) =>
+                    setGift({
+                      askDoYouLikeIt: true,
+                      doYouLikeItQuestion: e.target.value,
+                    })
+                  }
+                  placeholder={t(
+                    "Not done yet! Bonus rewards are waiting next — go try your luck!",
+                    defaultBonusTeaser,
+                  )}
+                  className="text-xs"
+                  maxLength={200}
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  {t(
+                    "Editable message shown right above the Continue button.",
+                    "ဆက်သွားမယ် ခလုတ်အပေါ်မှာ ပြသမယ့် စာသား (စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါတယ်)။",
+                  )}
+                </p>
+              </div>
             </div>
-            <Textarea
-              id="like-question-text"
-              rows={2}
-              value={bonusTeaserValue}
-              onChange={(e) =>
-                setGift({
-                  askDoYouLikeIt: true,
-                  doYouLikeItQuestion: e.target.value,
-                })
-              }
-              placeholder={t(
-                "Not done yet! Bonus rewards are waiting next — go try your luck!",
-                defaultBonusTeaser,
-              )}
-              className="text-xs"
-              maxLength={200}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              {t(
-                "Editable message shown right above the Continue button.",
-                "ဆက်သွားမယ် ခလုတ်အပေါ်မှာ ပြသမယ့် စာသား (စိတ်ကြိုက်ပြင်ဆင်နိုင်ပါတယ်)။",
-              )}
-            </p>
-          </div>
-        </div>
+          </>
+        )}
       </section>
 
       {/* ── Spin wheel (bonus rewards) ──────────────── */}

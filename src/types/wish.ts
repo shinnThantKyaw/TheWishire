@@ -208,6 +208,8 @@ export type GiftChallengeConfig =
 
 /** Configuration for the Gift & Rewards chapter (Screen 10). */
 export interface GiftChapterConfig {
+  /** Skip the main gift reveal (creator chose not to include a main gift). */
+  noMainGift?: boolean;
   /** The pre-reveal gate challenge. */
   gateAction?: StartAction;
   /** Wave 2 challenge gate; overrides gateAction when present. */
