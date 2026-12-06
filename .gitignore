@@ -45,6 +45,7 @@ yarn-error.log*
 # Planning & agent configs
 .planning/
 .claude/
+.superpowers/
 
 # typescript
 *.tsbuildinfo
