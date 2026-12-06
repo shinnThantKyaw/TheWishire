@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Loader2, Music } from "lucide-react";
 import { copy, interpolate } from "@/config/copy";
 import type { SongSelection } from "@/types/wish";
 
@@ -23,8 +24,12 @@ declare global {
     onYouTubeIframeAPIReady?: () => void;
   }
 }
-/** YT.PlayerState.PLAYING */
+/** YT.PlayerState constants */
+const YT_STATE_UNSTARTED = -1;
+const YT_STATE_ENDED = 0;
 const YT_STATE_PLAYING = 1;
+const YT_STATE_PAUSED = 2;
+const YT_STATE_BUFFERING = 3;
 
 /**
  * Keyframes for the vinyl + equalizer.
@@ -144,12 +149,20 @@ export const SongChapter = ({
 }: SongChapterProps) => {
   const reduceMotion = useReducedMotion();
   const [playing, setPlaying] = useState(false);
+  const [playerReady, setPlayerReady] = useState(false);
   const [playerState, setPlayerState] = useState<number | null>(null);
   const [apiFailed, setApiFailed] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const playerHostRef = useRef<HTMLDivElement | null>(null);
   const videoId = song?.youtubeUrl ? extractYouTubeId(song.youtubeUrl) : null;
   const isPlaying = playerState === YT_STATE_PLAYING;
+  const isBuffering =
+    playerState === YT_STATE_BUFFERING || playerState === YT_STATE_UNSTARTED;
+  const showBootLoader =
+    playing && ((!apiFailed && !playerReady) || (apiFailed && !iframeLoaded));
+  const showBufferingPill =
+    playing && !apiFailed && playerReady && (playerState === null || isBuffering);
 
   // Boot the YouTube IFrame API player once the poster is tapped.
   // A fresh mount-point div is created per run so StrictMode's
@@ -169,16 +182,25 @@ export const SongChapter = ({
     const boot = async () => {
       if (!window.YT?.Player) {
         await new Promise<void>((resolve, reject) => {
+          const timeoutId = window.setTimeout(
+            () => reject(new Error("YT API timed out")),
+            7000,
+          );
           const previous = window.onYouTubeIframeAPIReady;
           window.onYouTubeIframeAPIReady = () => {
+            window.clearTimeout(timeoutId);
             previous?.();
             resolve();
           };
-          const script = document.createElement("script");
-          script.src = "https://www.youtube.com/iframe_api";
-          script.onerror = () => reject(new Error("YT API failed to load"));
-          document.head.appendChild(script);
-          window.setTimeout(() => reject(new Error("YT API timed out")), 6000);
+          if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+            const script = document.createElement("script");
+            script.src = "https://www.youtube.com/iframe_api";
+            script.onerror = () => {
+              window.clearTimeout(timeoutId);
+              reject(new Error("YT API failed to load"));
+            };
+            document.head.appendChild(script);
+          }
         }).catch(() => {
           if (!cancelled) setApiFailed(true);
         });
@@ -192,8 +214,23 @@ export const SongChapter = ({
         height: "100%",
         playerVars: { autoplay: 1, rel: 0, modestbranding: 1, playsinline: 1 },
         events: {
+          onReady: (e: { target?: YTPlayerInstance }) => {
+            if (cancelled) return;
+            setPlayerReady(true);
+            try {
+              e.target?.playVideo?.();
+            } catch {
+              // Autoplay may be deferred by browser policy; user can tap manually.
+            }
+          },
           onStateChange: (e: { data: number }) => {
-            if (!cancelled) setPlayerState(e.data);
+            if (!cancelled) {
+              setPlayerReady(true);
+              setPlayerState(e.data);
+            }
+          },
+          onError: () => {
+            if (!cancelled) setApiFailed(true);
           },
         },
       });
@@ -212,6 +249,14 @@ export const SongChapter = ({
       if (host) host.innerHTML = "";
     };
   }, [playing, videoId, apiFailed]);
+
+  const handleStartPlay = () => {
+    setPlayerReady(false);
+    setPlayerState(null);
+    setIframeLoaded(false);
+    setApiFailed(false);
+    setPlaying(true);
+  };
 
   const togglePlayback = () => {
     const player = playerRef.current;
@@ -582,9 +627,9 @@ export const SongChapter = ({
               </div>
             </motion.div>
 
-            {/* Video stage — poster until tapped, then live embed */}
+            {/* Video stage — poster until tapped, then smooth loading + live embed */}
             <motion.div
-              className="w-full overflow-hidden rounded-2xl"
+              className="relative w-full overflow-hidden rounded-2xl"
               style={{
                 aspectRatio: "16 / 9",
                 boxShadow: `0 12px 32px ${primaryColor}20, 0 0 0 1px ${primaryColor}25`,
@@ -599,22 +644,92 @@ export const SongChapter = ({
               }}
             >
               {playing ? (
-                apiFailed ? (
-                  // API blocked — plain embed fallback (native YouTube controls)
-                  <iframe
-                    className="h-full w-full"
-                    src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
-                    title={song.title || copy.chapters.song.fallbackTitle}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                  />
-                ) : (
-                  <div ref={playerHostRef} className="h-full w-full" />
-                )
+                <>
+                  {apiFailed ? (
+                    // API blocked — plain embed fallback (native YouTube controls)
+                    <iframe
+                      className="h-full w-full"
+                      src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`}
+                      title={song.title || copy.chapters.song.fallbackTitle}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      onLoad={() => setIframeLoaded(true)}
+                    />
+                  ) : (
+                    <div ref={playerHostRef} className="h-full w-full" />
+                  )}
+
+                  {/* Full frosted loading curtain while fetching player / iframe */}
+                  <AnimatePresence>
+                    {showBootLoader && (
+                      <motion.div
+                        role="status"
+                        aria-live="polite"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center"
+                      >
+                        <div
+                          className="absolute inset-0 scale-105 bg-cover bg-center blur-md brightness-50"
+                          style={{
+                            backgroundImage: `url(https://i.ytimg.com/vi/${videoId}/hqdefault.jpg)`,
+                          }}
+                          aria-hidden="true"
+                        />
+                        <div
+                          className="relative flex h-14 w-14 items-center justify-center rounded-full border border-white/25 bg-black/45 shadow-xl backdrop-blur-md"
+                          style={{
+                            boxShadow: `0 0 28px ${primaryColor}66`,
+                          }}
+                        >
+                          <Loader2
+                            className="h-7 w-7 animate-spin text-white"
+                            style={{ color: "#FFFFFF" }}
+                            aria-hidden="true"
+                          />
+                          <Music
+                            className="absolute h-3.5 w-3.5 text-white/90"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div className="relative space-y-0.5">
+                          <p className="text-xs font-semibold text-white drop-shadow-sm sm:text-sm">
+                            {copy.chapters.song.loading}
+                          </p>
+                          <p className="text-[11px] text-white/75">
+                            {copy.chapters.song.loadingSub}
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Non-blocking buffering indicator once iframe is mounted */}
+                  <AnimatePresence>
+                    {showBufferingPill && !showBootLoader && (
+                      <motion.div
+                        role="status"
+                        aria-live="polite"
+                        initial={{ opacity: 0, scale: 0.94 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.94 }}
+                        transition={{ duration: 0.2 }}
+                        className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+                      >
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/65 px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-md">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          {copy.chapters.song.buffering}
+                        </span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
               ) : (
                 <button
                   type="button"
-                  onClick={() => setPlaying(true)}
+                  onClick={handleStartPlay}
                   aria-label={interpolate(copy.chapters.song.playAria, {
                     title: song.title?.trim() || "the song picked for you",
                   })}
@@ -700,18 +815,21 @@ export const SongChapter = ({
                 <button
                   type="button"
                   onClick={togglePlayback}
+                  disabled={!playerReady}
                   aria-label={
                     isPlaying
                       ? copy.chapters.song.pauseAria
                       : copy.chapters.song.playAriaButton
                   }
-                  className="flex h-14 w-14 cursor-pointer touch-manipulation items-center justify-center rounded-full border-0 transition-transform duration-200 hover:scale-105 active:scale-95"
+                  className="flex h-14 w-14 cursor-pointer touch-manipulation items-center justify-center rounded-full border-0 transition-transform duration-200 hover:scale-105 active:scale-95 disabled:cursor-wait disabled:opacity-80 disabled:hover:scale-100"
                   style={{
                     background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)`,
                     boxShadow: `0 6px 20px ${primaryColor}45, inset 0 1px 0 rgba(255,255,255,0.35)`,
                   }}
                 >
-                  {isPlaying ? (
+                  {!playerReady || isBuffering ? (
+                    <Loader2 className="h-5 w-5 animate-spin text-white" aria-hidden />
+                  ) : isPlaying ? (
                     // Pause icon — two bars
                     <svg width="20" height="22" viewBox="0 0 20 22" fill="none" aria-hidden>
                       <rect x="2" y="1" width="6" height="20" rx="2" fill="#FFF" />
@@ -726,17 +844,19 @@ export const SongChapter = ({
                 </button>
                 <span
                   className="text-xs font-medium"
-                  style={{ color: foregroundColor, opacity: 0.55 }}
+                  style={{ color: foregroundColor, opacity: 0.65 }}
                 >
-                  {playerState === YT_STATE_PLAYING
-                    ? copy.chapters.song.playing
-                    : playerState === 2
-                      ? copy.chapters.song.paused
-                      : playerState === 3
-                        ? copy.chapters.song.buffering
-                        : playerState === 4
-                          ? copy.chapters.song.replay
-                          : ""}
+                  {!playerReady
+                    ? copy.chapters.song.loading
+                    : playerState === YT_STATE_PLAYING
+                      ? copy.chapters.song.playing
+                      : playerState === YT_STATE_PAUSED
+                        ? copy.chapters.song.paused
+                        : playerState === null || isBuffering
+                          ? copy.chapters.song.buffering
+                          : playerState === YT_STATE_ENDED
+                            ? copy.chapters.song.replay
+                            : ""}
                 </span>
               </motion.div>
             )}

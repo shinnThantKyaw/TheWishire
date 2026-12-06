@@ -523,6 +523,9 @@ export const copy = {
       openAlbumAria: "အမှတ်တရအယ်လ်ဘမ် ဖွင့်ရန်",
       prevPageAria: "ယခင်စာမျက်နှာ",
       nextPageAria: "နောက်စာမျက်နှာ",
+      videoNoticeTitle: "အမှတ်တရ ဗီဒီယိုလေးလည်း ပါသေးတယ်နော်",
+      videoNoticeAction: "ကြည့်မယ်",
+      videoNoticeFloating: "အောက်မှာ အမှတ်တရ ဗီဒီယိုလေး ကျန်သေးတယ်နော်",
     },
     poem: {
       empty: "ကဗျာ မရှိသေးပါ",
@@ -543,6 +546,8 @@ export const copy = {
       playing: "ဖွင့်နေသည်",
       paused: "ရပ်ထားသည်",
       buffering: "တင်နေသည်…",
+      loading: "သီချင်း ဖွင့်ဖို့ ပြင်ဆင်နေပါတယ်…",
+      loadingSub: "YouTube မှ ခဏတင်နေပါသည်",
       replay: "ပြန်ဖွင့်ရန်",
       watchYouTube: "YouTube တွင် ကြည့်ရန်",
     },

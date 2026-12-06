@@ -8,7 +8,7 @@ import {
     useState,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Loader2 } from "lucide-react";
+import { ChevronDown, Film, Loader2 } from "lucide-react";
 import { copy, interpolate } from "@/config/copy";
 import { injectNicknamesIntoText } from "@/lib/nickname-sync";
 import { preloadedPhotoCache, preloadPhotoUrls } from "@/lib/photo-preload";
@@ -134,9 +134,32 @@ export const PhotosChapter = ({
     const [isTurning, setIsTurning] = useState(false);
     const [isDesktop, setIsDesktop] = useState(false);
     const [hasFlipped, setHasFlipped] = useState(false);
+    const [isVideoVisible, setIsVideoVisible] = useState(false);
 
+    const videoSectionRef = useRef<HTMLDivElement | null>(null);
     const touchStartX = useRef<number | null>(null);
     const touchStartY = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (!videoUrl || typeof IntersectionObserver === "undefined") return;
+        const el = videoSectionRef.current;
+        if (!el) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                setIsVideoVisible(entry.isIntersecting);
+            },
+            { threshold: 0.2 },
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [videoUrl, isOpening]);
+
+    const scrollToVideo = useCallback(() => {
+        videoSectionRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+        });
+    }, []);
 
     useEffect(() => {
         preloadPhotoUrls(photos.map((p) => p.url));
@@ -278,7 +301,7 @@ export const PhotosChapter = ({
         <section
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="relative overflow-hidden px-4 sm:px-6"
+            className="relative overflow-x-clip px-4 sm:px-6"
             style={{
                 color: foregroundColor,
                 paddingTop: "clamp(1.5rem, 5vh, 5rem)",
@@ -335,6 +358,50 @@ export const PhotosChapter = ({
                             ? injectNicknamesIntoText(customSubtitle, rn, sn)
                             : interpolate(copy.chapters.photos.subtitle, { senderNickname: sn, recipientNickname: rn })}
                     </p>
+
+                    <AnimatePresence>
+                        {videoUrl && photos.length > 0 && !isVideoVisible && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, y: -6 }}
+                                transition={{ delay: 0.3, duration: 0.45, ease: easeSettle }}
+                                className="mt-4 flex justify-center"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={scrollToVideo}
+                                    className="group inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium shadow-sm backdrop-blur-md transition-all hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
+                                    style={{
+                                        borderColor: `${primaryColor}40`,
+                                        background: `linear-gradient(135deg, rgba(255,255,255,0.92), ${primaryColor}12)`,
+                                        color: foregroundColor,
+                                    }}
+                                >
+                                    <span
+                                        className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
+                                        style={{ backgroundColor: primaryColor }}
+                                        aria-hidden="true"
+                                    >
+                                        <Film className="h-3.5 w-3.5" />
+                                        <span
+                                            className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-amber-300 ring-2 ring-white motion-safe:animate-ping"
+                                        />
+                                    </span>
+                                    <span className="text-left leading-snug">
+                                        {copy.chapters.photos.videoNoticeTitle}
+                                    </span>
+                                    <span
+                                        className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white"
+                                        style={{ backgroundColor: primaryColor }}
+                                    >
+                                        {copy.chapters.photos.videoNoticeAction}
+                                        <ChevronDown className="h-3 w-3 motion-safe:animate-bounce" aria-hidden="true" />
+                                    </span>
+                                </button>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </motion.div>
             </div>
 
@@ -781,8 +848,37 @@ export const PhotosChapter = ({
                 </motion.div>
             )}
 
-            {videoUrl && (photos.length === 0 || (!isClosed && !isOpening)) && (
+            {/* Sticky floating bottom reminder while user browses the album above the video */}
+            <AnimatePresence>
+                {videoUrl && photos.length > 0 && !isOpening && !isVideoVisible && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 12 }}
+                        transition={{ duration: 0.35, ease: easeSettle }}
+                        className="pointer-events-none sticky bottom-20 z-40 mt-6 flex justify-center sm:bottom-22"
+                    >
+                        <button
+                            type="button"
+                            onClick={scrollToVideo}
+                            className="pointer-events-auto inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition-transform hover:scale-[1.03] active:scale-[0.98]"
+                            style={{
+                                borderColor: "rgba(255,255,255,0.28)",
+                                background: `linear-gradient(135deg, ${primaryColor}ee, ${primaryColor}cc)`,
+                                boxShadow: `0 10px 28px ${primaryColor}45`,
+                            }}
+                        >
+                            <Film className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{copy.chapters.photos.videoNoticeFloating}</span>
+                            <ChevronDown className="h-3.5 w-3.5 shrink-0 motion-safe:animate-bounce" aria-hidden="true" />
+                        </button>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {videoUrl && (photos.length === 0 || !isOpening) && (
                 <motion.div
+                    ref={videoSectionRef}
                     className="relative z-10 mx-auto max-w-3xl"
                     style={{ marginTop: photos.length > 0 ? "clamp(2rem, 6vh, 4rem)" : "0" }}
                     initial={{ opacity: 0, y: 35 }}
