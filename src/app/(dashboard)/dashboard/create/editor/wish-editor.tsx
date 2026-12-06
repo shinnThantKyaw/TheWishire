@@ -470,6 +470,12 @@ export const WishEditor = ({ id }: { id: string }) => {
     } else if (saveState !== "error") {
       updateSaveState("saved");
     }
+    if (saveStateRef.current === "saved") {
+      if (savedFadeTimerRef.current) clearTimeout(savedFadeTimerRef.current);
+      savedFadeTimerRef.current = setTimeout(() => {
+        updateSaveState("idle");
+      }, SAVED_FADE_DELAY_MS);
+    }
   };
 
   const handleBackToDashboard = async () => {
@@ -504,19 +510,22 @@ export const WishEditor = ({ id }: { id: string }) => {
   return (
     <div className="space-y-6 pb-4">
       {/* ── Top Navigation & Action Bar ──────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-rose-200/70 bg-card/90 p-2.5 shadow-sm backdrop-blur-md dark:border-rose-900/45">
         <Button
           type="button"
           size="sm"
-          variant="ghost"
+          variant="outline"
           onClick={() => void handleBackToDashboard()}
           disabled={leavingToDashboard}
-          className="-ml-2 rounded-full text-muted-foreground hover:text-foreground"
+          className="group h-9 rounded-xl border-border/80 bg-background px-3.5 text-xs font-semibold text-foreground shadow-2xs transition-all hover:border-rose-300/80 hover:bg-rose-50/70 hover:text-rose-700 sm:text-sm dark:hover:border-rose-800/70 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
         >
           {leavingToDashboard ? (
             <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />
           ) : (
-            <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />
+            <ArrowLeft
+              className="mr-1.5 h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+              aria-hidden
+            />
           )}
           {t("Back to Dashboard", "Dashboard သို့ပြန်မယ်")}
         </Button>
@@ -525,38 +534,51 @@ export const WishEditor = ({ id }: { id: string }) => {
           <Button
             type="button"
             size="sm"
-            variant={saveState === "error" ? "destructive" : hasUnsavedChanges ? "default" : "outline"}
-            onClick={() => void handleManualSave()}
-            disabled={saveState === "saving"}
-            className={cn(
-              "rounded-full",
-              hasUnsavedChanges &&
-                "border-0 bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-xs",
-            )}
-          >
-            {saveState === "saving" ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
-            ) : saveState === "saved" || saveState === "idle" ? (
-              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden />
-            ) : (
-              <Save className="mr-1.5 h-3.5 w-3.5" aria-hidden />
-            )}
-            {saveState === "saving"
-              ? t("Saving…", "သိမ်းနေသည်…")
-              : saveState === "saved"
-                ? t("Saved", "သိမ်းပြီး")
-                : t("Save", "သိမ်းမယ်")}
-          </Button>
-
-          <Button
-            size="sm"
             variant="outline"
             onClick={handlePreview}
             disabled={!wish.slug}
-            className="rounded-full"
+            className="h-9 rounded-xl border-rose-200/80 bg-rose-50/60 px-3.5 text-xs font-semibold text-rose-700 shadow-2xs transition-all hover:border-rose-300 hover:bg-rose-100/80 sm:text-sm dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50"
           >
             <Eye className="mr-1.5 h-4 w-4" />
             {t("Preview", "အစမ်းကြည့်မယ်")}
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => void handleManualSave()}
+            disabled={saveState === "saving"}
+            className={cn(
+              "relative h-9 rounded-xl border-0 px-4 text-xs font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 sm:text-sm",
+              saveState === "error"
+                ? "bg-destructive shadow-destructive/25 hover:bg-destructive/90"
+                : saveState === "saved"
+                  ? "bg-gradient-to-r from-emerald-500 to-teal-600 shadow-emerald-500/25 hover:from-emerald-600 hover:to-teal-700"
+                  : "bg-gradient-to-r from-rose-500 to-pink-600 shadow-rose-500/25 hover:from-rose-600 hover:to-pink-700 hover:shadow-lg hover:shadow-rose-500/30",
+            )}
+          >
+            {saveState === "saving" ? (
+              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden />
+            ) : saveState === "saved" ? (
+              <CheckCircle2 className="mr-1.5 h-4 w-4" aria-hidden />
+            ) : (
+              <Save className="mr-1.5 h-4 w-4" aria-hidden />
+            )}
+            <span>
+              {saveState === "saving"
+                ? t("Saving…", "သိမ်းနေသည်…")
+                : saveState === "saved"
+                  ? t("Saved!", "သိမ်းပြီးပါပြီ!")
+                  : saveState === "error"
+                    ? t("Retry Save", "ထပ်သိမ်းမယ်")
+                    : t("Save", "သိမ်းမယ်")}
+            </span>
+            {hasUnsavedChanges && (
+              <span
+                aria-hidden
+                className="ml-1.5 h-2 w-2 rounded-full bg-amber-300 ring-2 ring-white/60 motion-safe:animate-pulse"
+              />
+            )}
           </Button>
         </div>
       </div>
