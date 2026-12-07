@@ -5,7 +5,6 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { displayFont } from "@/components/landing/display-font";
 import { getSessionUser } from "@/lib/auth";
 import { ClaimBanner } from "@/components/auth/claim-banner";
-import { DashboardNavButton } from "@/components/dashboard/dashboard-nav-button";
 import { NewWishButton } from "@/components/dashboard/new-wish-button";
 
 export default async function DashboardLayout({
@@ -60,11 +59,10 @@ export default async function DashboardLayout({
               </Link>
             )}
             {/* Theme + language — available on every dashboard/editor screen */}
-            <div className="flex items-center gap-0.5">
+            <div className="flex items-center gap-1 sm:gap-1.5">
               <ThemeToggle />
-              <LanguageSwitcher hideLabelOnMobile />
+              <LanguageSwitcher />
             </div>
-            <DashboardNavButton size="sm" />
             <NewWishButton size="sm" />
           </div>
         </div>

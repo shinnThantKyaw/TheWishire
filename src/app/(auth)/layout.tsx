@@ -13,9 +13,9 @@ export default function AuthLayout({
 }) {
   return (
     <>
-      <div className="fixed right-3 top-3 z-50 flex items-center gap-0.5 rounded-full border border-border/70 bg-background/80 px-1.5 py-1 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="fixed right-3 top-3 z-50 flex items-center gap-1.5 rounded-full border border-border/70 bg-background/80 px-1.5 py-1 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <ThemeToggle />
-        <LanguageSwitcher hideLabelOnMobile />
+        <LanguageSwitcher />
       </div>
       {children}
     </>

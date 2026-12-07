@@ -2,17 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Check, Languages, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { StartCreatingButton } from "@/components/start-creating-button";
 import { startNavigationProgress } from "@/components/navigation-progress";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
-import { langLabels, langNames, landingLangs } from "@/config/landing-copy";
 import { useLandingLanguage } from "@/components/landing/language-provider";
 import { displayFont } from "@/components/landing/display-font";
 
@@ -22,9 +22,12 @@ const primaryLinks = [
   { href: "#features", labelKey: "features" as const },
 ];
 
+const subscribe = () => () => {};
+const useMounted = () => useSyncExternalStore(subscribe, () => true, () => false);
+
 /**
  * Landing header: scroll-aware glass bar, logo + gradient wordmark,
- * animated nav underlines, theme toggle, EN/မြန်မာ dropdown, mobile menu.
+ * animated nav underlines, theme toggle, language switcher, mobile menu.
  *
  * Auth state: anonymous / no session → "Sign In" ghost button.
  * Claimed account → avatar initials button + profile dropdown
@@ -33,21 +36,18 @@ const primaryLinks = [
 export const LandingHeader = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useMounted();
   // undefined = auth not yet resolved (loading); null = no claimed session
   const [authUser, setAuthUser] = useState<User | null | undefined>(undefined);
 
   const { resolvedTheme, setTheme } = useTheme();
-  const { lang, setLang, t } = useLandingLanguage();
-  const langRef = useRef<HTMLDivElement>(null);
+  const { t } = useLandingLanguage();
   const profileRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Mount + scroll listener
+  // Scroll listener
   useEffect(() => {
-    setMounted(true);
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -75,25 +75,6 @@ export const LandingHeader = () => {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Close language dropdown on outside click or Escape.
-  useEffect(() => {
-    if (!langOpen) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (langRef.current && !langRef.current.contains(e.target as Node)) {
-        setLangOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLangOpen(false);
-    };
-    document.addEventListener("mousedown", onDocClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDocClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [langOpen]);
-
   // Close profile dropdown on outside click or Escape.
   useEffect(() => {
     if (!profileOpen) return;
@@ -116,11 +97,6 @@ export const LandingHeader = () => {
   const isDark = mounted && resolvedTheme === "dark";
 
   const handleToggleTheme = () => setTheme(isDark ? "light" : "dark");
-
-  const handleLangPick = (next: (typeof landingLangs)[number]) => {
-    setLang(next);
-    setLangOpen(false);
-  };
 
   const handleSignOut = async () => {
     setProfileOpen(false);
@@ -145,25 +121,25 @@ export const LandingHeader = () => {
           : "border-transparent bg-background/70 backdrop-blur-md",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-2.5 sm:gap-3 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2 sm:gap-2.5"
+          className="group flex shrink-0 items-center gap-1 sm:gap-2.5"
           aria-label="Wishire home"
         >
-          <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-50 to-pink-100 ring-1 ring-rose-200/70 shadow-sm transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md dark:from-rose-950/60 dark:to-pink-950/50 dark:ring-rose-900/70">
+          <span className="flex size-7 items-center justify-center rounded-xl bg-gradient-to-br from-rose-50 to-pink-100 ring-1 ring-rose-200/70 shadow-sm transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md sm:size-10 dark:from-rose-950/60 dark:to-pink-950/50 dark:ring-rose-900/70">
             <Image
               src="/Logo/Logo.png"
               alt=""
               width={500}
               height={500}
-              className="size-7 sm:size-[30px]"
+              className="size-4.5 sm:size-[30px]"
             />
           </span>
           <span
             style={displayFont}
-            className="bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-lg font-semibold text-transparent sm:text-2xl dark:from-rose-400 dark:to-pink-400"
+            className="bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-sm font-semibold text-transparent sm:text-2xl dark:from-rose-400 dark:to-pink-400"
           >
             Wishire
           </span>
@@ -187,66 +163,30 @@ export const LandingHeader = () => {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           {/* Theme toggle */}
           <Button
             variant="ghost"
             size="icon-lg"
-            className="size-10"
+            className="size-8 shrink-0 sm:size-10"
             onClick={handleToggleTheme}
             aria-label={isDark ? t.nav.switchToLight : t.nav.switchToDark}
             title={isDark ? t.nav.switchToLight : t.nav.switchToDark}
           >
             {isDark ? (
-              <Sun className="size-[18px]" />
+              <Sun className="size-4 sm:size-[18px]" />
             ) : (
-              <Moon className="size-[18px]" />
+              <Moon className="size-4 sm:size-[18px]" />
             )}
           </Button>
 
-          {/* Language — desktop/tablet; moved into mobile menu below sm */}
-          <div ref={langRef} className="relative hidden sm:block">
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-haspopup="menu"
-              aria-expanded={langOpen}
-              onClick={() => setLangOpen((o) => !o)}
-              className="gap-1.5 px-2.5"
-            >
-              <Languages className="size-4" />
-              <span className="text-xs font-semibold">{langLabels[lang]}</span>
-            </Button>
-            {langOpen && (
-              <div
-                role="menu"
-                aria-label="Language"
-                className="absolute right-0 top-[calc(100%+6px)] w-40 overflow-hidden rounded-xl border border-border/70 bg-popover p-1 shadow-lg"
-              >
-                {landingLangs.map((code) => (
-                  <button
-                    key={code}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={lang === code}
-                    onClick={() => handleLangPick(code)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-muted",
-                      lang === code && "font-semibold text-rose-600 dark:text-rose-400",
-                    )}
-                  >
-                    {langNames[code]}
-                    {lang === code && <Check className="size-4" />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Language — always visible in top bar across mobile & desktop */}
+          <LanguageSwitcher />
 
           {/* ── Auth: Sign In button OR avatar + profile dropdown ── */}
           {authUser === undefined ? (
-            // Auth not yet resolved — invisible placeholder to prevent layout shift
-            <div className="size-9 shrink-0" aria-hidden />
+            // Auth not yet resolved — invisible placeholder on sm+ only so mobile stays compact
+            <div className="hidden size-9 shrink-0 sm:block" aria-hidden />
           ) : authUser ? (
             // Claimed account → avatar dropdown
             <div ref={profileRef} className="relative">
@@ -256,7 +196,7 @@ export const LandingHeader = () => {
                 aria-haspopup="menu"
                 aria-label={t.nav.openProfile}
                 onClick={() => setProfileOpen((o) => !o)}
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-sm font-semibold text-white shadow-sm ring-2 ring-transparent transition-all hover:shadow-md hover:ring-rose-300 dark:hover:ring-rose-700"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-xs font-semibold text-white shadow-sm ring-2 ring-transparent transition-all hover:shadow-md hover:ring-rose-300 sm:size-9 sm:text-sm dark:hover:ring-rose-700"
               >
                 {avatarInitial}
               </button>
@@ -323,8 +263,8 @@ export const LandingHeader = () => {
 
           {/* Primary CTA */}
           <StartCreatingButton
-            className="flex"
-            buttonClassName="min-h-11 px-3.5 shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30 sm:px-4"
+            className="flex shrink-0"
+            buttonClassName="min-h-8 px-2 text-[11px] shadow-sm shadow-primary/25 hover:shadow-md hover:shadow-primary/30 sm:min-h-11 sm:px-4 sm:text-sm"
           >
             <span className="hidden sm:inline">{t.nav.startCreating}</span>
             <span className="sm:hidden">{t.nav.startCreatingShort}</span>
@@ -334,7 +274,7 @@ export const LandingHeader = () => {
           <Button
             variant="ghost"
             size="icon-lg"
-            className="size-10 lg:hidden"
+            className="size-8 shrink-0 sm:size-10 lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="landing-mobile-nav"
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
@@ -401,27 +341,6 @@ export const LandingHeader = () => {
               {t.nav.signIn}
             </Link>
           )}
-
-          {/* Language switcher */}
-          <div className="mt-2 flex items-center gap-1.5 border-t border-border/60 px-1 pt-3">
-            <Languages aria-hidden className="ml-2 size-4 text-muted-foreground" />
-            {landingLangs.map((code) => (
-              <button
-                key={code}
-                type="button"
-                aria-pressed={lang === code}
-                onClick={() => handleLangPick(code)}
-                className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
-                  lang === code
-                    ? "bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400"
-                    : "text-muted-foreground hover:bg-muted",
-                )}
-              >
-                {langNames[code]}
-              </button>
-            ))}
-          </div>
         </div>
       </nav>
     </header>

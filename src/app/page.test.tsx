@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import Home from "./page";
 import { LanguageProvider } from "@/components/landing/language-provider";
 
@@ -143,5 +143,18 @@ describe("Landing page", () => {
     expect(
       screen.getAllByRole("button", { name: /start creating/i }).length,
     ).toBeGreaterThanOrEqual(4);
+  });
+
+  it("renders the top bar language switcher visibly and switches between English and Myanmar", () => {
+    renderHome("my");
+
+    const enBtn = screen.getByRole("button", { name: "EN" });
+    expect(enBtn.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(enBtn);
+    expect(enBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(
+      screen.getByRole("heading", { level: 1, name: /digital gift websites/i }),
+    ).toBeDefined();
   });
 });
