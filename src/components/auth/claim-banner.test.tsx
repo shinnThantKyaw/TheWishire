@@ -67,4 +67,31 @@ describe("ClaimBanner", () => {
       expect(screen.getByRole("status").textContent).toContain("Check your email"),
     );
   });
+
+  it("keeps Link email label unchanged while Link Google is in progress", async () => {
+    authMock.getUser.mockResolvedValue({ data: { user: ANON_USER } });
+    let resolveLink!: (val: { data: { url: string | null }; error: null }) => void;
+    authMock.linkIdentity.mockReturnValue(
+      new Promise((res) => {
+        resolveLink = res;
+      }),
+    );
+    render(<ClaimBanner />);
+
+    const linkGoogleBtn = await screen.findByRole("button", { name: "Link Google" });
+    const linkEmailBtn = screen.getByRole("button", { name: /link email/i });
+
+    fireEvent.click(linkGoogleBtn);
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /linking google/i })).toBeDefined(),
+    );
+    expect(linkEmailBtn.textContent).toContain("Link email");
+    expect((linkEmailBtn as HTMLButtonElement).disabled).toBe(true);
+
+    resolveLink({ data: { url: null }, error: null });
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Link Google" })).toBeDefined(),
+    );
+  });
 });

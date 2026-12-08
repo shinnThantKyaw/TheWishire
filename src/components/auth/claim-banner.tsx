@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Link2, Mail, X } from "lucide-react";
+import { Link2, Loader2, Mail, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
@@ -21,10 +21,11 @@ export const ClaimBanner = () => {
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [dismissed, setDismissed] = useState(true);
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle",
-  );
+  const [status, setStatus] = useState<
+    "idle" | "sending_email" | "redirecting_google" | "sent" | "error"
+  >("idle");
   const [linkError, setLinkError] = useState<string | null>(null);
+  const isBusy = status === "sending_email" || status === "redirecting_google";
 
   useEffect(() => {
     const supabase = createClient();
@@ -62,8 +63,8 @@ export const ClaimBanner = () => {
 
   const linkEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (status === "sending") return;
-    setStatus("sending");
+    if (isBusy) return;
+    setStatus("sending_email");
     setLinkError(null);
     try {
       const supabase = createClient();
@@ -80,8 +81,8 @@ export const ClaimBanner = () => {
   };
 
   const linkGoogle = async () => {
-    if (status === "sending") return;
-    setStatus("sending");
+    if (isBusy) return;
+    setStatus("redirecting_google");
     setLinkError(null);
     try {
       const supabase = createClient();
@@ -170,18 +171,25 @@ export const ClaimBanner = () => {
             aria-label="Email to link this account"
             className="sm:flex-1"
           />
-          <Button type="submit" size="sm" disabled={status === "sending"}>
+          <Button type="submit" size="sm" disabled={isBusy}>
             <Mail className="mr-1.5 h-4 w-4" />
-            {status === "sending" ? "Sending…" : "Link email"}
+            {status === "sending_email" ? "Sending…" : "Link email"}
           </Button>
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={linkGoogle}
-            disabled={status === "sending"}
+            disabled={isBusy}
           >
-            Link Google
+            {status === "redirecting_google" ? (
+              <>
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                Linking Google…
+              </>
+            ) : (
+              "Link Google"
+            )}
           </Button>
         </form>
       )}
