@@ -105,16 +105,15 @@ export default async function WishPage({ params, searchParams }: Props) {
   const wish = await getWishBySlug(slug);
 
   // Drafts are invisible except to their owner via ?preview=1 (4.11).
+  // Owner previews of published wishes also get the banner + back button —
+  // the editor's Preview button works for published wishes too.
   let isPreview = false;
-  if (wish && !wish.published) {
-    if (preview !== "1") {
-      notFound();
-    }
+  if (wish && preview === "1") {
     const user = await getSessionUser();
-    if (!user || user.id !== wish.userId) {
-      notFound();
-    }
-    isPreview = true;
+    isPreview = Boolean(user && user.id === wish.userId);
+  }
+  if (wish && !wish.published && !isPreview) {
+    notFound();
   }
 
   if (!wish) {
@@ -148,7 +147,12 @@ export default async function WishPage({ params, searchParams }: Props) {
       {isPreview && (
         <meta name="robots" content="noindex, nofollow" />
       )}
-      {isPreview && <PreviewBanner editorHref={`/dashboard/create/${wish.id}`} />}
+      {isPreview && (
+        <PreviewBanner
+          editorHref={`/dashboard/create/${wish.id}`}
+          published={wish.published}
+        />
+      )}
       <ExperienceOrchestrator
         wishId={wish.id}
         wishSlug={slug}

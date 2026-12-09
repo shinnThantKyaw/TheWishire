@@ -27,6 +27,13 @@ describe("PreviewBanner", () => {
     ).toBeDefined();
   });
 
+  it("switches the notice copy for published wishes", () => {
+    render(<PreviewBanner editorHref={EDITOR_HREF} published />);
+
+    expect(screen.getByText(/viewing your published wish/i)).toBeDefined();
+    expect(screen.queryByText(/isn't published yet/i)).toBeNull();
+  });
+
   it("uses browser history when there is one to go back to", () => {
     // Simulate same-tab entry (editor → preview) with existing history.
     window.history.pushState({}, "", "/w/some-wish?preview=1");

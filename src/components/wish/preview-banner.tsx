@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 interface PreviewBannerProps {
   /** Editor route for this wish — fallback when there is no history to go back to. */
   editorHref: string;
+  /** True when previewing an already-published wish (notice copy differs). */
+  published?: boolean;
 }
 
 /**
@@ -16,7 +18,10 @@ interface PreviewBannerProps {
  * preview was opened in a fresh tab (publish step / dashboard list), where
  * history has nothing useful to go back to.
  */
-export const PreviewBanner = ({ editorHref }: PreviewBannerProps) => {
+export const PreviewBanner = ({
+  editorHref,
+  published = false,
+}: PreviewBannerProps) => {
   const router = useRouter();
 
   const goBack = () => {
@@ -40,7 +45,11 @@ export const PreviewBanner = ({ editorHref }: PreviewBannerProps) => {
         <ArrowLeft aria-hidden className="h-3 w-3" />
         Back to editor
       </button>
-      <span>Preview — this wish isn&apos;t published yet.</span>
+      <span>
+        {published
+          ? "Preview — you&apos;re viewing your published wish."
+          : "Preview — this wish isn't published yet."}
+      </span>
     </div>
   );
 };
