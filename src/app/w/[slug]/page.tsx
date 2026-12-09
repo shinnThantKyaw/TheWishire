@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/auth";
 import { getTemplate } from "@/templates/registry";
 import { mergeWishWithTemplate } from "@/lib/wish-merge";
 import { ExperienceOrchestrator } from "@/components/wish/experience-orchestrator";
+import { PreviewBanner } from "@/components/wish/preview-banner";
 import { TemplateDemo, DEMO_PREFIX } from "@/components/wish/template-demo";
 import { copy, interpolate } from "@/config/copy";
 import { computeFunFacts } from "@/lib/fun-facts";
@@ -147,11 +148,7 @@ export default async function WishPage({ params, searchParams }: Props) {
       {isPreview && (
         <meta name="robots" content="noindex, nofollow" />
       )}
-      {isPreview && (
-        <div className="sticky top-0 z-50 bg-amber-400 px-4 py-1.5 text-center text-xs font-semibold text-amber-950">
-          Preview — this wish isn&apos;t published yet.
-        </div>
-      )}
+      {isPreview && <PreviewBanner editorHref={`/dashboard/create/${wish.id}`} />}
       <ExperienceOrchestrator
         wishId={wish.id}
         wishSlug={slug}
