@@ -37,6 +37,7 @@ import {
 } from "@/lib/wish-sync-client";
 import { useLandingLanguage } from "@/components/landing/language-provider";
 import { BasicsStep } from "./steps/basics-step";
+import { WishEditorLoading } from "./wish-editor-loading";
 import { StoryStep } from "./steps/story-step";
 import { MediaStep } from "./steps/media-step";
 import { SongStep } from "./steps/song-step";
@@ -510,11 +511,7 @@ export const WishEditor = ({ id }: { id: string }) => {
   }
 
   if (!wish || !config) {
-    return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Loading" />
-      </div>
-    );
+    return <WishEditorLoading />;
   }
 
   const stepProps: StepProps = {

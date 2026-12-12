@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Check } from "lucide-react";
+import { BookOpen, Check, PenLine } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,16 @@ import { useLandingLanguage } from "@/components/landing/language-provider";
 import type { StepProps, StepValidationIssue } from "../types";
 
 const LETTER_MAX = 5000;
+
+const matchesPresetPoem = (
+  poem: StepProps["config"]["content"]["poem"],
+): boolean =>
+  Boolean(poem) &&
+  POEM_PRESETS.some(
+    (preset) =>
+      (poem?.text ?? "").trim() === preset.text.trim() &&
+      (poem?.author ?? "").trim() === preset.author.trim(),
+  );
 
 /**
  * Step 2 — Story / Wish (4.5): the letter + poem (the dynamic text fields from
@@ -31,6 +41,9 @@ export const StoryStep = ({
   const letter = config.content.letter ?? "";
   const poem = config.content.poem;
   const [poemOpen, setPoemOpen] = useState(Boolean(poem));
+  const [customMode, setCustomMode] = useState(
+    () => Boolean(poem) && !matchesPresetPoem(poem),
+  );
 
   const valid = letter.length <= LETTER_MAX;
 
@@ -67,6 +80,7 @@ export const StoryStep = ({
   };
 
   const selectPresetPoem = (preset: PoemPreset) => {
+    setCustomMode(false);
     updateConfig({
       content: {
         ...config.content,
@@ -78,6 +92,18 @@ export const StoryStep = ({
         },
       },
     });
+  };
+
+  const selectCustomPoemMode = () => {
+    setCustomMode(true);
+    if (matchesPresetPoem(poem)) {
+      updateConfig({
+        content: {
+          ...config.content,
+          poem: undefined,
+        },
+      });
+    }
   };
 
   return (
@@ -159,7 +185,7 @@ export const StoryStep = ({
             <p className="text-xs text-muted-foreground">
               {t(
                 "Choose a poem for them, or write your own.",
-                "ကဗျာလေးတစ်ပုဒ်ရွေးပေးလိုက်ပါ။ ဒါမှမဟုတ်ကိုယ်တိုင်းရေးပေးပါ။",
+                "ကဗျာလေးတစ်ပုဒ်ရွေးပေးလိုက်ပါ။ ဒါမှမဟုတ် ကိုယ့်ဘာသာထည့်ပေးပါ။",
               )}
             </p>
           </div>
@@ -170,12 +196,13 @@ export const StoryStep = ({
             onClick={() => {
               if (poemOpen) {
                 setPoemOpen(false);
+                setCustomMode(false);
                 updateConfig({
                   content: { ...config.content, poem: undefined },
                 });
               } else {
                 setPoemOpen(true);
-                updatePoem({});
+                setCustomMode(false);
               }
             }}
           >
@@ -193,124 +220,180 @@ export const StoryStep = ({
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
                   {t(
-                    "Select a poem or write your own below",
-                    "အဆင်သင့်ကဗျာတစ်ပုဒ်ရွေးပါ (သို့) အောက်မှာ ကိုယ်တိုင်ရေးပါ",
+                    "Select a poem or choose to write your own",
+                    "အဆင်သင့်ကဗျာတစ်ပုဒ်ရွေးပါ (သို့) ကိုယ့်ဘာသာထည့်မယ်ကိုရွေးပါ",
                   )}
                 </span>
               </div>
               <div
-                className="grid gap-2.5 sm:grid-cols-3"
+                className="space-y-2.5"
                 role="radiogroup"
                 aria-label={t("Poem choices", "ကဗျာရွေးချယ်မှုများ")}
               >
-                {POEM_PRESETS.map((preset) => {
-                  const isSelected =
-                    (poem?.text ?? "").trim() === preset.text.trim() &&
-                    (poem?.author ?? "").trim() === preset.author.trim();
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      onClick={() => selectPresetPoem(preset)}
-                      className={cn(
-                        "group relative flex flex-col justify-between rounded-lg border p-3 text-left transition-all",
-                        isSelected
-                          ? "border-primary bg-primary/5 ring-1 ring-primary/30"
-                          : "border-border bg-background hover:border-primary/40 hover:bg-muted/40",
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="whitespace-pre-line text-xs leading-relaxed text-foreground">
-                          {preset.text}
+                <div className="grid gap-2.5 sm:grid-cols-3">
+                  {POEM_PRESETS.map((preset) => {
+                    const isSelected =
+                      !customMode &&
+                      (poem?.text ?? "").trim() === preset.text.trim() &&
+                      (poem?.author ?? "").trim() === preset.author.trim();
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => selectPresetPoem(preset)}
+                        className={cn(
+                          "group relative flex flex-col justify-between rounded-lg border p-3 text-left transition-all",
+                          isSelected
+                            ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                            : "border-border bg-background hover:border-primary/40 hover:bg-muted/40",
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="whitespace-pre-line text-xs leading-relaxed text-foreground">
+                            {preset.text}
+                          </p>
+                          <span
+                            className={cn(
+                              "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                              isSelected
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-muted-foreground/30 text-transparent group-hover:border-primary/50",
+                            )}
+                            aria-hidden="true"
+                          >
+                            <Check className="h-2.5 w-2.5" />
+                          </span>
+                        </div>
+                        <p className="mt-2.5 text-[11px] font-medium text-muted-foreground">
+                          — {preset.author}
                         </p>
-                        <span
-                          className={cn(
-                            "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
-                            isSelected
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-muted-foreground/30 text-transparent group-hover:border-primary/50",
-                          )}
-                          aria-hidden="true"
-                        >
-                          <Check className="h-2.5 w-2.5" />
-                        </span>
-                      </div>
-                      <p className="mt-2.5 text-[11px] font-medium text-muted-foreground">
-                        — {preset.author}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={customMode}
+                  onClick={selectCustomPoemMode}
+                  className={cn(
+                    "group flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-all",
+                    customMode
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                      : "border-dashed border-border bg-background hover:border-primary/40 hover:bg-muted/40",
+                  )}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={cn(
+                        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors",
+                        customMode
+                          ? "border-primary/30 bg-primary/10 text-primary"
+                          : "border-border bg-muted/50 text-muted-foreground group-hover:text-foreground",
+                      )}
+                      aria-hidden="true"
+                    >
+                      <PenLine className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-foreground">
+                        {t("Write my own poem", "ကိုယ့်ဘာသာထည့်မယ်")}
                       </p>
-                    </button>
-                  );
-                })}
+                      <p className="text-[11px] text-muted-foreground">
+                        {t(
+                          "Enter your own poem title, poet name, and verses.",
+                          "ကဗျာခေါင်းစဉ်၊ စာရေးသူနာမည်နှင့် ကဗျာစာသားကို ကိုယ့်ဘာသာထည့်ပါ။",
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={cn(
+                      "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors",
+                      customMode
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-muted-foreground/30 text-transparent group-hover:border-primary/50",
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Check className="h-2.5 w-2.5" />
+                  </span>
+                </button>
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <div className="flex items-center gap-1">
-                  <Label htmlFor="poem-title">
-                    {t("Poem title", "ကဗျာခေါင်းစဉ်")}
-                  </Label>
-                  <FieldHelp title={t("Poem title", "ကဗျာခေါင်းစဉ်")}>
-                    {t(
-                      "Title shown above the poem. Optional — you can leave it blank.",
-                      "ကဗျာအပေါ်မှာ ပြသမယ့်ခေါင်းစဉ်။ မဖြည့်လည်းရပါသည်။",
-                    )}
-                  </FieldHelp>
+            {customMode && (
+              <div className="space-y-4 border-t border-border/60 pt-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1">
+                      <Label htmlFor="poem-title">
+                        {t("Poem title", "ကဗျာခေါင်းစဉ်")}
+                      </Label>
+                      <FieldHelp title={t("Poem title", "ကဗျာခေါင်းစဉ်")}>
+                        {t(
+                          "Title shown above the poem. Optional — you can leave it blank.",
+                          "ကဗျာအပေါ်မှာ ပြသမယ့်ခေါင်းစဉ်။ မဖြည့်လည်းရပါသည်။",
+                        )}
+                      </FieldHelp>
+                    </div>
+                    <Input
+                      id="poem-title"
+                      value={poem?.title ?? ""}
+                      onChange={(e) => updatePoem({ title: e.target.value })}
+                      maxLength={100}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1">
+                      <Label htmlFor="poem-author">
+                        {t("Author", "စာရေးသူ")}
+                      </Label>
+                      <FieldHelp title={t("Author", "စာရေးသူ")}>
+                        {t(
+                          "Poem author — enter your own name, a famous poet, or leave as Anonymous.",
+                          "ကဗျာရေးသူ — ကိုယ်တိုင်နာမည်၊ နာမည်ကြီးကဗျာဆရာ၊ သို့မဟုတ် အမည်မသိ ထားခဲ့နိုင်ပါသည်။",
+                        )}
+                      </FieldHelp>
+                    </div>
+                    <Input
+                      id="poem-author"
+                      value={poem?.author ?? ""}
+                      onChange={(e) => updatePoem({ author: e.target.value })}
+                      maxLength={100}
+                      placeholder={t("Anonymous", "အမည်မသိ")}
+                    />
+                  </div>
                 </div>
-                <Input
-                  id="poem-title"
-                  value={poem?.title ?? ""}
-                  onChange={(e) => updatePoem({ title: e.target.value })}
-                  maxLength={100}
-                />
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-1">
-                  <Label htmlFor="poem-author">
-                    {t("Author", "စာရေးသူ")}
-                  </Label>
-                  <FieldHelp title={t("Author", "စာရေးသူ")}>
-                    {t(
-                      "Poem author — enter your own name, a famous poet, or leave as Anonymous.",
-                      "ကဗျာရေးသူ — ကိုယ်တိုင်နာမည်၊ နာမည်ကြီးကဗျာဆရာ၊ သို့မဟုတ် အမည်မသိ ထားခဲ့နိုင်ပါသည်။",
+                <div className="space-y-2">
+                  <div className="flex items-center gap-1">
+                    <Label htmlFor="poem-text">
+                      {t("Poem text", "ကဗျာစာသား")}
+                    </Label>
+                    <FieldHelp title={t("Poem text", "ကဗျာစာသား")}>
+                      {t(
+                        "Type or paste the poem text here exactly as you want it displayed.",
+                        "ကဗျာစာသားကို အတိအကျရိုက်ထည့်ပါ သို့မဟုတ် ကူးထည့်ပါ။",
+                      )}
+                    </FieldHelp>
+                  </div>
+                  <Textarea
+                    id="poem-text"
+                    value={poem?.text ?? ""}
+                    onChange={(e) => updatePoem({ text: e.target.value })}
+                    rows={6}
+                    maxLength={2000}
+                    placeholder={t(
+                      "Write your poem here…",
+                      "ကဗျာစာသားကို ဒီမှာရေးပါ",
                     )}
-                  </FieldHelp>
+                  />
                 </div>
-                <Input
-                  id="poem-author"
-                  value={poem?.author ?? ""}
-                  onChange={(e) => updatePoem({ author: e.target.value })}
-                  maxLength={100}
-                  placeholder={t("Anonymous", "အမည်မသိ")}
-                />
               </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-1">
-                <Label htmlFor="poem-text">
-                  {t("Poem text", "ကဗျာစာသား")}
-                </Label>
-                <FieldHelp title={t("Poem text", "ကဗျာစာသား")}>
-                  {t(
-                    "Type or paste the poem text here exactly as you want it displayed.",
-                    "ကဗျာစာသားကို အတိအကျရိုက်ထည့်ပါ သို့မဟုတ် ကူးထည့်ပါ။",
-                  )}
-                </FieldHelp>
-              </div>
-              <Textarea
-                id="poem-text"
-                value={poem?.text ?? ""}
-                onChange={(e) => updatePoem({ text: e.target.value })}
-                rows={6}
-                maxLength={2000}
-                placeholder={t(
-                  "Write your poem here…",
-                  "ကဗျာစာသားကို ဒီမှာရေးပါ",
-                )}
-              />
-            </div>
+            )}
           </div>
         )}
       </div>

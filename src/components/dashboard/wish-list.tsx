@@ -78,10 +78,18 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [openingWishId, setOpeningWishId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmWish, setConfirmWish] = useState<WishSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const lastRefreshRef = useRef(0);
+
+  // Reset opening indicator if a navigation is cancelled or stalls.
+  useEffect(() => {
+    if (!openingWishId) return;
+    const timer = window.setTimeout(() => setOpeningWishId(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [openingWishId]);
 
   // Keep dashboard cards fresh when navigating back from Editor or across open tabs.
   useEffect(() => {
@@ -514,11 +522,40 @@ export const WishList = ({ wishes }: { wishes: WishSummary[] }) => {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-9 flex-1 rounded-xl font-medium"
-                      render={<Link href={`/dashboard/create/${wish.id}`} />}
+                      className={cn(
+                        "h-9 flex-1 rounded-xl font-medium transition-colors",
+                        openingWishId === wish.id &&
+                          "border-rose-300 bg-rose-50/70 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300",
+                      )}
+                      render={
+                        <Link
+                          href={`/dashboard/create/${wish.id}`}
+                          onClick={(e) => {
+                            if (
+                              e.metaKey ||
+                              e.ctrlKey ||
+                              e.shiftKey ||
+                              e.altKey ||
+                              e.button !== 0
+                            ) {
+                              return;
+                            }
+                            setOpeningWishId(wish.id);
+                          }}
+                        />
+                      }
                     >
-                      <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                      {t("Edit", "ပြင်မယ်")}
+                      {openingWishId === wish.id ? (
+                        <>
+                          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
+                          {t("Opening…", "ဖွင့်နေသည်…")}
+                        </>
+                      ) : (
+                        <>
+                          <Pencil className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+                          {t("Edit", "ပြင်မယ်")}
+                        </>
+                      )}
                     </Button>
 
                     <Button
