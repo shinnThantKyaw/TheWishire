@@ -13,8 +13,8 @@ import {
   Loader2,
   PenLine,
   Share2,
-  Sparkles,
   Users,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,9 +37,9 @@ const cardShellClass =
 
 /** Icons aligned by index with the translated copy arrays. */
 const audienceIcons: readonly LucideIcon[] = [Heart, Users, HomeIcon];
-const stepIcons: readonly LucideIcon[] = [Sparkles, PenLine, Gamepad2, Share2];
+const stepIcons: readonly LucideIcon[] = [Zap, PenLine, Gamepad2, Share2];
 // Feature order: easy to create · emotional · challenges · share
-const featureIcons: readonly LucideIcon[] = [Sparkles, Heart, Gamepad2, Link2];
+const featureIcons: readonly LucideIcon[] = [Zap, Heart, Gamepad2, Link2];
 const FEATURE_HIGHLIGHT_INDEX = 1;
 
 /**
@@ -88,8 +88,10 @@ export const LandingContent = () => {
               priority
               className="mx-auto mb-6 h-36 w-auto sm:h-44 lg:h-52"
             />
-            <p className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-rose-200/80 bg-white/70 px-4 py-1.5 text-sm font-medium text-rose-600 shadow-sm backdrop-blur dark:border-rose-900/80 dark:bg-rose-950/40 dark:text-rose-300">
-              <Sparkles aria-hidden className="h-4 w-4" />
+            {/* Badge: pill on one line (sm+); wrapped text becomes a
+                rounded rectangle on phones — a multi-line pill looks broken. */}
+            <p className="mb-5 inline-flex max-w-full items-start gap-2 rounded-2xl border border-rose-200/80 bg-white/70 px-4 py-1.5 text-left text-sm font-medium text-rose-600 shadow-sm backdrop-blur dark:border-rose-900/80 dark:bg-rose-950/40 dark:text-rose-300 sm:items-center sm:rounded-full sm:text-center">
+              <Heart aria-hidden className="mt-0.5 h-4 w-4 shrink-0 sm:mt-0" />
               <span>
                 <strong className="font-bold">Wishire</strong> · {t.hero.badge}
               </span>

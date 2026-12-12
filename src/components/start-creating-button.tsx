@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { startNavigationProgress } from "@/components/navigation-progress";
 import { useOptionalLandingLanguage } from "@/components/landing/language-provider";
@@ -68,7 +68,7 @@ export const StartCreatingButton = ({
         {loading ? (
           <Loader2 aria-hidden className="mr-2 h-4 w-4 animate-spin" />
         ) : (
-          <Sparkles aria-hidden className="mr-2 h-4 w-4" />
+          <PenLine aria-hidden className="mr-2 h-4 w-4" />
         )}
         {children ?? "Start Creating"}
       </Button>
